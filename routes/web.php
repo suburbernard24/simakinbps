@@ -153,6 +153,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/honor-mitra', [HonorMitraController::class, 'index'])->name('honor_mitra.index');
         Route::post('/honor-mitra', [HonorMitraController::class, 'store'])->name('honor_mitra.store');
         Route::delete('/honor-mitra/{id}', [HonorMitraController::class, 'destroy'])->name('honor_mitra.destroy');
+        Route::get('/honor-mitra/download-riwayat', [HonorMitraController::class, 'downloadRiwayatPengaturan'])->name('honor_mitra.download_riwayat');
+        Route::get('/honor-mitra/download-alokasi', [HonorMitraController::class, 'downloadRiwayatAlokasi'])->name('honor_mitra.download_alokasi');
 
         // Pengaturan Tampilan Backend
         Route::get('/tampilan', [AdminController::class, 'tampilanIndex'])->name('tampilan.index');

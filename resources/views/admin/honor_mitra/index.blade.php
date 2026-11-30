@@ -32,13 +32,32 @@
             </p>
         </div>
 
-        {{-- Tombol Riwayat --}}
-        <button @click="showRiwayat = true"
-                type="button"
-                class="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer shrink-0">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-            <span>Riwayat Pembaruan</span>
-        </button>
+        {{-- Tombol Aksi & Unduh Riwayat --}}
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            {{-- Tombol Modal Riwayat --}}
+            <button @click="showRiwayat = true"
+                    type="button"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs border border-slate-200 dark:border-slate-700 transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Riwayat Pembaruan</span>
+            </button>
+
+            {{-- Tombol Download Riwayat Pengaturan Batas Honor --}}
+            <a href="{{ route('admin.honor_mitra.download_riwayat') }}"
+               class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer shadow-emerald-600/20"
+               title="Unduh Excel Riwayat Pengaturan Batas Honor">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Unduh Riwayat Batas Honor</span>
+            </a>
+
+            {{-- Tombol Download Rekap Alokasi Seluruh Mitra --}}
+            <a href="{{ route('admin.honor_mitra.download_alokasi', ['tahun' => $currentYear]) }}"
+               class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white font-bold text-xs transition-all hover:-translate-y-0.5 shadow-sm cursor-pointer shadow-bps-blue/20"
+               title="Unduh Excel Rekapitulasi Riwayat Honor Seluruh Mitra (Tahun {{ $currentYear }})">
+                <i class="fa-solid fa-download"></i>
+                <span>Unduh Rekap Honor Mitra</span>
+            </a>
+        </div>
     </div>
 
     {{-- =====================================================================
@@ -252,10 +271,18 @@
                     <p class="text-[11px] text-slate-400">Catatan seluruh perubahan pengaturan honor mitra</p>
                 </div>
             </div>
-            <button @click="showRiwayat = false"
-                    class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.honor_mitra.download_riwayat') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm"
+                   title="Unduh file Excel riwayat ini">
+                    <i class="fa-solid fa-file-excel text-xs"></i>
+                    <span>Unduh Excel</span>
+                </a>
+                <button @click="showRiwayat = false"
+                        class="w-8 h-8 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
         </div>
 
         {{-- Modal Body (Scrollable) --}}
