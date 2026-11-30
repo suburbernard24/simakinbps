@@ -70,7 +70,10 @@ class AlokasiController extends Controller
             ->get();
 
         $timSaya = $user->tim;
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
@@ -436,10 +439,21 @@ class AlokasiController extends Controller
             }
         });
 
+        // Daftar tim untuk tahun yang dipilih
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
         // Deteksi tim user jika ada
         $userTim = $user->tim ?? Team::where('ketua_id', $user->id)->first();
         $userTimId = $userTim ? $userTim->id : null;
         $selectedAsalTim = $request->input('asal_tim');
+
+        // Jika tim yang dipilih tidak lagi berlaku di tahun terpilih, reset filter
+        if ($selectedAsalTim && !$daftarTim->pluck('nama_tim')->contains($selectedAsalTim)) {
+            $selectedAsalTim = null;
+        }
 
         // Filter: Asal Penugasan (Asal Tim)
         if ($selectedAsalTim !== null && $selectedAsalTim !== '') {
@@ -450,9 +464,10 @@ class AlokasiController extends Controller
                   });
             });
         } elseif (($user->isKetuaTim() || $user->isPegawai()) && $userTimId && !$request->has('asal_tim')) {
-            // Default pertama kali membuka halaman (belum filter): tampilkan tim dirinya
-            $selectedAsalTim = $userTim ? $userTim->nama_tim : null;
-            if ($selectedAsalTim) {
+            // Default pertama kali membuka halaman (belum filter): tampilkan tim dirinya jika ada di tahun berjalan
+            $defaultTimNama = $userTim ? $userTim->nama_tim : null;
+            if ($defaultTimNama && $daftarTim->pluck('nama_tim')->contains($defaultTimNama)) {
+                $selectedAsalTim = $defaultTimNama;
                 $query->where(function ($q) use ($selectedAsalTim) {
                     $q->where('asal_tim', $selectedAsalTim)
                       ->orWhereHas('tim', function ($sq) use ($selectedAsalTim) {
@@ -479,7 +494,6 @@ class AlokasiController extends Controller
 
         $alokasi = $query->orderBy('tanggal_mulai', 'asc')->get();
 
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
         $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin'])->orderBy('name')->get();
 
         $daftarTahun = $this->getDaftarTahun();
@@ -510,6 +524,16 @@ class AlokasiController extends Controller
         $jenisPekerjaan = $request->filled('jenis_pekerjaan') ? $request->jenis_pekerjaan : null;
         $pegawaiId = $request->filled('pegawai_id') ? (int) $request->pegawai_id : null;
 
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
+        // Reset tim_id jika tim tersebut tidak tersedia pada tahun terpilih
+        if ($timId && !$daftarTim->pluck('id')->contains($timId)) {
+            $timId = null;
+        }
+
         // Ambil rekap kinerja dan alokasi seluruh pegawai dari KinerjaService
         $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth ?? 'all', $timId, $jenisPekerjaan);
 
@@ -519,7 +543,6 @@ class AlokasiController extends Controller
             });
         }
 
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
         $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps'])->orderBy('name')->get();
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();

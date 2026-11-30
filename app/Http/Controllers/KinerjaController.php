@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HariKerjaAktif;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
@@ -23,6 +24,15 @@ class KinerjaController extends Controller
         $jenisPekerjaan = $request->filled('jenis_pekerjaan') ? $request->jenis_pekerjaan : null;
         $pegawaiId = $request->filled('pegawai_id') ? (int) $request->pegawai_id : null;
 
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
+        if ($timId && !$daftarTim->pluck('id')->contains($timId)) {
+            $timId = null;
+        }
+
         // Ambil data perbandingan seluruh pegawai
         $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth ?? 'all', $timId, $jenisPekerjaan);
 
@@ -35,8 +45,16 @@ class KinerjaController extends Controller
         // Ambil perbandingan antar tim (untuk visualisasi pelengkap)
         $rekapTim = KinerjaService::rekapKinerjaTim($currentYear, $currentMonth ?? 'all');
 
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps'])->orderBy('name')->get();
+        $pegawaiQuery = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps']);
+        if ($timId) {
+            $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
+            if (!empty($memberUserIds)) {
+                $pegawaiQuery->whereIn('id', $memberUserIds);
+            } else {
+                $pegawaiQuery->where('tim_id', $timId);
+            }
+        }
+        $daftarPegawai = $pegawaiQuery->orderBy('name')->get();
         $calcMonth = $currentMonth ?? Carbon::now()->month;
         $hariKerja = HariKerjaAktif::getHariKerja($currentYear, $calcMonth);
         $jamKerjaAktif = HariKerjaAktif::getJamKerjaAktif($currentYear, $calcMonth);

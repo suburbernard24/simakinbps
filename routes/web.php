@@ -92,11 +92,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/pegawai/{id}/toggle-status', [AdminController::class, 'pegawaiToggleStatus'])->name('pegawai.toggle');
         Route::delete('/pegawai/{id}', [AdminController::class, 'pegawaiDestroy'])->name('pegawai.destroy');
 
-        // Manage Tim
+        // Manage Tim (Year-Based)
         Route::get('/tim', [AdminController::class, 'timIndex'])->name('tim.index');
         Route::post('/tim', [AdminController::class, 'timStore'])->name('tim.store');
         Route::post('/tim/{id}/update', [AdminController::class, 'timUpdate'])->name('tim.update');
         Route::delete('/tim/{id}', [AdminController::class, 'timDestroy'])->name('tim.destroy');
+        Route::post('/tim/salin-tahun', [AdminController::class, 'timSalinTahun'])->name('tim.salin_tahun');
+        Route::get('/tim/{id}/anggota', [AdminController::class, 'timAnggotaIndex'])->name('tim.anggota');
+        Route::post('/tim/{id}/anggota', [AdminController::class, 'timAnggotaUpdate'])->name('tim.anggota.update');
+        Route::get('/api/teams-by-year', [AdminController::class, 'timByYear'])->name('api.teams.by_year');
 
         // Manage Tampilan Frontend
         Route::get('/frontend', [AdminController::class, 'frontendIndex'])->name('frontend.index');

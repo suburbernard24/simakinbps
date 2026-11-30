@@ -59,6 +59,35 @@ class User extends Authenticatable
         return $this->belongsTo(Team::class, 'tim_id');
     }
 
+    public function teamMemberships(): HasMany
+    {
+        return $this->hasMany(TeamMembership::class, 'user_id');
+    }
+
+    /**
+     * Dapatkan tim pegawai untuk tahun tertentu (dengan fallback ke tim saat ini).
+     */
+    public function getTimForYear(int $tahun): ?Team
+    {
+        $membership = $this->teamMemberships()->where('tahun', $tahun)->with('team')->first();
+        if ($membership && $membership->team) {
+            return $membership->team;
+        }
+        return $this->tim;
+    }
+
+    /**
+     * Cek apakah user adalah ketua tim untuk tahun tertentu.
+     */
+    public function isKetuaTimForYear(int $tahun): bool
+    {
+        $membership = $this->teamMemberships()->where('tahun', $tahun)->first();
+        if ($membership) {
+            return $membership->role_dalam_tim === 'ketua';
+        }
+        return (bool) $this->is_ketua_tim;
+    }
+
     public function unitKerja(): BelongsTo
     {
         return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');

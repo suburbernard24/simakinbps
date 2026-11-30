@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AlokasiPekerjaan;
 use App\Models\HariKerjaAktif;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
@@ -32,7 +33,15 @@ class CkpController extends Controller
 
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
+        // Reset asal_tim jika tidak ada di daftar tim tahun terpilih
+        if ($selectedAsalTim && !$daftarTim->pluck('nama_tim')->contains($selectedAsalTim)) {
+            $selectedAsalTim = null;
+        }
 
         // Untuk kompatibilitas tampilan blade
         $ckp = $kinerja['utama'];
@@ -365,6 +374,15 @@ class CkpController extends Controller
                 ->get() : collect();
         }
 
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
+        if ($selectedAsalTim && !$daftarTim->pluck('nama_tim')->contains($selectedAsalTim)) {
+            $selectedAsalTim = null;
+        }
+
         if ($selectedUserId) {
             $query->where('pegawai_id', $selectedUserId);
         }
@@ -386,7 +404,6 @@ class CkpController extends Controller
         $ckp = $items->where('jenis_pekerjaan', 'utama');
         $ckp_tambahan = $items->where('jenis_pekerjaan', 'tambahan');
 
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
@@ -450,10 +467,21 @@ class CkpController extends Controller
         $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
         $timId = $request->filled('tim_id') ? (int) $request->tim_id : null;
         
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+        if ($timId && !$daftarTim->pluck('id')->contains($timId)) {
+            $timId = null;
+        }
         $pegawaiQuery = User::where('is_active', true)->where('role', '!=', 'admin');
         if ($timId) {
-            $pegawaiQuery->where('tim_id', $timId);
+            $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
+            if (!empty($memberUserIds)) {
+                $pegawaiQuery->whereIn('id', $memberUserIds);
+            } else {
+                $pegawaiQuery->where('tim_id', $timId);
+            }
         }
         $daftarPegawai = $pegawaiQuery->orderBy('name')->get();
 

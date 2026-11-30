@@ -12,6 +12,7 @@ use App\Models\FrontendSetting;
 use App\Models\HariKerjaAktif;
 use App\Models\HariKerjaKalender;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -94,14 +95,22 @@ class AdminController extends Controller
         }
 
         $pegawais = $query->orderBy('name')->paginate(15);
-        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $tahunSekarang = (int) date('Y');
+        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($teams->isEmpty()) {
+            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
 
         return view('admin.pegawai.index', compact('pegawais', 'teams'));
     }
 
     public function pegawaiCreate()
     {
-        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $tahunSekarang = (int) date('Y');
+        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($teams->isEmpty()) {
+            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
         return view('admin.pegawai.create', compact('teams'));
     }
 
@@ -141,6 +150,15 @@ class AdminController extends Controller
         // Jika user adalah Ketua Tim untuk suatu tim, update tim tersebut
         if ($isKetuaTim && $request->tim_id) {
             Team::where('id', $request->tim_id)->update(['ketua_id' => $user->id]);
+        }
+
+        // Sinkronisasi ke team_memberships untuk tahun berjalan
+        if ($request->tim_id) {
+            $tahunSekarang = (int) date('Y');
+            TeamMembership::updateOrCreate(
+                ['team_id' => $request->tim_id, 'user_id' => $user->id, 'tahun' => $tahunSekarang],
+                ['role_dalam_tim' => $isKetuaTim ? 'ketua' : 'anggota']
+            );
         }
 
         return redirect()->route('admin.pegawai.index')->with('success', "Pegawai '{$user->name}' berhasil ditambahkan.");
@@ -635,7 +653,11 @@ class AdminController extends Controller
     public function pegawaiEdit($id)
     {
         $pegawai = User::findOrFail($id);
-        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $tahunSekarang = (int) date('Y');
+        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($teams->isEmpty()) {
+            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
 
         return view('admin.pegawai.edit', compact('pegawai', 'teams'));
     }
@@ -684,6 +706,24 @@ class AdminController extends Controller
             Team::where('id', $request->tim_id)->update(['ketua_id' => $pegawai->id]);
         } elseif (!$isKetuaTim) {
             Team::where('ketua_id', $pegawai->id)->update(['ketua_id' => null]);
+        }
+
+        // Sinkronisasi ke team_memberships untuk tahun berjalan
+        $tahunSekarang = (int) date('Y');
+        if ($request->tim_id) {
+            TeamMembership::where('user_id', $pegawai->id)
+                ->where('tahun', $tahunSekarang)
+                ->where('team_id', '!=', $request->tim_id)
+                ->delete();
+
+            TeamMembership::updateOrCreate(
+                ['team_id' => $request->tim_id, 'user_id' => $pegawai->id, 'tahun' => $tahunSekarang],
+                ['role_dalam_tim' => $isKetuaTim ? 'ketua' : 'anggota']
+            );
+        } elseif (!$request->tim_id) {
+            TeamMembership::where('user_id', $pegawai->id)
+                ->where('tahun', $tahunSekarang)
+                ->delete();
         }
 
         return redirect()->route('admin.pegawai.index')->with('success', "Data pegawai '{$pegawai->name}' berhasil diperbarui.");
@@ -757,15 +797,56 @@ class AdminController extends Controller
     }
 
     // =========================================================================
-    // 2. MANAGE TIM
+    // 2. MANAGE TIM (Year-Based)
     // =========================================================================
 
-    public function timIndex()
+    public function timIndex(Request $request)
     {
-        $teams = Team::with('ketua')->withCount('pegawais')->get();
-        $ketuaCandidates = User::where('is_active', true)->whereNotIn('role', ['admin'])->orderBy('name')->get();
+        $tahunSekarang = (int) date('Y');
+        $selectedTahun = (int) ($request->tahun ?? $tahunSekarang);
 
-        return view('admin.tim.index', compact('teams', 'ketuaCandidates'));
+        // Daftar tahun yang tersedia (dari DB + minimal tahun berjalan & tahun depan)
+        $availableYears = Team::getAvailableYears();
+        if (!in_array($selectedTahun, $availableYears)) {
+            $availableYears[] = $selectedTahun;
+            rsort($availableYears);
+        }
+        // Pastikan tahun depan selalu ada sebagai opsi
+        $nextYear = $tahunSekarang + 1;
+        if (!in_array($nextYear, $availableYears)) {
+            array_unshift($availableYears, $nextYear);
+        }
+
+        $teams = Team::with('ketua')
+            ->forYear($selectedTahun)
+            ->withCount([
+                'memberships as jumlah_anggota' => function ($q) use ($selectedTahun) {
+                    $q->where('tahun', $selectedTahun);
+                }
+            ])
+            ->get();
+
+        $ketuaCandidates = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        // Semua pegawai aktif untuk modal anggota
+        $allPegawai = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        $hasPreviousYear = Team::hasTeamsForYear($selectedTahun - 1);
+
+        return view('admin.tim.index', compact(
+            'teams',
+            'ketuaCandidates',
+            'allPegawai',
+            'selectedTahun',
+            'availableYears',
+            'hasPreviousYear'
+        ));
     }
 
     public function timStore(Request $request)
@@ -775,19 +856,39 @@ class AdminController extends Controller
             'singkatan'  => 'nullable|string|max:50',
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
+            'tahun'      => 'required|integer|min:2020|max:2099',
         ]);
 
-        $tim = Team::create($request->all());
+        $tahun = (int) $request->tahun;
 
+        $tim = Team::create([
+            'nama_tim'   => $request->nama_tim,
+            'singkatan'  => $request->singkatan,
+            'ketua_id'   => $request->ketua_id,
+            'keterangan' => $request->keterangan,
+            'tahun'      => $tahun,
+            'is_active'  => true,
+        ]);
+
+        // Daftarkan ketua di team_memberships
         if ($request->ketua_id) {
-            User::where('id', $request->ketua_id)->update([
-                'tim_id'       => $tim->id,
-                'is_ketua_tim' => true,
-                'role'         => 'ketua_tim',
-            ]);
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $request->ketua_id, 'tahun' => $tahun],
+                ['role_dalam_tim' => 'ketua']
+            );
+
+            // Update users.tim_id dan role jika tahun = tahun berjalan
+            if ($tahun === (int) date('Y')) {
+                User::where('id', $request->ketua_id)->update([
+                    'tim_id'       => $tim->id,
+                    'is_ketua_tim' => true,
+                    'role'         => 'ketua_tim',
+                ]);
+            }
         }
 
-        return redirect()->route('admin.tim.index')->with('success', "Tim '{$tim->nama_tim}' berhasil dibuat.");
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Tim '{$tim->nama_tim}' untuk tahun {$tahun} berhasil dibuat.");
     }
 
     public function timUpdate(Request $request, $id)
@@ -799,41 +900,225 @@ class AdminController extends Controller
             'singkatan'  => 'nullable|string|max:50',
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
+            'is_active'  => 'nullable|boolean',
         ]);
 
-        $tim->update($request->all());
+        $oldKetuaId = $tim->ketua_id;
 
-        if ($request->ketua_id) {
-            User::where('id', $request->ketua_id)->update([
-                'tim_id'       => $tim->id,
-                'is_ketua_tim' => true,
-                'role'         => 'ketua_tim',
-            ]);
+        $tim->update([
+            'nama_tim'   => $request->nama_tim,
+            'singkatan'  => $request->singkatan,
+            'ketua_id'   => $request->ketua_id,
+            'keterangan' => $request->keterangan,
+            'is_active'  => $request->boolean('is_active', true),
+        ]);
+
+        $tahun = $tim->tahun;
+
+        // Jika ketua berubah, update membership
+        if ($request->ketua_id && $request->ketua_id != $oldKetuaId) {
+            // Turunkan ketua lama menjadi anggota
+            if ($oldKetuaId) {
+                TeamMembership::where('team_id', $tim->id)
+                    ->where('user_id', $oldKetuaId)
+                    ->where('tahun', $tahun)
+                    ->update(['role_dalam_tim' => 'anggota']);
+            }
+
+            // Set ketua baru
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $request->ketua_id, 'tahun' => $tahun],
+                ['role_dalam_tim' => 'ketua']
+            );
+
+            // Update users.tim_id jika tahun berjalan
+            if ($tahun === (int) date('Y')) {
+                User::where('id', $request->ketua_id)->update([
+                    'tim_id'       => $tim->id,
+                    'is_ketua_tim' => true,
+                    'role'         => 'ketua_tim',
+                ]);
+            }
         }
 
-        return redirect()->route('admin.tim.index')->with('success', "Data Tim '{$tim->nama_tim}' berhasil diperbarui.");
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Data Tim '{$tim->nama_tim}' berhasil diperbarui.");
     }
 
     public function timDestroy($id)
     {
         $tim = Team::findOrFail($id);
         $namaTim = $tim->nama_tim;
+        $tahun   = $tim->tahun;
 
-        // Cek apakah tim masih memiliki pegawai
-        $jumlahPegawai = User::where('tim_id', $tim->id)->count();
-        if ($jumlahPegawai > 0) {
-            return redirect()->back()->with('error', "Tim '{$namaTim}' tidak dapat dihapus karena masih memiliki {$jumlahPegawai} pegawai. Pindahkan atau hapus pegawai terlebih dahulu.");
+        // Cek keanggotaan di team_memberships untuk tahun tim ini
+        $jumlahAnggota = TeamMembership::where('team_id', $tim->id)
+            ->where('tahun', $tahun)
+            ->count();
+
+        if ($jumlahAnggota > 0) {
+            return redirect()->back()->with('error',
+                "Tim '{$namaTim}' tidak dapat dihapus karena masih memiliki {$jumlahAnggota} anggota pada tahun {$tahun}. Hapus anggota terlebih dahulu."
+            );
         }
 
         DB::transaction(function () use ($tim) {
-            // Hapus relasi alokasi pekerjaan yang terkait tim ini
-            AlokasiPekerjaan::where('tim_id', $tim->id)->delete();
-
-            // Hapus tim
+            TeamMembership::where('team_id', $tim->id)->delete();
             $tim->delete();
         });
 
-        return redirect()->route('admin.tim.index')->with('success', "Tim '{$namaTim}' berhasil dihapus.");
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Tim '{$namaTim}' tahun {$tahun} berhasil dihapus.");
+    }
+
+    /**
+     * Kelola anggota tim untuk tahun tertentu.
+     */
+    public function timAnggotaIndex(Request $request, $id)
+    {
+        $tim = Team::findOrFail($id);
+        $tahun = (int) ($request->tahun ?? $tim->tahun);
+
+        $anggota = TeamMembership::where('team_id', $tim->id)
+            ->where('tahun', $tahun)
+            ->with('user')
+            ->get();
+
+        $allPegawai = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.tim.anggota', compact('tim', 'tahun', 'anggota', 'allPegawai'));
+    }
+
+    /**
+     * Tambah/hapus anggota tim untuk tahun tertentu.
+     */
+    public function timAnggotaUpdate(Request $request, $id)
+    {
+        $tim = Team::findOrFail($id);
+
+        $request->validate([
+            'tahun'          => 'required|integer|min:2020|max:2099',
+            'user_id'        => 'required|exists:users,id',
+            'role_dalam_tim' => 'required|in:ketua,anggota',
+            'action'         => 'required|in:tambah,hapus',
+        ]);
+
+        $tahun  = (int) $request->tahun;
+        $userId = (int) $request->user_id;
+
+        if ($request->action === 'tambah') {
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $userId, 'tahun' => $tahun],
+                ['role_dalam_tim' => $request->role_dalam_tim]
+            );
+
+            // Jika tahun berjalan, update users.tim_id
+            if ($tahun === (int) date('Y')) {
+                $updateData = ['tim_id' => $tim->id];
+                if ($request->role_dalam_tim === 'ketua') {
+                    $updateData['is_ketua_tim'] = true;
+                    $updateData['role']         = 'ketua_tim';
+                }
+                User::where('id', $userId)->update($updateData);
+            }
+
+            $msg = "Pegawai berhasil ditambahkan ke tim '{$tim->nama_tim}' tahun {$tahun}.";
+        } else {
+            TeamMembership::where('team_id', $tim->id)
+                ->where('user_id', $userId)
+                ->where('tahun', $tahun)
+                ->delete();
+
+            $msg = "Pegawai berhasil dihapus dari tim '{$tim->nama_tim}' tahun {$tahun}.";
+        }
+
+        return redirect()->route('admin.tim.anggota', ['id' => $id, 'tahun' => $tahun])
+            ->with('success', $msg);
+    }
+
+    /**
+     * Salin struktur tim dari tahun sebelumnya ke tahun baru.
+     */
+    public function timSalinTahun(Request $request)
+    {
+        $request->validate([
+            'tahun_asal'   => 'required|integer|min:2020|max:2099',
+            'tahun_tujuan' => 'required|integer|min:2020|max:2099',
+        ]);
+
+        $tahunAsal   = (int) $request->tahun_asal;
+        $tahunTujuan = (int) $request->tahun_tujuan;
+
+        if ($tahunAsal === $tahunTujuan) {
+            return redirect()->back()->with('error', 'Tahun asal dan tahun tujuan tidak boleh sama.');
+        }
+
+        $teamsAsal = Team::where('tahun', $tahunAsal)->where('is_active', true)->get();
+
+        if ($teamsAsal->isEmpty()) {
+            return redirect()->back()->with('error', "Tidak ada tim aktif pada tahun {$tahunAsal}.");
+        }
+
+        $jumlahDisalin = 0;
+
+        DB::transaction(function () use ($teamsAsal, $tahunAsal, $tahunTujuan, &$jumlahDisalin) {
+            foreach ($teamsAsal as $teamLama) {
+                // Cek apakah tim dengan nama sama sudah ada di tahun tujuan
+                $existing = Team::where('tahun', $tahunTujuan)
+                    ->where('nama_tim', $teamLama->nama_tim)
+                    ->first();
+
+                if ($existing) continue;
+
+                // Buat tim baru untuk tahun tujuan
+                $teamBaru = Team::create([
+                    'nama_tim'   => $teamLama->nama_tim,
+                    'singkatan'  => $teamLama->singkatan,
+                    'ketua_id'   => $teamLama->ketua_id,
+                    'keterangan' => $teamLama->keterangan,
+                    'tahun'      => $tahunTujuan,
+                    'is_active'  => true,
+                ]);
+
+                // Salin anggota dari team_memberships tahun asal
+                $membershipsAsal = TeamMembership::where('team_id', $teamLama->id)
+                    ->where('tahun', $tahunAsal)
+                    ->get();
+
+                foreach ($membershipsAsal as $m) {
+                    TeamMembership::insertOrIgnore([
+                        'team_id'        => $teamBaru->id,
+                        'user_id'        => $m->user_id,
+                        'tahun'          => $tahunTujuan,
+                        'role_dalam_tim' => $m->role_dalam_tim,
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
+                    ]);
+                }
+
+                $jumlahDisalin++;
+            }
+        });
+
+        return redirect()->route('admin.tim.index', ['tahun' => $tahunTujuan])
+            ->with('success', "{$jumlahDisalin} tim dari tahun {$tahunAsal} berhasil disalin ke tahun {$tahunTujuan}.");
+    }
+
+    /**
+     * API: Daftar tim berdasarkan tahun (untuk dropdown dinamis via fetch/Alpine.js).
+     */
+    public function timByYear(Request $request)
+    {
+        $tahun = (int) ($request->tahun ?? date('Y'));
+        $teams = Team::forYear($tahun)
+            ->aktif()
+            ->orderBy('nama_tim')
+            ->get(['id', 'nama_tim', 'singkatan', 'ketua_id', 'tahun']);
+
+        return response()->json($teams);
     }
 
     // =========================================================================
