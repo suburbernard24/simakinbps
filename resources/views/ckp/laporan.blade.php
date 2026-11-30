@@ -43,9 +43,9 @@
             
             <!-- Pilih Tim -->
             <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Filter Tim</label>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Asal Penugasan</label>
                 <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    <option value="">Semua Tim</option>
+                    <option value="">Semua Asal Penugasan</option>
                     @foreach($daftarTim as $tim)
                         <option value="{{ $tim->id }}" {{ $timId == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
                     @endforeach
@@ -54,8 +54,8 @@
 
             <!-- Pilih Pegawai -->
             <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pilih Pegawai <span class="text-rose-500">*</span></label>
-                <select name="pegawai_id" onchange="this.form.submit()" required class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pilih Pegawai</label>
+                <select name="pegawai_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">-- Pilih Pegawai --</option>
                     @foreach($daftarPegawai as $peg)
                         <option value="{{ $peg->id }}" {{ $selectedUserId == $peg->id ? 'selected' : '' }}>

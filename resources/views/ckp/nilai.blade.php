@@ -62,6 +62,25 @@
                     @endforeach
                 </select>
             </div>
+
+            <div>
+                <select name="asal_tim" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Asal Penugasan</option>
+                    @foreach($daftarTim as $tim)
+                        <option value="{{ $tim->nama_tim }}" {{ ($selectedAsalTim ?? '') == $tim->nama_tim ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Jenis</option>
+                    <option value="utama" {{ ($selectedJenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
+                    @if(Auth::user()->isKepala())
+                        <option value="tambahan" {{ ($selectedJenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
+                    @endif
+                </select>
+            </div>
         </form>
     </div>
 
@@ -107,6 +126,7 @@
     </div>
 
     <!-- 1. TABEL PEKERJAAN UTAMA YANG PERLU DINILAI -->
+    @if(empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'utama')
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-50/30">
             <div class="flex items-center gap-3">
@@ -147,7 +167,7 @@
                                     <img src="{{ $task->pegawai->avatar_url }}" class="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div>
                                         <p class="font-bold text-slate-900">{{ $task->pegawai->name }}</p>
-                                        <p class="text-[10px] text-slate-400">{{ $task->pegawai->tim ? $task->pegawai->tim->singkatan : 'Non-Tim' }}</p>
+                                        <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $task->asal_tim ?: ($task->pegawai->tim ? $task->pegawai->tim->singkatan : 'Non-Tim') }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -201,9 +221,10 @@
             </table>
         </div>
     </div>
+    @endif
 
     <!-- 2. TABEL PEKERJAAN TAMBAHAN (Dinilai oleh Kepala BPS) -->
-    @if(Auth::user()->isKepala())
+    @if(Auth::user()->isKepala() && (empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'tambahan'))
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-purple-50/30">
             <div class="flex items-center gap-3">
@@ -244,7 +265,7 @@
                                     <img src="{{ $tmb->pegawai->avatar_url }}" class="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div>
                                         <p class="font-bold text-slate-900">{{ $tmb->pegawai->name }}</p>
-                                        <p class="text-[10px] text-slate-400">{{ $tmb->asal_tim }}</p>
+                                        <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $tmb->asal_tim ?: '-' }}</p>
                                     </div>
                                 </div>
                             </td>

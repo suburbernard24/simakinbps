@@ -51,16 +51,13 @@
                     </div>
                 </div>
 
-                <div class="pt-3.5 flex items-center gap-1.5">
-                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-                        <i class="fa-solid fa-filter mr-1"></i> Filter
-                    </button>
-                    @if($search)
-                        <a href="{{ route('ckp.monitoring', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                @if($search)
+                    <div class="pt-3.5">
+                        <a href="{{ route('ckp.monitoring', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition inline-block">
                             Reset
                         </a>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </form>
         </div>
 

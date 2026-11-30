@@ -23,6 +23,7 @@ class AlokasiController extends Controller
         $bulanInput  = $request->input('bulan', Carbon::now()->month);
         $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
         $pegawaiId   = $request->filled('pegawai_id') ? $request->pegawai_id : null;
+        $selectedAsalTim = $request->input('asal_tim');
 
         // Hanya pekerjaan yang dialokasikan oleh Ketua Tim ini
         $alokasiQuery = AlokasiPekerjaan::with(['pegawai', 'tim'])
@@ -51,6 +52,10 @@ class AlokasiController extends Controller
             $alokasiQuery->where('pegawai_id', $pegawaiId);
         }
 
+        if ($selectedAsalTim) {
+            $alokasiQuery->where('asal_tim', $selectedAsalTim);
+        }
+
         $alokasi = $alokasiQuery->latest()->get();
 
         // Pegawai yang boleh ditugaskan:
@@ -65,10 +70,11 @@ class AlokasiController extends Controller
             ->get();
 
         $timSaya = $user->tim;
+        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return view('alokasi.input', compact('alokasi', 'pegawais', 'timSaya', 'currentYear', 'currentMonth', 'pegawaiId', 'daftarTahun', 'daftarBulan'));
+        return view('alokasi.input', compact('alokasi', 'pegawais', 'timSaya', 'daftarTim', 'currentYear', 'currentMonth', 'pegawaiId', 'selectedAsalTim', 'daftarTahun', 'daftarBulan'));
     }
 
     public function store(Request $request)
@@ -498,22 +504,35 @@ class AlokasiController extends Controller
     public function pegawai(Request $request)
     {
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
         $timId = $request->filled('tim_id') ? (int) $request->tim_id : null;
+        $jenisPekerjaan = $request->filled('jenis_pekerjaan') ? $request->jenis_pekerjaan : null;
+        $pegawaiId = $request->filled('pegawai_id') ? (int) $request->pegawai_id : null;
 
         // Ambil rekap kinerja dan alokasi seluruh pegawai dari KinerjaService
-        $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth, $timId);
+        $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth ?? 'all', $timId, $jenisPekerjaan);
+
+        if ($pegawaiId) {
+            $rekapPegawai = array_filter($rekapPegawai, function ($item) use ($pegawaiId) {
+                return $item['pegawai']->id === $pegawaiId;
+            });
+        }
 
         $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps'])->orderBy('name')->get();
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
         return view('alokasi.pegawai', compact(
             'rekapPegawai',
             'daftarTim',
+            'daftarPegawai',
             'currentYear',
             'currentMonth',
             'timId',
+            'jenisPekerjaan',
+            'pegawaiId',
             'daftarTahun',
             'daftarBulan'
         ));

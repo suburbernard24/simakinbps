@@ -257,7 +257,7 @@
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                             <span><i class="fa-regular fa-calendar text-[11px] mr-1 text-slate-400"></i> {{ $task->tanggal_mulai ? $task->tanggal_mulai->format('d M Y') : '-' }} s/d {{ $task->tanggal_selesai ? $task->tanggal_selesai->format('d M Y') : '-' }}</span>
                             <span>&bull; Estimasi: <strong class="text-slate-700 dark:text-slate-300">{{ $task->estimasi_waktu }} Jam</strong></span>
-                            <span>&bull; Asal Tim: <strong class="text-slate-700 dark:text-slate-300">{{ $task->asal_tim ?: '-' }}</strong></span>
+                            <span>&bull; Asal Penugasan: <strong class="text-slate-700 dark:text-slate-300">{{ $task->asal_tim ?: '-' }}</strong></span>
                         </div>
                     </div>
 

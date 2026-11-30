@@ -53,12 +53,6 @@
                             @endforeach
                         </select>
                     </div>
-
-                    <div class="pt-4">
-                        <button type="submit" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold transition-all shadow-md" title="Muat Ulang Data">
-                            <i class="fa-solid fa-arrows-rotate text-xs"></i>
-                        </button>
-                    </div>
                 </form>
             </div>
         </div>

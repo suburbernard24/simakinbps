@@ -43,11 +43,6 @@
                title="Bulan berikutnya">
                 <i class="fa-solid fa-chevron-right text-[11px]"></i>
             </a>
-
-            <button type="submit"
-                    class="px-3.5 py-2 rounded-xl bg-bps-blue text-white text-xs font-bold hover:bg-bps-dark transition shadow-sm">
-                Tampilkan
-            </button>
         </form>
     </div>
 

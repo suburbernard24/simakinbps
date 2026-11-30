@@ -62,9 +62,9 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <!-- Asal Tim -->
+                <!-- Asal Penugasan -->
                 <div>
-                    <label class="block text-xs font-bold mb-1.5">Asal Tim Penugasan <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-bold mb-1.5">Asal Penugasan <span class="text-rose-500">*</span></label>
                     <input type="text" name="asal_tim" value="{{ old('asal_tim', $item->asal_tim) }}" required
                         class="w-full px-3 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-bps-blue focus:ring-2 focus:ring-bps-blue/10 transition-all">
                 </div>

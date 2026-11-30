@@ -128,7 +128,7 @@
             </div>
 
             <div class="w-40">
-                <select name="role" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="role" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     <option value="">Semua Role</option>
                     <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
                     <option value="kepala_bps" {{ request('role') === 'kepala_bps' ? 'selected' : '' }}>Kepala BPS</option>
@@ -138,17 +138,14 @@
             </div>
 
             <div class="w-48">
-                <select name="tim_id" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
-                    <option value="">Semua Tim</option>
+                <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Asal Penugasan</option>
                     @foreach($teams as $t)
                         <option value="{{ $t->id }}" {{ request('tim_id') == $t->id ? 'selected' : '' }}>{{ $t->nama_tim }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
-                <i class="fa-solid fa-filter mr-1"></i> Filter
-            </button>
             @if(request()->hasAny(['search', 'role', 'tim_id']))
                 <a href="{{ route('admin.pegawai.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
                     Reset

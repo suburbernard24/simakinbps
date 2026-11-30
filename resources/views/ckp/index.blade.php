@@ -31,9 +31,10 @@
 
         <!-- Filter Period & Action Buttons -->
         <div class="flex flex-wrap items-center gap-3">
-            <form method="GET" action="{{ route('ckp.index') }}" class="flex items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+            <form method="GET" action="{{ route('ckp.index') }}" class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
                 <div>
                     <select name="bulan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                        <option value="" {{ empty($currentMonth) ? 'selected' : '' }}>Semua Bulan</option>
                         @foreach($daftarBulan as $num => $nama)
                             <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
                         @endforeach
@@ -45,6 +46,23 @@
                         @foreach($daftarTahun as $th)
                             <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                         @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <select name="asal_tim" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                        <option value="">Semua Asal Penugasan</option>
+                        @foreach($daftarTim as $tim)
+                            <option value="{{ $tim->nama_tim }}" {{ ($selectedAsalTim ?? '') == $tim->nama_tim ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <select name="jenis_pekerjaan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                        <option value="">Semua Jenis</option>
+                        <option value="utama" {{ ($selectedJenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
+                        <option value="tambahan" {{ ($selectedJenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
                     </select>
                 </div>
             </form>
@@ -194,7 +212,7 @@
                             <td class="py-3.5 px-4 text-center font-bold text-slate-400">{{ $idx + 1 }}</td>
                             <td class="py-3.5 px-4">
                                 <p class="font-bold text-slate-900 text-xs">{{ $item->nama_kegiatan }}</p>
-                                <p class="text-[10px] text-slate-400">Tim: {{ $item->asal_tim }}</p>
+                                <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $item->asal_tim }}</p>
                                 @if($item->catatan_realisasi)
                                     <p class="text-[10px] text-slate-500 mt-0.5 italic"><i class="fa-regular fa-comment mr-1 text-slate-400"></i>{{ $item->catatan_realisasi }}</p>
                                 @endif

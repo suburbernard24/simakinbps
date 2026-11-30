@@ -22,17 +22,37 @@ class CkpController extends Controller
     {
         $user = Auth::user();
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
+        $selectedAsalTim = $request->input('asal_tim');
+        $selectedJenisPekerjaan = $request->input('jenis_pekerjaan');
 
         // Ambil data dari KinerjaService untuk konsistensi formula
-        $kinerja = KinerjaService::hitungKinerjaPegawai($user->id, $currentYear, $currentMonth);
+        $kinerja = KinerjaService::hitungKinerjaPegawai($user->id, $currentYear, $currentMonth ?? 'all');
 
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
+        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
 
         // Untuk kompatibilitas tampilan blade
         $ckp = $kinerja['utama'];
         $ckp_tambahan = $kinerja['tambahan'];
+
+        if ($selectedAsalTim) {
+            $ckp = $ckp->filter(function($i) use ($selectedAsalTim) {
+                return $i->asal_tim === $selectedAsalTim || ($i->tim && $i->tim->nama_tim === $selectedAsalTim);
+            });
+            $ckp_tambahan = $ckp_tambahan->filter(function($i) use ($selectedAsalTim) {
+                return $i->asal_tim === $selectedAsalTim || ($i->tim && $i->tim->nama_tim === $selectedAsalTim);
+            });
+        }
+
+        if ($selectedJenisPekerjaan === 'utama') {
+            $ckp_tambahan = collect();
+        } elseif ($selectedJenisPekerjaan === 'tambahan') {
+            $ckp = collect();
+        }
+
         $totalTarget = $kinerja['total_target'];
         $totalRealisasi = $kinerja['total_realisasi'];
         $avgPersentaseKuantitas = $kinerja['avg_kuantitas'];
@@ -63,7 +83,10 @@ class CkpController extends Controller
             'countBelumDinilai',
             'countSudahDinilai',
             'daftarTahun',
-            'daftarBulan'
+            'daftarBulan',
+            'daftarTim',
+            'selectedAsalTim',
+            'selectedJenisPekerjaan'
         ));
     }
 
@@ -272,6 +295,8 @@ class CkpController extends Controller
         $bulanInput  = $request->input('bulan', Carbon::now()->month);
         $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
         $selectedUserId = $request->input('user_id');
+        $selectedAsalTim = $request->input('asal_tim');
+        $selectedJenisPekerjaan = $request->input('jenis_pekerjaan');
 
         $query = AlokasiPekerjaan::with(['pegawai', 'tim'])
             ->where(function ($q) use ($currentYear, $currentMonth) {
@@ -344,10 +369,24 @@ class CkpController extends Controller
             $query->where('pegawai_id', $selectedUserId);
         }
 
+        if ($selectedAsalTim) {
+            $query->where(function ($q) use ($selectedAsalTim) {
+                $q->where('asal_tim', $selectedAsalTim)
+                  ->orWhereHas('tim', function ($sq) use ($selectedAsalTim) {
+                      $sq->where('nama_tim', $selectedAsalTim);
+                  });
+            });
+        }
+
+        if ($selectedJenisPekerjaan) {
+            $query->where('jenis_pekerjaan', $selectedJenisPekerjaan);
+        }
+
         $items = $query->orderBy('pegawai_id')->orderBy('jenis_pekerjaan')->get();
         $ckp = $items->where('jenis_pekerjaan', 'utama');
         $ckp_tambahan = $items->where('jenis_pekerjaan', 'tambahan');
 
+        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
@@ -356,6 +395,9 @@ class CkpController extends Controller
             'ckp_tambahan',
             'users',
             'selectedUserId',
+            'selectedAsalTim',
+            'selectedJenisPekerjaan',
+            'daftarTim',
             'currentYear',
             'currentMonth',
             'daftarTahun',
