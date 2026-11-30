@@ -167,16 +167,16 @@
     <!-- Data Table -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table class="w-full min-w-[960px] text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4">Pegawai</th>
-                        <th class="py-3.5 px-4">NIP & Jabatan</th>
-                        <th class="py-3.5 px-4">Role</th>
-                        <th class="py-3.5 px-4">Tim Kerja</th>
-                        <th class="py-3.5 px-4">Data Pelengkap</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-center">Aksi</th>
+                        <th class="py-3.5 px-4 min-w-[200px]">Pegawai</th>
+                        <th class="py-3.5 px-4 min-w-[150px]">NIP & Jabatan</th>
+                        <th class="py-3.5 px-4 min-w-[110px]">Role</th>
+                        <th class="py-3.5 px-4 min-w-[130px]">Tim Kerja</th>
+                        <th class="py-3.5 px-4 min-w-[180px]">Data Pelengkap</th>
+                        <th class="py-3.5 px-4 text-center min-w-[90px]">Status</th>
+                        <th class="py-3.5 px-4 text-center min-w-[90px]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -639,3 +639,6 @@
             </div>
         </div>
     </div>
+
+</div>
+@endsection
