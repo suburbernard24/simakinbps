@@ -942,6 +942,7 @@ class AdminController extends Controller
             'bulan'       => 'required|integer|min:1|max:12',
             'tanggal'     => 'required|date',
             'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jam_kerja'   => 'nullable|numeric|min:0.5|max:24',
             'jenis_libur' => 'nullable|string|max:50',
             'keterangan'  => 'nullable|string|max:255',
         ]);
@@ -955,17 +956,22 @@ class AdminController extends Controller
                              ->with('error', 'Tanggal yang dipilih harus berada dalam bulan dan tahun yang sedang diatur.');
         }
 
-        // Jika status kembali ke kondisi default tanpa keterangan khusus, hapus override agar kalender tetap bersih
+        // Jika status kembali ke kondisi default tanpa keterangan/jam khusus, hapus override agar kalender tetap bersih
         $isDefaultStatus = ($tgl->isWeekend() && $request->status_hari === 'libur')
                         || (!$tgl->isWeekend() && $request->status_hari === 'kerja');
 
-        if ($isDefaultStatus && empty(trim((string) $request->keterangan)) && empty($request->jenis_libur)) {
+        if ($isDefaultStatus && empty(trim((string) $request->keterangan)) && empty($request->jenis_libur) && empty($request->jam_kerja)) {
             HariKerjaKalender::where('tanggal', $tgl->toDateString())->delete();
         } else {
+            $jamKerja = $request->status_hari === 'libur'
+                ? null
+                : ($request->filled('jam_kerja') ? (float) $request->jam_kerja : null);
+
             HariKerjaKalender::updateOrCreate(
                 ['tanggal' => $tgl->toDateString()],
                 [
                     'status_hari' => $request->status_hari,
+                    'jam_kerja'   => $jamKerja,
                     'jenis_libur' => $request->jenis_libur ?: null,
                     'keterangan'  => $request->keterangan ?: null,
                     'created_by'  => auth()->id(),
@@ -974,9 +980,10 @@ class AdminController extends Controller
         }
 
         $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+        $stats  = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
 
         return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
-                         ->with('success', "Tanggal {$tgl->translatedFormat('d F Y')} berhasil diperbarui. Total hari kerja aktif bulan ini: {$synced->jumlah_hari_kerja} hari.");
+                         ->with('success', "Tanggal {$tgl->translatedFormat('d F Y')} berhasil diperbarui. Total: {$synced->jumlah_hari_kerja} hari aktif ({$stats['total_jam_kerja_aktif']} jam).");
     }
 
     /**
@@ -990,6 +997,7 @@ class AdminController extends Controller
             'tanggals'    => 'required|array|min:1',
             'tanggals.*'  => 'required|date',
             'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jam_kerja'   => 'nullable|numeric|min:0.5|max:24',
             'jenis_libur' => 'nullable|string|max:50',
             'keterangan'  => 'nullable|string|max:255',
         ]);
@@ -1006,13 +1014,18 @@ class AdminController extends Controller
             }
         }
 
-        DB::transaction(function () use ($tanggals, $request) {
+        $jamKerja = $request->status_hari === 'libur'
+            ? null
+            : ($request->filled('jam_kerja') ? (float) $request->jam_kerja : null);
+
+        DB::transaction(function () use ($tanggals, $request, $jamKerja) {
             foreach ($tanggals as $t) {
                 $dateStr = Carbon::parse($t)->toDateString();
                 HariKerjaKalender::updateOrCreate(
                     ['tanggal' => $dateStr],
                     [
                         'status_hari' => $request->status_hari,
+                        'jam_kerja'   => $jamKerja,
                         'jenis_libur' => $request->jenis_libur ?: null,
                         'keterangan'  => $request->keterangan ?: null,
                         'created_by'  => auth()->id(),
@@ -1022,10 +1035,11 @@ class AdminController extends Controller
         });
 
         $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+        $stats  = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
         $count  = count($tanggals);
 
         return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
-                         ->with('success', "{$count} tanggal berhasil diperbarui sekaligus. Total hari kerja aktif: {$synced->jumlah_hari_kerja} hari.");
+                         ->with('success', "{$count} tanggal berhasil diperbarui sekaligus. Total: {$synced->jumlah_hari_kerja} hari aktif ({$stats['total_jam_kerja_aktif']} jam).");
     }
 
     /**
@@ -1078,10 +1092,16 @@ class AdminController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
         $sheet->setTitle('Kalender Hari Kerja');
 
-        $headers = ['Tanggal (YYYY-MM-DD)', 'Status (libur / kerja_khusus / kerja)', 'Jenis (libur_nasional / cuti_bersama / libur_khusus / kerja_khusus)', 'Keterangan'];
+        $headers = [
+            'Tanggal (YYYY-MM-DD)',
+            'Status (libur / kerja_khusus / kerja)',
+            'Jam Kerja (opsional, misal 6.5)',
+            'Jenis (libur_nasional / cuti_bersama / libur_khusus / kerja_khusus)',
+            'Keterangan',
+        ];
         $sheet->fromArray($headers, null, 'A1');
 
-        $sheet->getStyle('A1:D1')->applyFromArray([
+        $sheet->getStyle('A1:E1')->applyFromArray([
             'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1565C0']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
@@ -1090,13 +1110,13 @@ class AdminController extends Controller
         // Contoh pengisian
         $tahun = Carbon::now()->year;
         $samples = [
-            ["{$tahun}-08-17", 'libur', 'libur_nasional', 'Hari Kemerdekaan Republik Indonesia'],
-            ["{$tahun}-12-24", 'libur', 'cuti_bersama', 'Cuti Bersama Natal'],
-            ["{$tahun}-12-26", 'kerja_khusus', 'kerja_khusus', 'Hari Kerja Khusus Akhir Tahun'],
+            ["{$tahun}-08-17", 'libur', '', 'libur_nasional', 'Hari Kemerdekaan Republik Indonesia'],
+            ["{$tahun}-12-24", 'libur', '', 'cuti_bersama', 'Cuti Bersama Natal'],
+            ["{$tahun}-03-10", 'kerja_khusus', 6.5, 'kerja_khusus', 'Jam Kerja Khusus Bulan Ramadhan'],
         ];
         $sheet->fromArray($samples, null, 'A2');
 
-        foreach (range('A', 'D') as $col) {
+        foreach (range('A', 'E') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -1160,13 +1180,19 @@ class AdminController extends Controller
                     $status = 'libur';
                 }
 
-                $jenis = trim((string) ($row[2] ?? ''));
-                $ket   = trim((string) ($row[3] ?? ''));
+                $rawJam = trim((string) ($row[2] ?? ''));
+                $jamKerja = ($status !== 'libur' && is_numeric($rawJam) && (float) $rawJam > 0 && (float) $rawJam <= 24)
+                    ? (float) $rawJam
+                    : null;
+
+                $jenis = trim((string) ($row[3] ?? ''));
+                $ket   = trim((string) ($row[4] ?? ''));
 
                 HariKerjaKalender::updateOrCreate(
                     ['tanggal' => $tgl->toDateString()],
                     [
                         'status_hari' => $status,
+                        'jam_kerja'   => $jamKerja,
                         'jenis_libur' => $jenis !== '' ? $jenis : null,
                         'keterangan'  => $ket !== '' ? $ket : null,
                         'created_by'  => auth()->id(),

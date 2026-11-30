@@ -28,13 +28,17 @@ class HariKerjaAktif extends Model
     ];
 
     /**
-     * Hitung detail kalender & statistik hari kerja aktif untuk satu bulan tertentu.
+     * Hitung detail kalender, jumlah hari kerja aktif, dan total jam kerja aktif
+     * (memperhitungkan jam kerja khusus per tanggal seperti bulan Ramadhan).
      */
-    public static function hitungStatistikBulan(int $tahun, int $bulan): array
+    public static function hitungStatistikBulan(int $tahun, int $bulan, ?float $jamDefault = null): array
     {
         $start = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $end   = $start->copy()->endOfMonth()->startOfDay();
         $totalHariBulan = $start->daysInMonth;
+
+        $record     = static::where('tahun', $tahun)->where('bulan', $bulan)->first();
+        $jamStandar = $jamDefault ?? ($record ? (float) $record->jam_kerja_per_hari : 7.50);
 
         $overrides = HariKerjaKalender::whereBetween('tanggal', [
             $start->toDateString(),
@@ -47,6 +51,7 @@ class HariKerjaAktif extends Model
         $totalHariLiburKhusus    = 0;
         $totalHariKerjaKhusus    = 0;
         $totalHariKerjaAktif     = 0;
+        $totalJamKerjaAktif      = 0.0;
 
         for ($d = 1; $d <= $totalHariBulan; $d++) {
             $date      = Carbon::createFromDate($tahun, $bulan, $d);
@@ -71,16 +76,21 @@ class HariKerjaAktif extends Model
             }
 
             if ($status === 'libur') {
+                $jamHari = 0.0;
                 $totalHariLibur++;
                 if (! $isWeekend && $isOverride) {
                     $totalHariLiburKhusus++;
                 }
             } elseif ($status === 'kerja_khusus') {
+                $jamHari = ($override && $override->jam_kerja !== null) ? (float) $override->jam_kerja : $jamStandar;
                 $totalHariKerjaKhusus++;
                 $totalHariKerjaAktif++;
+                $totalJamKerjaAktif += $jamHari;
             } else {
                 // 'kerja'
+                $jamHari = ($override && $override->jam_kerja !== null) ? (float) $override->jam_kerja : $jamStandar;
                 $totalHariKerjaAktif++;
+                $totalJamKerjaAktif += $jamHari;
             }
 
             $days[] = [
@@ -89,6 +99,7 @@ class HariKerjaAktif extends Model
                 'day_of_week'  => $date->dayOfWeekIso, // 1 = Senin .. 7 = Minggu
                 'is_weekend'   => $isWeekend,
                 'status_hari'  => $status,
+                'jam_kerja'    => round($jamHari, 2),
                 'jenis_libur'  => $jenisLibur,
                 'keterangan'   => $keterangan,
                 'is_override'  => $isOverride,
@@ -98,12 +109,14 @@ class HariKerjaAktif extends Model
         return [
             'tahun'                    => $tahun,
             'bulan'                    => $bulan,
+            'jam_standar'              => $jamStandar,
             'total_hari_bulan'         => $totalHariBulan,
             'hari_kerja_reguler'       => $hariKerjaReguler,
             'total_hari_libur'         => $totalHariLibur,
             'total_hari_libur_khusus'  => $totalHariLiburKhusus,
             'total_hari_kerja_khusus'  => $totalHariKerjaKhusus,
             'total_hari_kerja_aktif'   => $totalHariKerjaAktif,
+            'total_jam_kerja_aktif'    => round($totalJamKerjaAktif, 2),
             'has_kalender_override'    => $overrides->isNotEmpty(),
             'days'                     => $days,
         ];
@@ -115,7 +128,7 @@ class HariKerjaAktif extends Model
      */
     public static function syncBulanDariKalender(int $tahun, int $bulan, ?float $jamPerHari = null, ?string $keterangan = null): self
     {
-        $stats    = static::hitungStatistikBulan($tahun, $bulan);
+        $stats    = static::hitungStatistikBulan($tahun, $bulan, $jamPerHari);
         $existing = static::where('tahun', $tahun)->where('bulan', $bulan)->first();
 
         $jam = $jamPerHari ?? ($existing ? (float) $existing->jam_kerja_per_hari : 7.50);
@@ -137,6 +150,7 @@ class HariKerjaAktif extends Model
 
     /**
      * Hitung total jam kerja aktif bulanan atau tahunan untuk periode tertentu.
+     * Otomatis menjumlahkan jam kerja khusus (misal Ramadhan) per tanggal jika kalender diatur.
      */
     public static function getJamKerjaAktif(int $tahun, $bulan): float
     {
@@ -149,19 +163,22 @@ class HariKerjaAktif extends Model
         }
 
         $bulanInt = (int) $bulan;
-        $hari     = static::getHariKerja($tahun, $bulanInt);
-        $record   = static::where('tahun', $tahun)->where('bulan', $bulanInt)->first();
-        $jamPerHari = $record ? (float) $record->jam_kerja_per_hari : 7.50;
+        $stats    = static::hitungStatistikBulan($tahun, $bulanInt);
 
-        return (float) ($hari * $jamPerHari);
+        if ($stats['has_kalender_override']) {
+            return (float) $stats['total_jam_kerja_aktif'];
+        }
+
+        $record = static::where('tahun', $tahun)->where('bulan', $bulanInt)->first();
+        if ($record) {
+            return (float) ($record->jumlah_hari_kerja * $record->jam_kerja_per_hari);
+        }
+
+        return (float) $stats['total_jam_kerja_aktif'];
     }
 
     /**
      * Dapatkan jumlah hari kerja aktif.
-     * Prioritas:
-     * 1. Jika ada pengaturan tanggal di `hari_kerja_kalenders` -> hitung dari kalender.
-     * 2. Jika belum ada pengaturan kalender tapi ada record historis di `hari_kerja_aktifs` -> pakai record tersebut.
-     * 3. Jika belum ada keduanya -> hitung otomatis hari kerja reguler (Senin-Jumat) dari kalender.
      */
     public static function getHariKerja(int $tahun, $bulan): int
     {

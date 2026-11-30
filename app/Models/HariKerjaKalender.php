@@ -12,13 +12,15 @@ class HariKerjaKalender extends Model
     protected $fillable = [
         'tanggal',
         'status_hari',
+        'jam_kerja',
         'jenis_libur',
         'keterangan',
         'created_by',
     ];
 
     protected $casts = [
-        'tanggal' => 'date',
+        'tanggal'   => 'date',
+        'jam_kerja' => 'decimal:2',
     ];
 
     public function creator(): BelongsTo
