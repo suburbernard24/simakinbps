@@ -31,6 +31,7 @@ class PengaturanHonorMitra extends Model
         'updated_by',
         'keterangan',
         'jenis_mitra',
+        'nama_kegiatan',
     ];
 
     protected $casts = [
@@ -57,17 +58,19 @@ class PengaturanHonorMitra extends Model
     }
 
     /**
-     * Ambil batas maksimal honor mitra berdasarkan jenis mitra & periode.
+     * Ambil batas maksimal honor mitra berdasarkan jenis mitra, periode, dan kegiatan.
      * Fallback default sesuai SBM BPS terbaru.
      *
-     * @param string   $jenisMitra  'pendataan_lapangan' | 'pengolahan'
-     * @param int|null $tahun
-     * @param int|null $bulan
+     * @param string      $jenisMitra    'pendataan_lapangan' | 'pengolahan'
+     * @param int|null    $tahun
+     * @param int|null    $bulan
+     * @param string|null $namaKegiatan
      */
     public static function getMaksimalHonor(
         string|int $jenisMitra = self::JENIS_PENDATAAN,
         ?int $tahun = null,
-        ?int $bulan = null
+        ?int $bulan = null,
+        ?string $namaKegiatan = null
     ): int {
         // Backward compatibility jika dipanggil dengan format lama: getMaksimalHonor(2026, 10)
         if (is_numeric($jenisMitra)) {
@@ -78,35 +81,59 @@ class PengaturanHonorMitra extends Model
 
         $base = static::where('jenis_mitra', $jenisMitra);
 
-        // 1. Cek konfigurasi spesifik tahun & bulan
+        // 1. Cek spesifik nama_kegiatan + tahun + bulan (paling spesifik)
+        if (!empty($namaKegiatan) && $tahun && $bulan) {
+            $setting = (clone $base)->where('nama_kegiatan', $namaKegiatan)->where('tahun', $tahun)->where('bulan', $bulan)->first();
+            if ($setting) {
+                return (int) $setting->maksimal_honor;
+            }
+        }
+
+        // 2. Cek spesifik nama_kegiatan + tahun
+        if (!empty($namaKegiatan) && $tahun) {
+            $setting = (clone $base)->where('nama_kegiatan', $namaKegiatan)->where('tahun', $tahun)->whereNull('bulan')->first();
+            if ($setting) {
+                return (int) $setting->maksimal_honor;
+            }
+        }
+
+        // 3. Cek spesifik nama_kegiatan saja (global kegiatan)
+        if (!empty($namaKegiatan)) {
+            $setting = (clone $base)->where('nama_kegiatan', $namaKegiatan)->whereNull('tahun')->whereNull('bulan')->first();
+            if ($setting) {
+                return (int) $setting->maksimal_honor;
+            }
+        }
+
+        // 4. Cek konfigurasi spesifik tahun & bulan (tanpa spesifik kegiatan)
         if ($tahun && $bulan) {
-            $setting = (clone $base)->where('tahun', $tahun)->where('bulan', $bulan)->first();
+            $setting = (clone $base)->whereNull('nama_kegiatan')->where('tahun', $tahun)->where('bulan', $bulan)->first();
             if ($setting) {
                 return (int) $setting->maksimal_honor;
             }
         }
 
-        // 2. Cek konfigurasi tahunan (tanpa bulan)
+        // 5. Cek konfigurasi tahunan (tanpa bulan & tanpa nama kegiatan)
         if ($tahun) {
-            $setting = (clone $base)->where('tahun', $tahun)->whereNull('bulan')->first();
+            $setting = (clone $base)->whereNull('nama_kegiatan')->where('tahun', $tahun)->whereNull('bulan')->first();
             if ($setting) {
                 return (int) $setting->maksimal_honor;
             }
         }
 
-        // 3. Ambil pengaturan global (tanpa tahun & bulan)
-        $global = (clone $base)->whereNull('tahun')->whereNull('bulan')->latest('id')->first();
+        // 6. Ambil pengaturan global (tanpa tahun, bulan, & nama kegiatan)
+        $global = (clone $base)->whereNull('nama_kegiatan')->whereNull('tahun')->whereNull('bulan')->latest('id')->first();
         if ($global) {
             return (int) $global->maksimal_honor;
         }
 
-        // 4. Ambil record terbaru dari jenis ini
-        $latest = (clone $base)->latest('id')->first();
+        // 7. Ambil record terbaru dari jenis ini yang bersifat umum
+        $latest = (clone $base)->whereNull('nama_kegiatan')->latest('id')->first();
         if ($latest) {
             return (int) $latest->maksimal_honor;
         }
 
-        // 5. Default fallback SBM BPS
+        // 8. Default fallback SBM BPS
         return $jenisMitra === self::JENIS_PENGOLAHAN
             ? self::DEFAULT_PENGOLAHAN
             : self::DEFAULT_PENDATAAN;

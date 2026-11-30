@@ -16,37 +16,66 @@ class HonorMitraController extends Controller
 {
     /**
      * Halaman Pengaturan Batas Maksimal Honor Mitra oleh Administrator.
-     * Menampilkan dua panel: Mitra Pendataan Lapangan & Mitra Pengolahan.
+     * Menampilkan panel: Mitra Pendataan Lapangan, Mitra Pengolahan, serta Honor Per Kegiatan.
      */
     public function index(Request $request)
     {
         $currentYear  = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $currentMonth = $request->filled('bulan') ? (int) $request->input('bulan') : null;
 
         // ── Pendataan Lapangan ──────────────────────────────────────────────
         $honorPendataan = PengaturanHonorMitra::getMaksimalHonor(
-            PengaturanHonorMitra::JENIS_PENDATAAN, $currentYear
+            PengaturanHonorMitra::JENIS_PENDATAAN, $currentYear, $currentMonth
         );
         $settingPendataanKhusus = PengaturanHonorMitra::where('jenis_mitra', PengaturanHonorMitra::JENIS_PENDATAAN)
-            ->where('tahun', $currentYear)->first();
+            ->whereNull('nama_kegiatan')
+            ->where('tahun', $currentYear)
+            ->when($currentMonth, fn($q) => $q->where('bulan', $currentMonth), fn($q) => $q->whereNull('bulan'))
+            ->first();
         $settingPendataanGlobal = PengaturanHonorMitra::where('jenis_mitra', PengaturanHonorMitra::JENIS_PENDATAAN)
+            ->whereNull('nama_kegiatan')
             ->whereNull('tahun')->latest('id')->first();
 
         // ── Pengolahan ──────────────────────────────────────────────────────
         $honorPengolahan = PengaturanHonorMitra::getMaksimalHonor(
-            PengaturanHonorMitra::JENIS_PENGOLAHAN, $currentYear
+            PengaturanHonorMitra::JENIS_PENGOLAHAN, $currentYear, $currentMonth
         );
         $settingPengolahanKhusus = PengaturanHonorMitra::where('jenis_mitra', PengaturanHonorMitra::JENIS_PENGOLAHAN)
-            ->where('tahun', $currentYear)->first();
+            ->whereNull('nama_kegiatan')
+            ->where('tahun', $currentYear)
+            ->when($currentMonth, fn($q) => $q->where('bulan', $currentMonth), fn($q) => $q->whereNull('bulan'))
+            ->first();
         $settingPengolahanGlobal = PengaturanHonorMitra::where('jenis_mitra', PengaturanHonorMitra::JENIS_PENGOLAHAN)
+            ->whereNull('nama_kegiatan')
             ->whereNull('tahun')->latest('id')->first();
+
+        // ── Daftar Pengaturan Khusus Per Kegiatan ────────────────────────
+        $pengaturanKegiatan = PengaturanHonorMitra::with('updater')
+            ->whereNotNull('nama_kegiatan')
+            ->latest('id')
+            ->get();
+
+        // ── Daftar Saran Kegiatan yang pernah ada di alokasi mitra ──────────
+        $saranKegiatan = AlokasiMitra::select('nama_kegiatan')
+            ->whereNotNull('nama_kegiatan')
+            ->where('nama_kegiatan', '!=', '')
+            ->distinct()
+            ->orderBy('nama_kegiatan')
+            ->pluck('nama_kegiatan');
 
         // ── Riwayat (semua jenis, terbaru) ────────────────────────────────
         $riwayatPengaturan = PengaturanHonorMitra::with('updater')->latest()->paginate(15);
 
+        $daftarBulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
         return view('admin.honor_mitra.index', compact(
             'currentYear',
             'currentMonth',
+            'daftarBulan',
             // Pendataan
             'honorPendataan',
             'settingPendataanKhusus',
@@ -55,17 +84,63 @@ class HonorMitraController extends Controller
             'honorPengolahan',
             'settingPengolahanKhusus',
             'settingPengolahanGlobal',
+            // Kegiatan Khusus
+            'pengaturanKegiatan',
+            'saranKegiatan',
             // Riwayat
             'riwayatPengaturan'
         ));
     }
 
     /**
-     * Simpan pengaturan batas maksimal honor mitra.
-     * Menerima data untuk satu jenis mitra sekaligus per submit.
+     * Simpan pengaturan batas maksimal honor mitra (Umum bulanan/tahunan atau Per Kegiatan).
      */
     public function store(Request $request)
     {
+        $mode = $request->input('mode', 'umum'); // 'umum' atau 'kegiatan'
+
+        if ($mode === 'kegiatan') {
+            // Bersihkan format rupiah
+            $rawHonor = preg_replace('/[^\d]/', '', (string) $request->input('maksimal_honor'));
+            $request->merge(['maksimal_honor' => $rawHonor]);
+
+            $validated = $request->validate([
+                'nama_kegiatan'  => 'required|string|max:255',
+                'jenis_mitra'    => 'required|in:pendataan_lapangan,pengolahan',
+                'maksimal_honor' => 'required|numeric|min:0',
+                'tahun'          => 'nullable|integer|min:2020|max:2050',
+                'bulan'          => 'nullable|integer|min:1|max:12',
+                'keterangan'     => 'nullable|string|max:255',
+            ], [
+                'nama_kegiatan.required'  => 'Nama survei / kegiatan wajib diisi.',
+                'maksimal_honor.required' => 'Nominal batas honor kegiatan wajib diisi.',
+                'maksimal_honor.numeric'  => 'Nominal batas honor harus berupa angka.',
+            ]);
+
+            $tahun = $request->filled('tahun') ? (int) $request->tahun : null;
+            $bulan = $request->filled('bulan') ? (int) $request->bulan : null;
+
+            PengaturanHonorMitra::updateOrCreate(
+                [
+                    'nama_kegiatan' => trim($validated['nama_kegiatan']),
+                    'jenis_mitra'   => $validated['jenis_mitra'],
+                    'tahun'         => $tahun,
+                    'bulan'         => $bulan,
+                ],
+                [
+                    'maksimal_honor' => (int) $validated['maksimal_honor'],
+                    'updated_by'     => auth()->id(),
+                    'keterangan'     => $validated['keterangan'] ?? ('Batas honor kegiatan: ' . $validated['nama_kegiatan']),
+                ]
+            );
+
+            $fmtHonor = 'Rp ' . number_format((int) $validated['maksimal_honor'], 0, ',', '.');
+            $labelJenis = PengaturanHonorMitra::labelJenis($validated['jenis_mitra']);
+            return redirect()->route('admin.honor_mitra.index')
+                ->with('success', "Batas honor untuk kegiatan '{$validated['nama_kegiatan']}' ({$labelJenis}) berhasil disimpan: {$fmtHonor}.");
+        }
+
+        // ── Mode Umum (SBM Pendataan & Pengolahan) ───────────────────────────
         // Backward compatibility: jika dikirim via single field 'maksimal_honor'
         if ($request->filled('maksimal_honor') && !$request->filled('maksimal_honor_pendataan')) {
             $rawSingle = preg_replace('/[^\d]/', '', (string) $request->input('maksimal_honor'));
@@ -105,9 +180,10 @@ class HonorMitraController extends Controller
         // Simpan Mitra Pendataan Lapangan
         PengaturanHonorMitra::updateOrCreate(
             [
-                'jenis_mitra' => PengaturanHonorMitra::JENIS_PENDATAAN,
-                'tahun'       => $tahun,
-                'bulan'       => $bulan,
+                'jenis_mitra'   => PengaturanHonorMitra::JENIS_PENDATAAN,
+                'nama_kegiatan' => null,
+                'tahun'         => $tahun,
+                'bulan'         => $bulan,
             ],
             [
                 'maksimal_honor' => (int) $validated['maksimal_honor_pendataan'],
@@ -119,9 +195,10 @@ class HonorMitraController extends Controller
         // Simpan Mitra Pengolahan
         PengaturanHonorMitra::updateOrCreate(
             [
-                'jenis_mitra' => PengaturanHonorMitra::JENIS_PENGOLAHAN,
-                'tahun'       => $tahun,
-                'bulan'       => $bulan,
+                'jenis_mitra'   => PengaturanHonorMitra::JENIS_PENGOLAHAN,
+                'nama_kegiatan' => null,
+                'tahun'         => $tahun,
+                'bulan'         => $bulan,
             ],
             [
                 'maksimal_honor' => (int) $validated['maksimal_honor_pengolahan'],
@@ -132,7 +209,7 @@ class HonorMitraController extends Controller
 
         $fmtPendataan  = 'Rp ' . number_format((int) $validated['maksimal_honor_pendataan'], 0, ',', '.');
         $fmtPengolahan = 'Rp ' . number_format((int) $validated['maksimal_honor_pengolahan'], 0, ',', '.');
-        $periodeKet    = $tahun ? ($bulan ? "untuk periode {$bulan}/{$tahun}" : "untuk Tahun {$tahun}") : 'secara global';
+        $periodeKet    = $tahun ? ($bulan ? "untuk periode Bulan {$bulan} Tahun {$tahun}" : "untuk Tahun {$tahun}") : 'secara global';
 
         $redirectParams = [];
         if ($tahun) {
@@ -173,7 +250,7 @@ class HonorMitraController extends Controller
 
         // Header Dokumen
         $sheet->setCellValue('A1', 'RIWAYAT PEMBARUAN PENGATURAN BATAS HONOR MITRA STATISTIK');
-        $sheet->mergeCells('A1:G1');
+        $sheet->mergeCells('A1:H1');
         $sheet->getStyle('A1')->applyFromArray([
             'font' => ['bold' => true, 'size' => 14, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF003087']],
@@ -182,7 +259,7 @@ class HonorMitraController extends Controller
         $sheet->getRowDimension(1)->setRowHeight(36);
 
         $sheet->setCellValue('A2', 'Badan Pusat Statistik - Diekspor pada: ' . Carbon::now()->translatedFormat('d F Y, H:i:s'));
-        $sheet->mergeCells('A2:G2');
+        $sheet->mergeCells('A2:H2');
         $sheet->getStyle('A2')->applyFromArray([
             'font' => ['italic' => true, 'size' => 10, 'color' => ['argb' => 'FF475569']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFEEF3FB']],
@@ -193,6 +270,7 @@ class HonorMitraController extends Controller
         // Header Tabel Kolom
         $headers = [
             'No',
+            'Survei / Kegiatan',
             'Jenis Mitra',
             'Batas Maksimal Honor (Rp)',
             'Lingkup Periode',
@@ -207,7 +285,7 @@ class HonorMitraController extends Controller
             $col++;
         }
 
-        $sheet->getStyle('A4:G4')->applyFromArray([
+        $sheet->getStyle('A4:H4')->applyFromArray([
             'font' => ['bold' => true, 'size' => 11, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF1565C0']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -218,6 +296,7 @@ class HonorMitraController extends Controller
         // Baris Data
         $row = 5;
         foreach ($riwayat as $idx => $r) {
+            $kegiatanLabel = $r->nama_kegiatan ?? 'Standar Umum SBM';
             $jenisLabel = ($r->jenis_mitra === PengaturanHonorMitra::JENIS_PENGOLAHAN)
                 ? 'Mitra Pengolahan'
                 : 'Mitra Pendataan Lapangan';
@@ -231,19 +310,20 @@ class HonorMitraController extends Controller
             }
 
             $sheet->setCellValue('A' . $row, $idx + 1);
-            $sheet->setCellValue('B' . $row, $jenisLabel);
-            $sheet->setCellValue('C' . $row, (int) $r->maksimal_honor);
-            $sheet->setCellValue('D' . $row, $periode);
-            $sheet->setCellValue('E' . $row, $r->keterangan ?? '-');
-            $sheet->setCellValue('F' . $row, $r->updater?->name ?? 'Administrator');
-            $sheet->setCellValue('G' . $row, $r->created_at ? $r->created_at->translatedFormat('d/m/Y H:i') : '-');
+            $sheet->setCellValue('B' . $row, $kegiatanLabel);
+            $sheet->setCellValue('C' . $row, $jenisLabel);
+            $sheet->setCellValue('D' . $row, (int) $r->maksimal_honor);
+            $sheet->setCellValue('E' . $row, $periode);
+            $sheet->setCellValue('F' . $row, $r->keterangan ?? '-');
+            $sheet->setCellValue('G' . $row, $r->updater?->name ?? 'Administrator');
+            $sheet->setCellValue('H' . $row, $r->created_at ? $r->created_at->translatedFormat('d/m/Y H:i') : '-');
 
-            // Format cell C as Rupiah number
-            $sheet->getStyle('C' . $row)->getNumberFormat()->setFormatCode('#,##0');
+            // Format cell D as Rupiah number
+            $sheet->getStyle('D' . $row)->getNumberFormat()->setFormatCode('#,##0');
 
             // Alternate row background
             $bgColor = ($row % 2 === 0) ? 'FFF8FAFC' : 'FFFFFFFF';
-            $sheet->getStyle('A' . $row . ':G' . $row)->applyFromArray([
+            $sheet->getStyle('A' . $row . ':H' . $row)->applyFromArray([
                 'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $bgColor]],
                 'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
                 'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
@@ -251,11 +331,12 @@ class HonorMitraController extends Controller
 
             $sheet->getStyle('A' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('B' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-            $sheet->getStyle('C' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-            $sheet->getStyle('D' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle('E' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            $sheet->getStyle('C' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            $sheet->getStyle('D' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            $sheet->getStyle('E' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $sheet->getStyle('F' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
-            $sheet->getStyle('G' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('G' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
+            $sheet->getStyle('H' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
             $sheet->getRowDimension($row)->setRowHeight(22);
             $row++;
@@ -263,7 +344,7 @@ class HonorMitraController extends Controller
 
         if ($riwayat->isEmpty()) {
             $sheet->setCellValue('A5', 'Belum ada data riwayat pengaturan batas honor.');
-            $sheet->mergeCells('A5:G5');
+            $sheet->mergeCells('A5:H5');
             $sheet->getStyle('A5')->applyFromArray([
                 'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
@@ -271,7 +352,7 @@ class HonorMitraController extends Controller
             $sheet->getRowDimension(5)->setRowHeight(30);
         }
 
-        foreach (range('A', 'G') as $colId) {
+        foreach (range('A', 'H') as $colId) {
             $sheet->getColumnDimension($colId)->setAutoSize(true);
         }
 
