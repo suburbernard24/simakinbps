@@ -7,6 +7,8 @@
     use Carbon\Carbon;
     $today    = Carbon::today();
     $listPeng = isset($pengumumanAktif) ? $pengumumanAktif : collect();
+    $jmlPeng  = $listPeng->count();
+    $badgeTxt = $jmlPeng > 99 ? '99+' : (string) $jmlPeng;
 
     $getLabel = function($p) use ($today) {
         $ref  = ($p->tanggal_mulai instanceof \Carbon\Carbon ? $p->tanggal_mulai : Carbon::parse($p->tanggal_mulai ?? $p->created_at))->startOfDay();
@@ -19,19 +21,20 @@
     };
 @endphp
 
-<div x-data="{ open: {{ $listPeng->isNotEmpty() ? 'true' : 'false' }} }"
-     class="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2"
-     style="max-width: 340px;">
+<div @keydown.escape.window="pengumumanOpen = false"
+     class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-2"
+     style="max-width: calc(100vw - 2rem);">
 
     {{-- Card (expandable) --}}
-    <div x-show="open"
+    <div x-show="pengumumanOpen"
+         x-cloak
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 translate-y-4 scale-95"
          x-transition:enter-end="opacity-100 translate-y-0 scale-100"
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 translate-y-0 scale-100"
          x-transition:leave-end="opacity-0 translate-y-4 scale-95"
-         class="w-80 bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.14)] border border-slate-200/80 overflow-hidden flex flex-col"
+         class="w-[calc(100vw-2rem)] sm:w-80 bg-white rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.14)] border border-slate-200/80 overflow-hidden flex flex-col"
          style="max-height: 420px;">
 
         {{-- Header Card --}}
@@ -45,9 +48,10 @@
                     <p class="text-[9px] text-slate-400 font-medium">{{ Carbon::now()->translatedFormat('l, d F Y') }}</p>
                 </div>
             </div>
-            <button @click="open = false"
-                    class="text-slate-300 hover:text-slate-500 transition-colors p-1 rounded-lg hover:bg-slate-100">
-                <i class="fa-solid fa-chevron-down text-xs"></i>
+            <button type="button" @click="pengumumanOpen = false"
+                    title="Tutup pengumuman"
+                    class="text-slate-400 hover:text-slate-600 transition-colors p-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+                <i class="fa-solid fa-xmark text-xs"></i>
             </button>
         </div>
 
@@ -103,13 +107,14 @@
     </div>
 
     {{-- Floating Toggle Button --}}
-    <button @click="open = !open"
-            class="relative w-11 h-11 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white shadow-lg shadow-bps-blue/40 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-bps-blue/40">
-        <i class="fa-solid fa-bullhorn text-sm" x-show="!open"></i>
-        <i class="fa-solid fa-xmark text-sm" x-show="open" x-cloak></i>
-        @if($listPeng->count() > 0)
-        <span class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white">
-            {{ $listPeng->count() }}
+    <button type="button" @click="pengumumanOpen = !pengumumanOpen"
+            title="Pengumuman"
+            class="relative w-11 h-11 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white shadow-lg shadow-bps-blue/40 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-bps-blue/40 cursor-pointer">
+        <i class="fa-solid fa-bullhorn text-sm" x-show="!pengumumanOpen"></i>
+        <i class="fa-solid fa-xmark text-sm" x-show="pengumumanOpen" x-cloak></i>
+        @if($jmlPeng > 0)
+        <span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white leading-none">
+            {{ $badgeTxt }}
         </span>
         @endif
     </button>

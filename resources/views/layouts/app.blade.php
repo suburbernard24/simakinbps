@@ -376,8 +376,14 @@
 
     @stack('styles')
 </head>
+@php
+    $jumlahPengumumanAktif = isset($pengumumanAktif) ? $pengumumanAktif->count() : 0;
+    $pengumumanBadgeText   = $jumlahPengumumanAktif > 99 ? '99+' : (string) $jumlahPengumumanAktif;
+    $justLoggedIn          = session()->pull('show_pengumuman_on_login', false);
+    $autoOpenPengumuman    = $justLoggedIn && request()->routeIs('dashboard', 'admin.dashboard') && $jumlahPengumumanAktif > 0;
+@endphp
 <body class="h-full font-sans antialiased text-slate-800 dark:text-slate-100 selection:bg-bps-blue selection:text-white bg-[#F4F7FC] dark:bg-[#0B1120]" 
-      x-data="{ sidebarOpen: false, profileDropdown: false }">
+      x-data="{ sidebarOpen: false, profileDropdown: false, pengumumanOpen: {{ $autoOpenPengumuman ? 'true' : 'false' }} }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" 
@@ -505,14 +511,15 @@
                         {{-- Pengumuman Backend --}}
                         <a href="{{ route('admin.pengumuman.index') }}"
                            class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group {{ request()->routeIs('admin.pengumuman.*') ? 'nav-item-active' : 'text-slate-600 dark:text-slate-300 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                            <div class="w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.pengumuman.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
-                                <i class="fa-solid fa-megaphone text-xs"></i>
+                            <div class="relative w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.pengumuman.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
+                                <i class="fa-solid fa-bullhorn text-xs"></i>
+                                @if($jumlahPengumumanAktif > 0)
+                                <span class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 leading-none">
+                                    {{ $pengumumanBadgeText }}
+                                </span>
+                                @endif
                             </div>
                             <span>Pengumuman</span>
-                            @php $jumlahAktif = isset($pengumumanAktif) ? $pengumumanAktif->count() : 0; @endphp
-                            @if($jumlahAktif > 0)
-                            <span class="ml-auto text-[9px] font-bold bg-rose-500 text-white px-1.5 py-0.5 rounded-full">{{ $jumlahAktif }}</span>
-                            @endif
                         </a>
 
                         <div x-data="{ frontendAdminOpen: {{ request()->routeIs('admin.frontend.*') ? 'true' : 'false' }} }" class="space-y-1">
@@ -914,6 +921,20 @@
 
             <div class="flex items-center gap-3 sm:gap-4">
                 
+                <!-- Pengumuman Trigger Button (Semua Role) -->
+                <button type="button"
+                        @click="pengumumanOpen = !pengumumanOpen"
+                        title="Lihat Pengumuman"
+                        class="relative w-9 h-9 rounded-xl bg-slate-100/80 hover:bg-bps-faint dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 hover:text-bps-blue dark:text-slate-200 flex items-center justify-center transition-all duration-200 cursor-pointer"
+                        :class="pengumumanOpen ? 'bg-bps-faint text-bps-blue border-bps-blue/40 ring-2 ring-bps-blue/15' : ''">
+                    <i class="fa-solid fa-bullhorn text-sm"></i>
+                    @if($jumlahPengumumanAktif > 0)
+                    <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center ring-2 ring-white dark:ring-slate-900 leading-none">
+                        {{ $pengumumanBadgeText }}
+                    </span>
+                    @endif
+                </button>
+
                 <!-- Date Pill Badge -->
                 <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs">
                     <i class="fa-regular fa-calendar-days text-bps-blue dark:text-blue-400"></i>

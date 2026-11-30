@@ -1607,7 +1607,7 @@ class AdminController extends Controller
             'judul'           => $request->judul,
             'isi'             => $request->isi,
             'tipe'            => $request->tipe,
-            'is_active'       => $request->boolean('is_active', true),
+            'is_active'       => $request->boolean('is_active'),
             'tanggal_mulai'   => $request->tanggal_mulai ?: null,
             'tanggal_selesai' => $request->tanggal_selesai ?: null,
             'created_by'      => auth()->id(),
@@ -1633,7 +1633,7 @@ class AdminController extends Controller
             'judul'           => $request->judul,
             'isi'             => $request->isi,
             'tipe'            => $request->tipe,
-            'is_active'       => $request->boolean('is_active', $p->is_active),
+            'is_active'       => $request->boolean('is_active'),
             'tanggal_mulai'   => $request->tanggal_mulai ?: null,
             'tanggal_selesai' => $request->tanggal_selesai ?: null,
         ]);

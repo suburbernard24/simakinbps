@@ -38,6 +38,7 @@ class LoginController extends Controller
 
         if (Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password'], 'is_active' => true], $remember)) {
             $request->session()->regenerate();
+            $request->session()->put('show_pengumuman_on_login', true);
             return redirect()->intended(route('dashboard'))->with('success', 'Selamat datang kembali di SIMAKINBPS, ' . Auth::user()->name . '!');
         }
 
