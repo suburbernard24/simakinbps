@@ -95,22 +95,14 @@ class AdminController extends Controller
         }
 
         $pegawais = $query->orderBy('name')->paginate(15);
-        $tahunSekarang = (int) date('Y');
-        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
-        if ($teams->isEmpty()) {
-            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        }
+        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
 
         return view('admin.pegawai.index', compact('pegawais', 'teams'));
     }
 
     public function pegawaiCreate()
     {
-        $tahunSekarang = (int) date('Y');
-        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
-        if ($teams->isEmpty()) {
-            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        }
+        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
         return view('admin.pegawai.create', compact('teams'));
     }
 
@@ -706,11 +698,7 @@ class AdminController extends Controller
     public function pegawaiEdit($id)
     {
         $pegawai = User::findOrFail($id);
-        $tahunSekarang = (int) date('Y');
-        $teams = Team::forYear($tahunSekarang)->where('is_active', true)->orderBy('nama_tim')->get();
-        if ($teams->isEmpty()) {
-            $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        }
+        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
 
         return view('admin.pegawai.edit', compact('pegawai', 'teams'));
     }

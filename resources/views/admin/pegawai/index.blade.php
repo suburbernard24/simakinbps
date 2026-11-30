@@ -145,12 +145,16 @@
 
             <div class="w-48">
                 <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
-                    <option value="">Semua Asal Penugasan</option>
+                    <option value="">Semua Tim</option>
                     @foreach($teams as $t)
                         <option value="{{ $t->id }}" {{ request('tim_id') == $t->id ? 'selected' : '' }}>{{ $t->nama_tim }}</option>
                     @endforeach
                 </select>
             </div>
+
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Cari
+            </button>
 
             @if(request()->hasAny(['search', 'role', 'tim_id']))
                 <a href="{{ route('admin.pegawai.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
@@ -221,29 +225,18 @@
                             <!-- Kolom Data Pelengkap -->
                             <td class="py-3.5 px-4">
                                 @if($p->hasDataPelengkap())
-                                    <div class="space-y-1">
-                                        @if($p->pendidikan_terakhir)
-                                            <p class="text-[11px] text-slate-700 leading-tight">
-                                                <span class="text-slate-400 font-semibold">Pendidikan:</span>
-                                                <strong class="font-bold text-slate-800">{{ $p->pendidikan_terakhir }}</strong>
-                                            </p>
-                                        @endif
-                                        @if($p->keterangan_kendaraan)
-                                            <p class="text-[11px] text-slate-700 leading-tight">
-                                                <span class="text-slate-400 font-semibold">Kendaraan:</span>
-                                                <span class="font-medium text-slate-700">{{ $p->keterangan_kendaraan }}</span>
-                                            </p>
-                                        @endif
-                                        @if($p->nama_bank || $p->nomor_rekening)
-                                            <p class="text-[11px] text-slate-700 leading-tight">
-                                                <span class="text-slate-400 font-semibold">Rekening:</span>
-                                                <span class="font-bold text-slate-800">{{ $p->nama_bank ?? 'Bank' }}</span>
-                                                @if($p->nomor_rekening)
-                                                    <span class="font-mono text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded" title="Nomor rekening disamarkan untuk privasi">({{ $p->nomor_rekening_masked }})</span>
-                                                @endif
-                                            </p>
-                                        @endif
-
+                                    <div class="flex items-center justify-between gap-2 max-w-[210px]">
+                                        <div class="space-y-0.5 text-[11px] leading-tight text-slate-700">
+                                            @if($p->pendidikan_terakhir)
+                                                <p><span class="text-slate-400">Pendidikan:</span> <strong class="font-bold text-slate-800">{{ $p->pendidikan_terakhir }}</strong></p>
+                                            @endif
+                                            @if($p->keterangan_kendaraan)
+                                                <p class="truncate max-w-[150px]" title="{{ $p->keterangan_kendaraan }}"><span class="text-slate-400">Kendaraan:</span> <span>{{ $p->keterangan_kendaraan }}</span></p>
+                                            @endif
+                                            @if($p->nama_bank || $p->nomor_rekening)
+                                                <p class="truncate max-w-[150px]" title="{{ $p->nama_bank ?? 'Bank' }}"><span class="text-slate-400">Rekening:</span> <span class="font-semibold text-slate-800">{{ $p->nama_bank ? (str_starts_with($p->nama_bank, 'Bank ') ? $p->nama_bank : 'Bank ' . $p->nama_bank) : 'Bank' }}</span></p>
+                                            @endif
+                                        </div>
                                         <button type="button"
                                                 @click="openDetail({{ json_encode([
                                                     'name' => $p->name,
@@ -258,18 +251,13 @@
                                                     'nama_bank' => $p->nama_bank ?: 'Belum diisi',
                                                     'avatar_url' => $p->avatar_url,
                                                 ]) }})"
-                                                class="mt-1 text-[11px] font-bold text-bps-blue hover:text-blue-700 inline-flex items-center gap-1 cursor-pointer transition">
-                                            <i class="fa-solid fa-circle-info text-[10px]"></i>
-                                            <span>Lihat Detail</span>
+                                                class="p-1.5 rounded-lg text-slate-400 hover:text-bps-blue hover:bg-blue-50 transition shrink-0 cursor-pointer"
+                                                title="Lihat Detail Lengkap Data Pelengkap">
+                                            <i class="fa-solid fa-circle-info text-base text-bps-blue"></i>
                                         </button>
                                     </div>
                                 @else
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
-                                        <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="text-[10px] text-bps-blue hover:underline font-bold" title="Lengkapi data pegawai">
-                                            + Isi
-                                        </a>
-                                    </div>
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center">
