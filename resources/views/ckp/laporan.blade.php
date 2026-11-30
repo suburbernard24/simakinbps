@@ -39,12 +39,12 @@
 
     <!-- Filter Form Sesuai Spesifikasi Bagian Q -->
     <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <form method="GET" action="{{ route('ckp.laporan') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+        <form method="GET" action="{{ route('ckp.laporan') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             
             <!-- Pilih Tim -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Filter Tim</label>
-                <select name="tim_id" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">Semua Tim</option>
                     @foreach($daftarTim as $tim)
                         <option value="{{ $tim->id }}" {{ $timId == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
@@ -55,7 +55,7 @@
             <!-- Pilih Pegawai -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pilih Pegawai <span class="text-rose-500">*</span></label>
-                <select name="pegawai_id" required class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="pegawai_id" onchange="this.form.submit()" required class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">-- Pilih Pegawai --</option>
                     @foreach($daftarPegawai as $peg)
                         <option value="{{ $peg->id }}" {{ $selectedUserId == $peg->id ? 'selected' : '' }}>
@@ -68,7 +68,7 @@
             <!-- Pilih Bulan -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Bulan</label>
-                <select name="bulan" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="bulan" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     @foreach($daftarBulan as $num => $nama)
                         <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
                     @endforeach
@@ -78,20 +78,15 @@
             <!-- Pilih Tahun -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Tahun</label>
-                <select name="tahun" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="tahun" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <!-- Tombol Submit -->
-            <div class="flex items-end">
-                <button type="submit" class="w-full px-4 py-2 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition shadow-sm h-[38px] flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <span>Tampilkan Laporan</span>
-                </button>
-            </div>
+        </form>
+    </div>
 
         </form>
     </div>

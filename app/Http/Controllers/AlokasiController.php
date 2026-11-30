@@ -20,23 +20,38 @@ class AlokasiController extends Controller
     {
         $user = auth()->user();
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
+        $pegawaiId   = $request->filled('pegawai_id') ? $request->pegawai_id : null;
 
         // Hanya pekerjaan yang dialokasikan oleh Ketua Tim ini
-        $alokasi = AlokasiPekerjaan::with(['pegawai', 'tim'])
+        $alokasiQuery = AlokasiPekerjaan::with(['pegawai', 'tim'])
             ->where('created_by', $user->id)
             ->where('jenis_pekerjaan', 'utama')
             ->where(function ($q) use ($currentYear, $currentMonth) {
-                $q->where(function ($sq) use ($currentYear, $currentMonth) {
-                    $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
-                })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
-                    $sq->whereNull('tahun')
-                       ->whereYear('tanggal_mulai', $currentYear)
-                       ->whereMonth('tanggal_mulai', $currentMonth);
-                });
-            })
-            ->latest()
-            ->get();
+                if ($currentMonth) {
+                    $q->where(function ($sq) use ($currentYear, $currentMonth) {
+                        $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
+                    })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
+                        $sq->whereNull('tahun')
+                           ->whereYear('tanggal_mulai', $currentYear)
+                           ->whereMonth('tanggal_mulai', $currentMonth);
+                    });
+                } else {
+                    $q->where(function ($sq) use ($currentYear) {
+                        $sq->where('tahun', $currentYear);
+                    })->orWhere(function ($sq) use ($currentYear) {
+                        $sq->whereNull('tahun')
+                           ->whereYear('tanggal_mulai', $currentYear);
+                    });
+                }
+            });
+
+        if ($pegawaiId) {
+            $alokasiQuery->where('pegawai_id', $pegawaiId);
+        }
+
+        $alokasi = $alokasiQuery->latest()->get();
 
         // Pegawai yang boleh ditugaskan:
         // Ketua Tim dapat mengalokasikan ke dirinya sendiri DAN semua Anggota Tim aktif
@@ -53,7 +68,7 @@ class AlokasiController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return view('alokasi.input', compact('alokasi', 'pegawais', 'timSaya', 'currentYear', 'currentMonth', 'daftarTahun', 'daftarBulan'));
+        return view('alokasi.input', compact('alokasi', 'pegawais', 'timSaya', 'currentYear', 'currentMonth', 'pegawaiId', 'daftarTahun', 'daftarBulan'));
     }
 
     public function store(Request $request)
@@ -390,41 +405,55 @@ class AlokasiController extends Controller
         $user = auth()->user();
 
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
 
         $query = AlokasiPekerjaan::with(['pegawai', 'pembuat', 'tim']);
 
-        // Periode filter
+        // Periode filter: jika bulan dipilih, filter tahun & bulan. Jika tidak (Semua Bulan), filter tahun saja.
         $query->where(function ($q) use ($currentYear, $currentMonth) {
-            $q->where(function ($sq) use ($currentYear, $currentMonth) {
-                $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
-            })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
-                $sq->whereNull('tahun')
-                   ->whereYear('tanggal_mulai', $currentYear)
-                   ->whereMonth('tanggal_mulai', $currentMonth);
-            });
+            if ($currentMonth) {
+                $q->where(function ($sq) use ($currentYear, $currentMonth) {
+                    $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
+                })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
+                    $sq->whereNull('tahun')
+                       ->whereYear('tanggal_mulai', $currentYear)
+                       ->whereMonth('tanggal_mulai', $currentMonth);
+                });
+            } else {
+                $q->where(function ($sq) use ($currentYear) {
+                    $sq->where('tahun', $currentYear);
+                })->orWhere(function ($sq) use ($currentYear) {
+                    $sq->whereNull('tahun')
+                       ->whereYear('tanggal_mulai', $currentYear);
+                });
+            }
         });
 
         // Deteksi tim user jika ada
         $userTim = $user->tim ?? Team::where('ketua_id', $user->id)->first();
         $userTimId = $userTim ? $userTim->id : null;
-        $selectedAsalTim = $request->has('asal_tim') ? $request->input('asal_tim') : ($userTim ? $userTim->nama_tim : null);
+        $selectedAsalTim = $request->input('asal_tim');
 
-        // Filter: Asal Tim / Tim
-        if ($selectedAsalTim) {
+        // Filter: Asal Penugasan (Asal Tim)
+        if ($selectedAsalTim !== null && $selectedAsalTim !== '') {
             $query->where(function ($q) use ($selectedAsalTim) {
                 $q->where('asal_tim', $selectedAsalTim)
                   ->orWhereHas('tim', function ($sq) use ($selectedAsalTim) {
                       $sq->where('nama_tim', $selectedAsalTim);
                   });
             });
-        } elseif (($user->isKetuaTim() || $user->isPegawai()) && $userTimId) {
-            // Jika memilih Semua Tim atau belum pilih, default alokasi pekerjaan untuk dirinya sendiri dan anggota timnya
-            $anggotaTimIds = User::where('tim_id', $userTimId)->pluck('id')->push($user->id)->unique()->toArray();
-            $query->where(function ($q) use ($userTimId, $anggotaTimIds) {
-                $q->whereIn('pegawai_id', $anggotaTimIds)
-                  ->orWhere('tim_id', $userTimId);
-            });
+        } elseif (($user->isKetuaTim() || $user->isPegawai()) && $userTimId && !$request->has('asal_tim')) {
+            // Default pertama kali membuka halaman (belum filter): tampilkan tim dirinya
+            $selectedAsalTim = $userTim ? $userTim->nama_tim : null;
+            if ($selectedAsalTim) {
+                $query->where(function ($q) use ($selectedAsalTim) {
+                    $q->where('asal_tim', $selectedAsalTim)
+                      ->orWhereHas('tim', function ($sq) use ($selectedAsalTim) {
+                          $sq->where('nama_tim', $selectedAsalTim);
+                      });
+                });
+            }
         }
 
         // Filter: Pegawai

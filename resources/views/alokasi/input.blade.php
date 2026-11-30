@@ -32,7 +32,33 @@
     </div>
 
     {{-- Filter Bar --}}
-    <div class="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200/60">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200/60">
+        <form method="GET" action="{{ route('alokasi.input') }}" class="flex flex-wrap items-center gap-3">
+            <div>
+                <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Bulan</option>
+                    @foreach($daftarBulan as $num => $nama)
+                        <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    @foreach($daftarTahun as $th)
+                        <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <select name="pegawai_id" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Pegawai Ditugaskan</option>
+                    @foreach($pegawais as $peg)
+                        <option value="{{ $peg->id }}" {{ ($pegawaiId ?? '') == $peg->id ? 'selected' : '' }}>{{ $peg->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+
         <div class="relative">
             <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input type="text" id="searchInput" placeholder="Cari kegiatan..." oninput="filterTable()"

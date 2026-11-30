@@ -269,18 +269,28 @@ class CkpController extends Controller
         $penilai = Auth::user();
 
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
         $selectedUserId = $request->input('user_id');
 
         $query = AlokasiPekerjaan::with(['pegawai', 'tim'])
             ->where(function ($q) use ($currentYear, $currentMonth) {
-                $q->where(function ($sq) use ($currentYear, $currentMonth) {
-                    $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
-                })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
-                    $sq->whereNull('tahun')
-                       ->whereYear('tanggal_mulai', $currentYear)
-                       ->whereMonth('tanggal_mulai', $currentMonth);
-                });
+                if ($currentMonth) {
+                    $q->where(function ($sq) use ($currentYear, $currentMonth) {
+                        $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
+                    })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
+                        $sq->whereNull('tahun')
+                           ->whereYear('tanggal_mulai', $currentYear)
+                           ->whereMonth('tanggal_mulai', $currentMonth);
+                    });
+                } else {
+                    $q->where(function ($sq) use ($currentYear) {
+                        $sq->where('tahun', $currentYear);
+                    })->orWhere(function ($sq) use ($currentYear) {
+                        $sq->whereNull('tahun')
+                           ->whereYear('tanggal_mulai', $currentYear);
+                    });
+                }
             });
 
         // Filter berdasarkan kewenangan role penilai:

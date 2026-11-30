@@ -38,7 +38,8 @@
         <!-- Filter Period & Pegawai Form -->
         <form method="GET" action="{{ route('ckp.nilai') }}" class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
             <div>
-                <select name="bulan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="bulan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Bulan</option>
                     @foreach($daftarBulan as $num => $nama)
                         <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
                     @endforeach
@@ -46,7 +47,7 @@
             </div>
 
             <div>
-                <select name="tahun" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="tahun" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
@@ -54,17 +55,13 @@
             </div>
 
             <div>
-                <select name="user_id" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none max-w-[180px]">
-                    <option value="">Semua Pegawai</option>
+                <select name="user_id" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none max-w-[200px] cursor-pointer">
+                    <option value="">Semua Pegawai Dinilai</option>
                     @foreach($users as $u)
                         <option value="{{ $u->id }}" {{ $selectedUserId == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                     @endforeach
                 </select>
             </div>
-
-            <button type="submit" class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition shadow-sm">
-                Muat
-            </button>
         </form>
     </div>
 

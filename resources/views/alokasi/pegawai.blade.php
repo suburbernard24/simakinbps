@@ -37,29 +37,24 @@
 
         <!-- Filter Periode & Tim -->
         <form method="GET" action="{{ route('alokasi.pegawai') }}" class="flex flex-wrap items-center gap-2">
-            <select name="bulan" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+            <select name="bulan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
                 @foreach($daftarBulan as $num => $nama)
                     <option value="{{ $num }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
                 @endforeach
             </select>
 
-            <select name="tahun" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+            <select name="tahun" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
                 @foreach($daftarTahun as $th)
                     <option value="{{ $th }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                 @endforeach
             </select>
 
-            <select name="tim_id" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+            <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
                 <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Tim</option>
                 @foreach($daftarTim as $tim)
                     <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $timId == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
                 @endforeach
             </select>
-
-            <button type="submit" class="px-4 py-2 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition shadow-sm cursor-pointer flex items-center gap-1.5">
-                <i class="fa-solid fa-filter text-[11px]"></i>
-                <span>Terapkan</span>
-            </button>
         </form>
     </div>
 
