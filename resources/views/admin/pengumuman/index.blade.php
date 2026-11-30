@@ -118,15 +118,6 @@
                         </td>
                         <td class="px-4 py-4">
                             <div class="flex items-center justify-center gap-1.5">
-                                {{-- Toggle --}}
-                                <form method="POST" action="{{ route('admin.pengumuman.toggle', $p->id) }}" class="inline">
-                                    @csrf
-                                    <button type="submit" title="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}"
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center transition-colors
-                                                   {{ $p->is_active ? 'bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-500' : 'bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-600' }}">
-                                        <i class="fa-solid {{ $p->is_active ? 'fa-pause' : 'fa-play' }} text-[10px]"></i>
-                                    </button>
-                                </form>
                                 {{-- Edit --}}
                                 <button @click="openEdit({{ $p->id }}, {{ json_encode($p->judul) }}, {{ json_encode($p->isi) }}, '{{ $p->tipe }}', {{ $p->is_active ? 'true' : 'false' }}, '{{ $p->tanggal_mulai ? $p->tanggal_mulai->format('Y-m-d') : '' }}', '{{ $p->tanggal_selesai ? $p->tanggal_selesai->format('Y-m-d') : '' }}')"
                                         class="w-7 h-7 rounded-lg bg-bps-faint hover:bg-bps-blue hover:text-white text-bps-blue flex items-center justify-center transition-colors" title="Edit">
