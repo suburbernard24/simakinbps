@@ -95,7 +95,7 @@
             <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Hari Kerja Aktif</p>
             <p class="text-xl font-black text-emerald-700 mt-0.5">{{ $statistikBulan['total_hari_kerja_aktif'] }} <span class="text-xs font-semibold text-emerald-600">Hari</span></p>
             <p class="text-[10px] font-bold text-emerald-700">
-                Total {{ $statistikBulan['total_jam_kerja_aktif'] }} Jam
+                Total {{ $statistikBulan['total_jam_kerja_aktif'] }} Jam ({{ $statistikBulan['jam_efektif_per_hari'] }}j/hr)
             </p>
         </div>
     </div>
@@ -252,7 +252,7 @@
                 <button type="button" @click="modalJam = true"
                         class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-bps-blue text-slate-700 text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-clock text-bps-blue text-[10px]"></i>
-                    <span>Jam Standar: {{ $jamPerHari }}j</span>
+                    <span>Jam/Hari: {{ $statistikBulan['jam_efektif_per_hari'] }}j @if($statistikBulan['jam_efektif_per_hari'] != $jamPerHari)<span class="text-slate-400 font-normal">(Standar {{ $jamPerHari }}j)</span>@endif</span>
                 </button>
 
                 <div class="flex items-center gap-1.5">
@@ -363,7 +363,7 @@
                         <th class="py-3 px-4">Bulan</th>
                         <th class="py-3 px-4 text-center">Hari Kerja Aktif</th>
                         <th class="py-3 px-4 text-center">Libur / Kerja Khusus</th>
-                        <th class="py-3 px-4 text-center">Jam Standar / Hari</th>
+                        <th class="py-3 px-4 text-center">Jam / Hari</th>
                         <th class="py-3 px-4 text-center">Total Jam Bulanan</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -392,7 +392,12 @@
                                 <span class="text-slate-400 italic">Default kalender</span>
                             @endif
                         </td>
-                        <td class="py-3 px-4 text-center font-semibold">{{ $item['jam_per_hari'] }} Jam</td>
+                        <td class="py-3 px-4 text-center font-semibold">
+                            <span>{{ $item['jam_per_hari'] }} Jam</span>
+                            @if($item['jam_per_hari'] != $item['jam_standar'])
+                                <span class="block text-[9px] text-blue-600 font-bold">(Standar {{ $item['jam_standar'] }}j)</span>
+                            @endif
+                        </td>
                         <td class="py-3 px-4 text-center">
                             <span class="px-3 py-1 rounded-xl bg-bps-faint text-bps-blue border border-bps-pale font-extrabold text-xs">
                                 {{ $item['total_jam'] }} Jam

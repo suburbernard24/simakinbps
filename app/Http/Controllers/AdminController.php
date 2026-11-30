@@ -874,11 +874,12 @@ class AdminController extends Controller
             $statsBln  = HariKerjaAktif::hitungStatistikBulan($tahun, $blnNum);
 
             $daftarHariKerja[$blnNum] = [
-                'bulan_angka'        => $blnNum,
-                'bulan_nama'         => $blnName,
-                'hari_kerja'         => $hariKerja,
-                'jam_per_hari'       => $jamHarian,
-                'total_jam'          => round($jamBulan, 1),
+                'bulan_angka'          => $blnNum,
+                'bulan_nama'           => $blnName,
+                'hari_kerja'           => $hariKerja,
+                'jam_per_hari'         => $statsBln['has_kalender_override'] ? $statsBln['jam_efektif_per_hari'] : $jamHarian,
+                'jam_standar'          => $jamHarian,
+                'total_jam'            => round($jamBulan, 1),
                 'libur_khusus'       => $statsBln['total_hari_libur_khusus'],
                 'kerja_khusus'       => $statsBln['total_hari_kerja_khusus'],
                 'has_kalender'       => $statsBln['has_kalender_override'],

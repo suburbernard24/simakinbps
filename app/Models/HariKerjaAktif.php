@@ -106,10 +106,15 @@ class HariKerjaAktif extends Model
             ];
         }
 
+        $jamEfektifPerHari = $totalHariKerjaAktif > 0
+            ? round($totalJamKerjaAktif / $totalHariKerjaAktif, 2)
+            : $jamStandar;
+
         return [
             'tahun'                    => $tahun,
             'bulan'                    => $bulan,
             'jam_standar'              => $jamStandar,
+            'jam_efektif_per_hari'     => $jamEfektifPerHari,
             'total_hari_bulan'         => $totalHariBulan,
             'hari_kerja_reguler'       => $hariKerjaReguler,
             'total_hari_libur'         => $totalHariLibur,
