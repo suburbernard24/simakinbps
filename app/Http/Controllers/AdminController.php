@@ -805,17 +805,21 @@ class AdminController extends Controller
         $tahunSekarang = (int) date('Y');
         $selectedTahun = (int) ($request->tahun ?? $tahunSekarang);
 
-        // Daftar tahun yang tersedia (dari DB + minimal tahun berjalan & tahun depan)
+        // Ambil daftar tahun dari DB + rentang dinamis
         $availableYears = Team::getAvailableYears();
         if (!in_array($selectedTahun, $availableYears)) {
             $availableYears[] = $selectedTahun;
             rsort($availableYears);
+            $availableYears = array_values($availableYears);
         }
-        // Pastikan tahun depan selalu ada sebagai opsi
-        $nextYear = $tahunSekarang + 1;
-        if (!in_array($nextYear, $availableYears)) {
-            array_unshift($availableYears, $nextYear);
-        }
+
+        // Daftar tahun yang sudah memiliki tim (untuk sumber salin struktur)
+        $yearsWithTeams = Team::whereNotNull('tahun')
+            ->selectRaw('DISTINCT tahun')
+            ->pluck('tahun')
+            ->map(fn($y) => (int) $y)
+            ->toArray();
+        rsort($yearsWithTeams);
 
         $teams = Team::with('ketua')
             ->forYear($selectedTahun)
@@ -837,7 +841,7 @@ class AdminController extends Controller
             ->orderBy('name')
             ->get();
 
-        $hasPreviousYear = Team::hasTeamsForYear($selectedTahun - 1);
+        $hasAnyTeams = !empty($yearsWithTeams);
 
         return view('admin.tim.index', compact(
             'teams',
@@ -845,7 +849,8 @@ class AdminController extends Controller
             'allPegawai',
             'selectedTahun',
             'availableYears',
-            'hasPreviousYear'
+            'yearsWithTeams',
+            'hasAnyTeams'
         ));
     }
 
@@ -856,7 +861,7 @@ class AdminController extends Controller
             'singkatan'  => 'nullable|string|max:50',
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
-            'tahun'      => 'required|integer|min:2020|max:2099',
+            'tahun'      => 'required|integer|min:2000|max:2100',
         ]);
 
         $tahun = (int) $request->tahun;
@@ -901,19 +906,30 @@ class AdminController extends Controller
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
             'is_active'  => 'nullable|boolean',
+            'tahun'      => 'nullable|integer|min:2000|max:2100',
         ]);
 
         $oldKetuaId = $tim->ketua_id;
+        $oldTahun   = $tim->tahun;
+        $newTahun   = $request->filled('tahun') ? (int) $request->tahun : $oldTahun;
 
         $tim->update([
             'nama_tim'   => $request->nama_tim,
             'singkatan'  => $request->singkatan,
             'ketua_id'   => $request->ketua_id,
             'keterangan' => $request->keterangan,
+            'tahun'      => $newTahun,
             'is_active'  => $request->boolean('is_active', true),
         ]);
 
-        $tahun = $tim->tahun;
+        // Jika tahun tim diubah, sesuaikan seluruh membership pada tim ini
+        if ($newTahun !== $oldTahun) {
+            TeamMembership::where('team_id', $tim->id)
+                ->where('tahun', $oldTahun)
+                ->update(['tahun' => $newTahun]);
+        }
+
+        $tahun = $newTahun;
 
         // Jika ketua berubah, update membership
         if ($request->ketua_id && $request->ketua_id != $oldKetuaId) {
@@ -1000,7 +1016,7 @@ class AdminController extends Controller
         $tim = Team::findOrFail($id);
 
         $request->validate([
-            'tahun'          => 'required|integer|min:2020|max:2099',
+            'tahun'          => 'required|integer|min:2000|max:2100',
             'user_id'        => 'required|exists:users,id',
             'role_dalam_tim' => 'required|in:ketua,anggota',
             'action'         => 'required|in:tambah,hapus',
@@ -1045,8 +1061,8 @@ class AdminController extends Controller
     public function timSalinTahun(Request $request)
     {
         $request->validate([
-            'tahun_asal'   => 'required|integer|min:2020|max:2099',
-            'tahun_tujuan' => 'required|integer|min:2020|max:2099',
+            'tahun_asal'   => 'required|integer|min:2000|max:2100',
+            'tahun_tujuan' => 'required|integer|min:2000|max:2100',
         ]);
 
         $tahunAsal   = (int) $request->tahun_asal;

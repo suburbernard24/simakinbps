@@ -46,22 +46,23 @@ class Team extends Model
     // ─── Helpers ─────────────────────────────────────────────────────────────
 
     /**
-     * Daftar tahun yang tersedia (dari data teams yang ada).
+     * Daftar tahun yang tersedia (dari data teams yang ada + rentang waktu aktif).
      */
     public static function getAvailableYears(): array
     {
-        $years = static::selectRaw('DISTINCT tahun')
-            ->orderByDesc('tahun')
+        $dbYears = static::whereNotNull('tahun')
+            ->selectRaw('DISTINCT tahun')
             ->pluck('tahun')
+            ->map(fn($y) => (int) $y)
             ->toArray();
 
-        // Pastikan tahun berjalan selalu tersedia
         $currentYear = (int) date('Y');
-        if (!in_array($currentYear, $years)) {
-            array_unshift($years, $currentYear);
-        }
+        $defaultYears = range($currentYear + 2, $currentYear - 2);
 
-        return $years;
+        $merged = array_unique(array_merge($defaultYears, $dbYears));
+        rsort($merged);
+
+        return array_values($merged);
     }
 
     /**

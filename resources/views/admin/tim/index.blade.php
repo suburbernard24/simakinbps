@@ -10,69 +10,93 @@
          modalEdit: false,
          modalHapus: false,
          modalSalin: false,
-         modalAnggota: false,
          editData: {},
-         hapusData: {},
-         anggotaData: {},
-         anggotaList: []
+         hapusData: {}
      }">
 
-    {{-- ── Header: Filter Tahun + Tombol ──────────────────────────────────── --}}
-    <div class="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    {{-- ── Header: Filter Tahun + Tombol Aksi ──────────────────────────────── --}}
+    <div class="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="px-3 py-1 rounded-full bg-blue-50 text-bps-blue text-xs font-black tracking-wide border border-blue-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calendar-day"></i> Tahun Kerja: {{ $selectedTahun }}
+                    </span>
+                    <span class="text-xs text-slate-400">•</span>
+                    <span class="text-xs font-bold text-slate-500">{{ $teams->count() }} Tim Terdaftar</span>
+                </div>
                 <h2 class="text-lg font-black text-slate-900">Manajemen Tim Kerja BPS Manggarai</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Kelola divisi, nama tim kerja, serta penetapan Ketua Tim per tahun</p>
+                <p class="text-xs text-slate-500 mt-0.5">Kelola struktur tim, ketua tim, dan anggota untuk periode tahun berapapun yang Anda tentukan.</p>
             </div>
-            <div class="flex items-center gap-2 shrink-0 flex-wrap">
-                {{-- Selector Tahun --}}
-                <form method="GET" action="{{ route('admin.tim.index') }}" class="flex items-center gap-2">
-                    <select name="tahun" onchange="this.form.submit()"
-                            class="text-xs font-bold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-white text-slate-800">
+
+            {{-- Toolbar Navigasi Tahun & Aksi --}}
+            <div class="flex items-center gap-2.5 flex-wrap">
+                {{-- Form Input Tahun Bebas + Quick Dropdown --}}
+                <form method="GET" action="{{ route('admin.tim.index') }}" class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-200">
+                    <div class="relative flex items-center">
+                        <i class="fa-solid fa-calendar-alt absolute left-2.5 text-slate-400 text-xs pointer-events-none"></i>
+                        <input type="number" name="tahun" value="{{ $selectedTahun }}" min="2000" max="2100"
+                               placeholder="Tahun..."
+                               class="w-24 pl-7 pr-2 py-1.5 text-xs font-black rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-white text-slate-800 text-center shadow-2xs"
+                               title="Ketik tahun berapa saja secara bebas lalu klik Buka">
+                    </div>
+
+                    <select onchange="if(this.value){ window.location.href = '{{ route('admin.tim.index') }}?tahun=' + this.value; }"
+                            class="text-xs font-bold px-2.5 py-1.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-white text-slate-700 cursor-pointer shadow-2xs">
+                        <option value="">Pilih Tahun Cepat</option>
                         @foreach($availableYears as $yr)
                             <option value="{{ $yr }}" {{ $yr == $selectedTahun ? 'selected' : '' }}>
                                 Tahun {{ $yr }}
                             </option>
                         @endforeach
                     </select>
+
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-2xs" title="Buka Tahun Ini">
+                        <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                        <span>Buka</span>
+                    </button>
                 </form>
 
-                {{-- Tombol Salin Tahun (hanya jika ada tahun sebelumnya) --}}
-                @if($hasPreviousYear && $teams->isEmpty())
+                {{-- Tombol Salin Struktur Tim --}}
+                @if($hasAnyTeams)
                     <button @click="modalSalin = true"
-                            class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
-                        <i class="fa-solid fa-copy"></i>
-                        <span>Salin dari {{ $selectedTahun - 1 }}</span>
-                    </button>
-                @elseif($hasPreviousYear)
-                    <button @click="modalSalin = true"
-                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-2">
+                            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+                            title="Salin struktur tim dari tahun lain">
                         <i class="fa-solid fa-copy"></i>
                         <span>Salin Struktur</span>
                     </button>
                 @endif
 
+                {{-- Tombol Tambah Tim Baru --}}
                 <button @click="modalTambah = true"
-                        class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm">
+                        class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0">
                     <i class="fa-solid fa-plus"></i>
-                    <span>Tambah Tim {{ $selectedTahun }}</span>
+                    <span>Tambah Tim Baru</span>
                 </button>
             </div>
         </div>
 
-        {{-- Info banner tahun kosong --}}
+        {{-- Info Banner jika tahun kosong --}}
         @if($teams->isEmpty())
-            <div class="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center gap-3">
-                <i class="fa-solid fa-circle-info text-amber-500 text-lg shrink-0"></i>
-                <div>
-                    <p class="text-xs font-bold text-amber-800">Belum ada tim untuk tahun {{ $selectedTahun }}</p>
-                    <p class="text-xs text-amber-700 mt-0.5">
-                        @if($hasPreviousYear)
-                            Gunakan tombol <strong>Salin dari {{ $selectedTahun - 1 }}</strong> untuk menyalin struktur tim tahun lalu, atau klik <strong>Tambah Tim</strong> untuk membuat tim baru.
-                        @else
-                            Klik <strong>Tambah Tim</strong> untuk mulai membuat struktur tim tahun {{ $selectedTahun }}.
-                        @endif
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start sm:items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                    <i class="fa-solid fa-circle-info text-sm"></i>
+                </div>
+                <div class="flex-1">
+                    <p class="text-xs font-bold text-amber-900">Belum ada struktur tim terdaftar untuk tahun {{ $selectedTahun }}</p>
+                    <p class="text-xs text-amber-700 mt-0.5 leading-relaxed">
+                        Anda dapat memasukkan tim baru secara manual dengan tombol <strong>Tambah Tim Baru</strong>, atau menyalin struktur dari tahun lain melalui tombol <strong>Salin Struktur</strong>.
                     </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    @if($hasAnyTeams)
+                        <button @click="modalSalin = true" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+                            Salin Sekarang
+                        </button>
+                    @endif
+                    <button @click="modalTambah = true" class="px-3 py-1.5 rounded-lg bg-bps-blue hover:bg-bps-light text-white text-xs font-bold">
+                        Tambah Tim
+                    </button>
                 </div>
             </div>
         @endif
@@ -112,8 +136,8 @@
                         </div>
                         <div class="flex items-center gap-1">
                             {{-- Tombol Kelola Anggota --}}
-                            <a href="{{ route('admin.tim.anggota', ['id' => $tim->id, 'tahun' => $selectedTahun]) }}"
-                               class="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition" title="Kelola Anggota">
+                            <a href="{{ route('admin.tim.anggota', ['id' => $tim->id, 'tahun' => $tim->tahun]) }}"
+                               class="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition" title="Kelola Anggota Tahun {{ $tim->tahun }}">
                                 <i class="fa-solid fa-users text-sm"></i>
                             </a>
                             {{-- Tombol Edit --}}
@@ -153,10 +177,10 @@
 
                 <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-500 font-medium flex items-center gap-1.5">
-                        <i class="fa-solid fa-calendar-days text-slate-300"></i>
+                        <i class="fa-solid fa-calendar-days text-slate-400"></i>
                         Tahun {{ $tim->tahun }}
                     </span>
-                    <a href="{{ route('admin.tim.anggota', ['id' => $tim->id, 'tahun' => $selectedTahun]) }}"
+                    <a href="{{ route('admin.tim.anggota', ['id' => $tim->id, 'tahun' => $tim->tahun]) }}"
                        class="px-2.5 py-0.5 rounded-full bg-slate-100 font-bold text-slate-800 hover:bg-bps-blue hover:text-white transition">
                         {{ $tim->jumlah_anggota ?? 0 }} Anggota
                     </a>
@@ -170,13 +194,23 @@
     <div x-show="modalTambah" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="modalTambah = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <h3 class="text-base font-extrabold text-slate-900">Tambah Tim Kerja — Tahun {{ $selectedTahun }}</h3>
+                <h3 class="text-base font-extrabold text-slate-900">Tambah Tim Kerja Baru</h3>
                 <button @click="modalTambah = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <form method="POST" action="{{ route('admin.tim.store') }}" class="space-y-4">
                 @csrf
-                <input type="hidden" name="tahun" value="{{ $selectedTahun }}">
+
+                {{-- Input Tahun Bebas --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        Tahun Tim Berlaku <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="tahun" value="{{ $selectedTahun }}" min="2000" max="2100" required
+                           placeholder="Contoh: 2026, 2027, 2028..."
+                           class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                    <p class="text-[11px] text-slate-400 mt-1">Anda bebas mengetikkan tahun berapa pun sesuai masa berlaku tim ini.</p>
+                </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Tim Kerja <span class="text-rose-500">*</span></label>
@@ -220,15 +254,22 @@
     <div x-show="modalEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="modalEdit = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900">Perbarui Tim Kerja</h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Tahun: <span x-text="editData.tahun" class="font-bold text-slate-600"></span></p>
-                </div>
+                <h3 class="text-base font-extrabold text-slate-900">Perbarui Tim Kerja</h3>
                 <button @click="modalEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <form method="POST" :action="'/admin/tim/' + editData.id + '/update'" class="space-y-4">
                 @csrf
+
+                {{-- Edit Tahun Bebas --}}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+                        Tahun Tim Berlaku <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="number" name="tahun" x-model="editData.tahun" min="2000" max="2100" required
+                           class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                    <p class="text-[11px] text-slate-400 mt-1">Ubah tahun jika ingin memindahkan/menetapkan tim ini ke periode tahun lain.</p>
+                </div>
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Tim Kerja <span class="text-rose-500">*</span></label>
@@ -292,8 +333,8 @@
                         tahun <strong x-text="hapusData.tahun"></strong>.
                         <span x-show="hapusData.jumlah > 0" class="block mt-2 text-rose-600 font-semibold">
                             <i class="fa-solid fa-triangle-exclamation"></i>
-                            Tim ini masih memiliki <strong x-text="hapusData.jumlah"></strong> anggota.
-                            Hapus atau pindahkan anggota terlebih dahulu.
+                            Tim ini masih memiliki <strong x-text="hapusData.jumlah"></strong> anggota pada tahun tersebut.
+                            Hapus anggota terlebih dahulu.
                         </span>
                         <span x-show="hapusData.jumlah == 0" class="block mt-2">
                             Tindakan ini tidak dapat dibatalkan.
@@ -324,10 +365,9 @@
                 <button @click="modalSalin = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
                 <i class="fa-solid fa-circle-info mr-1"></i>
-                Fitur ini akan menyalin seluruh tim aktif dari tahun sebelumnya ke tahun tujuan.
-                Perubahan pada tim yang disalin <strong>tidak akan</strong> mempengaruhi data tahun asal.
+                Fitur ini menyalin seluruh susunan tim dan anggotanya dari <strong>Tahun Asal</strong> ke <strong>Tahun Tujuan</strong>. Anda bebas mengetikkan tahun berapa pun.
             </div>
 
             <form method="POST" action="{{ route('admin.tim.salin_tahun') }}" class="space-y-4">
@@ -335,18 +375,23 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tahun Asal</label>
-                        <select name="tahun_asal" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
-                            @foreach($availableYears as $yr)
-                                @if($yr !== $selectedTahun)
-                                    <option value="{{ $yr }}" {{ $yr == ($selectedTahun - 1) ? 'selected' : '' }}>{{ $yr }}</option>
-                                @endif
+                        <input type="number" name="tahun_asal" list="listTahunAsal"
+                               value="{{ $yearsWithTeams[0] ?? ($selectedTahun - 1) }}" min="2000" max="2100" required
+                               placeholder="Misal: 2026"
+                               class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                        <datalist id="listTahunAsal">
+                            @foreach($yearsWithTeams as $yw)
+                                <option value="{{ $yw }}">Tahun {{ $yw }} (Ada Tim)</option>
                             @endforeach
-                        </select>
+                        </datalist>
+                        <p class="text-[10px] text-slate-400 mt-1">Sumber yang disalin.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Tahun Tujuan</label>
-                        <input type="number" name="tahun_tujuan" value="{{ $selectedTahun }}" min="2020" max="2099"
+                        <input type="number" name="tahun_tujuan" value="{{ $selectedTahun }}" min="2000" max="2100" required
+                               placeholder="Misal: 2028"
                                class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                        <p class="text-[10px] text-slate-400 mt-1">Target tahun baru.</p>
                     </div>
                 </div>
 
@@ -354,8 +399,9 @@
                     <button type="button" @click="modalSalin = false"
                             class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
                     <button type="submit"
-                            class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm">
-                        <i class="fa-solid fa-copy mr-1"></i> Salin Struktur
+                            class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>Salin Struktur</span>
                     </button>
                 </div>
             </form>
