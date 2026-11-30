@@ -167,10 +167,10 @@
     <!-- Data Table -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[1150px] text-left text-xs text-slate-600">
+            <table class="w-full min-w-[1200px] text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 min-w-[200px]">Pegawai</th>
+                        <th class="py-3.5 px-4 min-w-[240px]">Pegawai</th>
                         <th class="py-3.5 px-4 min-w-[150px]">NIP & Jabatan</th>
                         <th class="py-3.5 px-4 min-w-[110px]">Role</th>
                         <th class="py-3.5 px-4 min-w-[130px]">Tim Kerja</th>
@@ -186,18 +186,16 @@
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $p->avatar_url }}" alt="{{ $p->name }}" class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200">
-                                    <div>
-                                        <p class="font-bold text-slate-900">{{ $p->name }}</p>
-                                        <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                                            <span>@ {{ $p->username }}</span>
-                                            @if($p->no_hp || $p->no_whatsapp)
-                                                <span>•</span>
-                                                <span class="text-emerald-600 font-medium flex items-center gap-1" title="Nomor HP / WhatsApp">
-                                                    <i class="fa-solid fa-phone text-[9px]"></i> {{ $p->no_hp ?? $p->no_whatsapp }}
-                                                </span>
-                                            @endif
-                                        </div>
+                                    <img src="{{ $p->avatar_url }}" alt="{{ $p->name }}" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 leading-snug">{{ $p->name }}</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5 font-medium">@ {{ $p->username }}</p>
+                                        @if($p->no_hp || $p->no_whatsapp)
+                                            <p class="text-[10px] text-emerald-600 font-medium flex items-center gap-1 mt-0.5" title="Nomor HP / WhatsApp">
+                                                <i class="fa-solid fa-phone text-[9px]"></i>
+                                                <span>{{ $p->no_hp ?? $p->no_whatsapp }}</span>
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
