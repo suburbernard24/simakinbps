@@ -167,16 +167,18 @@
     <!-- Data Table -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[960px] text-left text-xs text-slate-600">
+            <table class="w-full min-w-[1150px] text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 min-w-[200px]">Pegawai</th>
                         <th class="py-3.5 px-4 min-w-[150px]">NIP & Jabatan</th>
                         <th class="py-3.5 px-4 min-w-[110px]">Role</th>
                         <th class="py-3.5 px-4 min-w-[130px]">Tim Kerja</th>
-                        <th class="py-3.5 px-4 min-w-[180px]">Data Pelengkap</th>
-                        <th class="py-3.5 px-4 text-center min-w-[90px]">Status</th>
-                        <th class="py-3.5 px-4 text-center min-w-[90px]">Aksi</th>
+                        <th class="py-3.5 px-4 min-w-[110px]">Pendidikan Terakhir</th>
+                        <th class="py-3.5 px-4 min-w-[190px]">Data Rekening</th>
+                        <th class="py-3.5 px-4 min-w-[130px]">Keterangan Kendaraan</th>
+                        <th class="py-3.5 px-4 text-center min-w-[85px]">Status</th>
+                        <th class="py-3.5 px-4 text-center min-w-[85px]">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -222,19 +224,34 @@
                                     <span class="text-slate-400 italic">Belum ada tim</span>
                                 @endif
                             </td>
-                            <!-- Kolom Data Pelengkap -->
+                            <!-- Kolom 1: Pendidikan Terakhir -->
                             <td class="py-3.5 px-4">
-                                @if($p->hasDataPelengkap())
+                                @if($p->pendidikan_terakhir)
+                                    <span class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg text-[11px] border border-slate-200/80">
+                                        {{ $p->pendidikan_terakhir }}
+                                    </span>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
+                                @endif
+                            </td>
+                            <!-- Kolom 2: Data Rekening -->
+                            <td class="py-3.5 px-4">
+                                @if($p->nomor_rekening || $p->nama_rekening || $p->nama_bank)
                                     <div class="flex items-center justify-between gap-2 max-w-[210px]">
-                                        <div class="space-y-0.5 text-[11px] leading-tight text-slate-700">
-                                            @if($p->pendidikan_terakhir)
-                                                <p><span class="text-slate-400">Pendidikan:</span> <strong class="font-bold text-slate-800">{{ $p->pendidikan_terakhir }}</strong></p>
+                                        <div class="space-y-0.5 text-[11px] leading-tight text-slate-700 min-w-0">
+                                            <p class="font-semibold text-slate-800 truncate" title="{{ $p->nama_bank ?? 'Bank' }}">
+                                                <i class="fa-solid fa-building-columns text-[10px] text-slate-400 mr-1"></i>
+                                                {{ $p->nama_bank ? (str_starts_with($p->nama_bank, 'Bank ') ? $p->nama_bank : 'Bank ' . $p->nama_bank) : 'Bank' }}
+                                            </p>
+                                            @if($p->nama_rekening)
+                                                <p class="text-slate-600 truncate text-[10px]" title="Nama Pemilik: {{ $p->nama_rekening }}">
+                                                    a.n. <span class="font-medium text-slate-800">{{ $p->nama_rekening }}</span>
+                                                </p>
                                             @endif
-                                            @if($p->keterangan_kendaraan)
-                                                <p class="truncate max-w-[150px]" title="{{ $p->keterangan_kendaraan }}"><span class="text-slate-400">Kendaraan:</span> <span>{{ $p->keterangan_kendaraan }}</span></p>
-                                            @endif
-                                            @if($p->nama_bank || $p->nomor_rekening)
-                                                <p class="truncate max-w-[150px]" title="{{ $p->nama_bank ?? 'Bank' }}"><span class="text-slate-400">Rekening:</span> <span class="font-semibold text-slate-800">{{ $p->nama_bank ? (str_starts_with($p->nama_bank, 'Bank ') ? $p->nama_bank : 'Bank ' . $p->nama_bank) : 'Bank' }}</span></p>
+                                            @if($p->nomor_rekening)
+                                                <p class="font-mono text-[10px] text-slate-500" title="Nomor rekening disamarkan">
+                                                    {{ $p->nomor_rekening_masked }}
+                                                </p>
                                             @endif
                                         </div>
                                         <button type="button"
@@ -252,9 +269,26 @@
                                                     'avatar_url' => $p->avatar_url,
                                                 ]) }})"
                                                 class="p-1.5 rounded-lg text-slate-400 hover:text-bps-blue hover:bg-blue-50 transition shrink-0 cursor-pointer"
-                                                title="Lihat Detail Lengkap Data Pelengkap">
+                                                title="Lihat Detail Lengkap Rekening & Data Pelengkap">
                                             <i class="fa-solid fa-circle-info text-base text-bps-blue"></i>
                                         </button>
+                                    </div>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
+                                @endif
+                            </td>
+                            <!-- Kolom 3: Keterangan Kendaraan -->
+                            <td class="py-3.5 px-4">
+                                @if($p->keterangan_kendaraan)
+                                    <div class="flex items-center gap-1.5 text-[11px] text-slate-700 max-w-[150px] truncate" title="{{ $p->keterangan_kendaraan }}">
+                                        @if(stripos($p->keterangan_kendaraan, 'motor') !== false)
+                                            <i class="fa-solid fa-motorcycle text-slate-400 shrink-0"></i>
+                                        @elseif(stripos($p->keterangan_kendaraan, 'mobil') !== false)
+                                            <i class="fa-solid fa-car text-slate-400 shrink-0"></i>
+                                        @else
+                                            <i class="fa-solid fa-shield-halved text-slate-400 shrink-0"></i>
+                                        @endif
+                                        <span class="font-medium text-slate-800 truncate">{{ $p->keterangan_kendaraan }}</span>
                                     </div>
                                 @else
                                     <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
