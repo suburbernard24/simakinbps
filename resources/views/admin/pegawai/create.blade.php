@@ -107,6 +107,100 @@
                 </div>
             </div>
 
+            <!-- Section: Data Pelengkap Pegawai -->
+            <div class="pt-6 border-t border-slate-100" x-data="{ 
+                pendidikan: '{{ in_array(old('pendidikan_terakhir'), ['SMA/SMK', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3']) ? old('pendidikan_terakhir') : (old('pendidikan_terakhir') ? 'Lainnya' : '') }}',
+                pendidikanCustom: '{{ !in_array(old('pendidikan_terakhir'), ['', 'SMA/SMK', 'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3']) ? old('pendidikan_terakhir') : '' }}',
+                bank: '{{ in_array(old('nama_bank'), ['BRI', 'BNI', 'Mandiri', 'BCA', 'BTN', 'BSI', 'Bank NTT']) ? old('nama_bank') : (old('nama_bank') ? 'Lainnya' : '') }}',
+                bankCustom: '{{ !in_array(old('nama_bank'), ['', 'BRI', 'BNI', 'Mandiri', 'BCA', 'BTN', 'BSI', 'Bank NTT']) ? old('nama_bank') : '' }}'
+            }">
+                <div class="flex items-center gap-2.5 mb-4">
+                    <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
+                        <i class="fa-solid fa-address-card"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800">Data Pelengkap Pegawai</h3>
+                        <p class="text-[11px] text-slate-400">Pendidikan terakhir, kendaraan, dan rekening bank untuk administrasi (opsional)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Pendidikan Terakhir -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Pendidikan Terakhir</label>
+                        <select x-model="pendidikan" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-white">
+                            <option value="">-- Pilih Pendidikan --</option>
+                            <option value="SMA/SMK">SMA / SMK / Sederajat</option>
+                            <option value="D1">Diploma I (D1)</option>
+                            <option value="D2">Diploma II (D2)</option>
+                            <option value="D3">Diploma III (D3)</option>
+                            <option value="D4">Diploma IV (D4)</option>
+                            <option value="S1">Sarjana (S1)</option>
+                            <option value="S2">Magister (S2)</option>
+                            <option value="S3">Doktor (S3)</option>
+                            <option value="Lainnya">Lainnya...</option>
+                        </select>
+                        <div x-show="pendidikan === 'Lainnya'" x-cloak class="mt-2">
+                            <input type="text" x-model="pendidikanCustom" placeholder="Tuliskan pendidikan terakhir..."
+                                   class="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                        </div>
+                        <input type="hidden" name="pendidikan_terakhir" :value="pendidikan === 'Lainnya' ? pendidikanCustom : pendidikan">
+                    </div>
+
+                    <!-- Keterangan Kendaraan -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Keterangan Kendaraan</label>
+                        <input type="text" name="keterangan_kendaraan" value="{{ old('keterangan_kendaraan') }}" list="listKendaraan"
+                               placeholder="Contoh: Sepeda Motor, Mobil, Tidak Ada"
+                               class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                        <datalist id="listKendaraan">
+                            <option value="Sepeda Motor">
+                            <option value="Mobil">
+                            <option value="Tidak Ada">
+                            <option value="Sepeda Motor Pribadi">
+                            <option value="Mobil Dinas">
+                        </datalist>
+                        <p class="text-[10px] text-slate-400 mt-1">Jenis atau keterangan kendaraan yang digunakan.</p>
+                    </div>
+
+                    <!-- Nama Bank -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Bank</label>
+                        <select x-model="bank" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-white">
+                            <option value="">-- Pilih Bank --</option>
+                            <option value="BRI">Bank BRI</option>
+                            <option value="BNI">Bank BNI</option>
+                            <option value="Mandiri">Bank Mandiri</option>
+                            <option value="BCA">Bank BCA</option>
+                            <option value="BTN">Bank BTN</option>
+                            <option value="BSI">Bank Syariah Indonesia (BSI)</option>
+                            <option value="Bank NTT">Bank NTT</option>
+                            <option value="Lainnya">Bank Lainnya...</option>
+                        </select>
+                        <div x-show="bank === 'Lainnya'" x-cloak class="mt-2">
+                            <input type="text" x-model="bankCustom" placeholder="Ketik nama bank..."
+                                   class="w-full text-xs font-semibold px-3.5 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                        </div>
+                        <input type="hidden" name="nama_bank" :value="bank === 'Lainnya' ? bankCustom : bank">
+                    </div>
+
+                    <!-- Nomor Rekening -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nomor Rekening</label>
+                        <input type="text" name="nomor_rekening" value="{{ old('nomor_rekening') }}" placeholder="Contoh: 012345678901234"
+                               class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none font-mono">
+                        <p class="text-[10px] text-slate-400 mt-1">Format teks agar angka nol di awal tidak terpotong.</p>
+                    </div>
+
+                    <!-- Nama Pemilik Rekening -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nama Pemilik Rekening (Sesuai Buku Tabungan)</label>
+                        <input type="text" name="nama_rekening" value="{{ old('nama_rekening') }}" placeholder="Contoh: Budi Santoso"
+                               class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                    </div>
+                </div>
+            </div>
+
             <div class="pt-6 border-t border-slate-100 flex items-center justify-end gap-3">
                 <a href="{{ route('admin.pegawai.index') }}" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
                     Batal

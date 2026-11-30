@@ -127,24 +127,36 @@ class AdminController extends Controller
             'password'     => 'required|string|min:6',
             'role'         => 'required|in:admin,kepala_bps,ketua_tim,pegawai',
             'tim_id'       => 'nullable|exists:teams,id',
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => 'nullable|string|max:100',
+            'keterangan_kendaraan' => 'nullable|string|max:255',
+            'nomor_rekening'       => 'nullable|string|max:50',
+            'nama_rekening'        => 'nullable|string|max:255',
+            'nama_bank'            => 'nullable|string|max:100',
         ]);
 
         $isKetuaTim = $request->role === 'ketua_tim';
 
         $user = User::create([
-            'name'         => $request->name,
-            'username'     => $request->username,
-            'email'        => $request->email,
-            'no_hp'        => $request->no_hp,
-            'no_whatsapp'  => $request->no_hp,
-            'nip'          => $request->nip,
-            'jabatan'      => $request->jabatan,
-            'golongan'     => $request->golongan,
-            'password'     => Hash::make($request->password),
-            'role'         => $request->role,
-            'tim_id'       => $request->tim_id,
-            'is_ketua_tim' => $isKetuaTim,
-            'is_active'    => true, // Pegawai baru selalu aktif; ubah via tombol toggle di Kelola Pegawai
+            'name'                 => $request->name,
+            'username'             => $request->username,
+            'email'                => $request->email,
+            'no_hp'                => $request->no_hp,
+            'no_whatsapp'          => $request->no_hp,
+            'nip'                  => $request->nip,
+            'jabatan'              => $request->jabatan,
+            'golongan'             => $request->golongan,
+            'password'             => Hash::make($request->password),
+            'role'                 => $request->role,
+            'tim_id'               => $request->tim_id,
+            'is_ketua_tim'         => $isKetuaTim,
+            'is_active'            => true, // Pegawai baru selalu aktif; ubah via tombol toggle di Kelola Pegawai
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => $request->pendidikan_terakhir,
+            'keterangan_kendaraan' => $request->keterangan_kendaraan,
+            'nomor_rekening'       => $request->nomor_rekening,
+            'nama_rekening'        => $request->nama_rekening,
+            'nama_bank'            => $request->nama_bank,
         ]);
 
         // Jika user adalah Ketua Tim untuk suatu tim, update tim tersebut
@@ -205,7 +217,7 @@ class AdminController extends Controller
 
         // Baris 1: Judul Banner
         $sheet->setCellValue('A1', 'TEMPLATE IMPORT PEGAWAI - BPS KABUPATEN MANGGARAI');
-        $sheet->mergeCells('A1:L1');
+        $sheet->mergeCells('A1:Q1');
         $sheet->getStyle('A1')->applyFromArray([
             'font' => ['bold' => true, 'size' => 12, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF003087']],
@@ -214,8 +226,8 @@ class AdminController extends Controller
         $sheet->getRowDimension(1)->setRowHeight(36);
 
         // Baris 2: Petunjuk
-        $sheet->setCellValue('A2', 'Petunjuk: Isi data pegawai mulai baris ke-4. Kolom (*) wajib diisi. Kolom bertanda dropdown (Tim, Role, Status) silakan pilih dari opsi dropdown. Baris 4 adalah baris contoh dan dapat diganti.');
-        $sheet->mergeCells('A2:L2');
+        $sheet->setCellValue('A2', 'Petunjuk: Isi data pegawai mulai baris ke-4. Kolom (*) wajib diisi. Kolom bertanda dropdown (Tim, Role, Status) silakan pilih dari opsi dropdown. Kolom Data Pelengkap (M-Q) bersifat opsional.');
+        $sheet->mergeCells('A2:Q2');
         $sheet->getStyle('A2')->applyFromArray([
             'font' => ['italic' => true, 'size' => 9, 'color' => ['argb' => 'FF475569']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFEEF3FB']],
@@ -237,13 +249,18 @@ class AdminController extends Controller
             'J3' => 'Golongan/Pangkat',
             'K3' => 'Role Akses (*)',
             'L3' => 'Status Akun Aktif (*)',
+            'M3' => 'Pendidikan Terakhir',
+            'N3' => 'Keterangan Kendaraan',
+            'O3' => 'Nomor Rekening',
+            'P3' => 'Nama Rekening',
+            'Q3' => 'Nama Bank',
         ];
 
         foreach ($headers as $cell => $value) {
             $sheet->setCellValue($cell, $value);
         }
 
-        $sheet->getStyle('A3:L3')->applyFromArray([
+        $sheet->getStyle('A3:Q3')->applyFromArray([
             'font' => ['bold' => true, 'size' => 10, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF1565C0']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
@@ -266,13 +283,18 @@ class AdminController extends Controller
             'J4' => 'III/a',
             'K4' => 'Anggota Tim',
             'L4' => 'Ya',
+            'M4' => 'S1',
+            'N4' => 'Sepeda Motor',
+            'O4' => '012345678901234',
+            'P4' => 'Budi Santoso',
+            'Q4' => 'Bank BRI',
         ];
 
         foreach ($contohData as $cell => $value) {
             $sheet->setCellValueExplicit($cell, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
         }
 
-        $sheet->getStyle('A4:L4')->applyFromArray([
+        $sheet->getStyle('A4:Q4')->applyFromArray([
             'font' => ['italic' => true, 'size' => 10, 'color' => ['argb' => 'FF64748B']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFF8FAFC']],
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
@@ -294,6 +316,11 @@ class AdminController extends Controller
             'J' => 18,
             'K' => 24,
             'L' => 20,
+            'M' => 20,
+            'N' => 24,
+            'O' => 26,
+            'P' => 26,
+            'Q' => 20,
         ];
         foreach ($colWidths as $col => $width) {
             $sheet->getColumnDimension($col)->setWidth($width);
@@ -404,18 +431,23 @@ class AdminController extends Controller
 
         // Deteksi posisi kolom berdasarkan header baris ke-3 (fallback ke B..L)
         $colMap = [
-            'nama'     => 'B',
-            'username' => 'C',
-            'password' => 'D',
-            'tim'      => 'E',
-            'nip'      => 'F',
-            'email'    => 'G',
-            'no_hp'    => 'H',
-            'jabatan'  => 'I',
-            'golongan' => 'J',
-            'role'     => 'K',
-            'active'   => 'L',
-            'ketua'    => null,
+            'nama'            => 'B',
+            'username'        => 'C',
+            'password'        => 'D',
+            'tim'             => 'E',
+            'nip'             => 'F',
+            'email'           => 'G',
+            'no_hp'           => 'H',
+            'jabatan'         => 'I',
+            'golongan'        => 'J',
+            'role'            => 'K',
+            'active'          => 'L',
+            'ketua'           => null,
+            'pendidikan'      => null,
+            'kendaraan'       => null,
+            'nomor_rekening'  => null,
+            'nama_rekening'   => null,
+            'nama_bank'       => null,
         ];
 
         if (isset($rows[3])) {
@@ -427,6 +459,16 @@ class AdminController extends Controller
                     $colMap['role'] = $colKey;
                 } elseif (str_contains($headerLower, 'tim')) {
                     $colMap['tim'] = $colKey;
+                } elseif (str_contains($headerLower, 'nama rekening') || str_contains($headerLower, 'an rekening') || str_contains($headerLower, 'a.n')) {
+                    $colMap['nama_rekening'] = $colKey;
+                } elseif (str_contains($headerLower, 'nomor rekening') || str_contains($headerLower, 'no rekening') || str_contains($headerLower, 'no. rekening')) {
+                    $colMap['nomor_rekening'] = $colKey;
+                } elseif (str_contains($headerLower, 'bank')) {
+                    $colMap['nama_bank'] = $colKey;
+                } elseif (str_contains($headerLower, 'pendidikan')) {
+                    $colMap['pendidikan'] = $colKey;
+                } elseif (str_contains($headerLower, 'kendaraan')) {
+                    $colMap['kendaraan'] = $colKey;
                 } elseif (str_contains($headerLower, 'nama')) {
                     $colMap['nama'] = $colKey;
                 } elseif (str_contains($headerLower, 'user')) {
@@ -602,21 +644,32 @@ class AdminController extends Controller
                 }
             }
 
+            $pendidikan = !empty($colMap['pendidikan']) ? trim((string)($row[$colMap['pendidikan']] ?? '')) : null;
+            $kendaraan  = !empty($colMap['kendaraan']) ? trim((string)($row[$colMap['kendaraan']] ?? '')) : null;
+            $noRekening = !empty($colMap['nomor_rekening']) ? trim((string)($row[$colMap['nomor_rekening']] ?? '')) : null;
+            $anRekening = !empty($colMap['nama_rekening']) ? trim((string)($row[$colMap['nama_rekening']] ?? '')) : null;
+            $namaBank   = !empty($colMap['nama_bank']) ? trim((string)($row[$colMap['nama_bank']] ?? '')) : null;
+
             if (!$hasRowError) {
                 $toInsert[] = [
-                    'name'         => $nama,
-                    'username'     => $username,
-                    'email'        => $cleanEmail,
-                    'no_hp'        => !empty($noHp) ? $noHp : null,
-                    'no_whatsapp'  => !empty($noHp) ? $noHp : null,
-                    'nip'          => !empty($nip) ? $nip : null,
-                    'jabatan'      => !empty($jabatan) ? $jabatan : null,
-                    'golongan'     => !empty($golongan) ? $golongan : null,
-                    'password'     => Hash::make($password),
-                    'role'         => $role,
-                    'tim_id'       => $timId,
-                    'is_ketua_tim' => $isKetuaTim,
-                    'is_active'    => $isActive,
+                    'name'                 => $nama,
+                    'username'             => $username,
+                    'email'                => $cleanEmail,
+                    'no_hp'                => !empty($noHp) ? $noHp : null,
+                    'no_whatsapp'          => !empty($noHp) ? $noHp : null,
+                    'nip'                  => !empty($nip) ? $nip : null,
+                    'jabatan'              => !empty($jabatan) ? $jabatan : null,
+                    'golongan'             => !empty($golongan) ? $golongan : null,
+                    'password'             => Hash::make($password),
+                    'role'                 => $role,
+                    'tim_id'               => $timId,
+                    'is_ketua_tim'         => $isKetuaTim,
+                    'is_active'            => $isActive,
+                    'pendidikan_terakhir'  => !empty($pendidikan) ? $pendidikan : null,
+                    'keterangan_kendaraan' => !empty($kendaraan) ? $kendaraan : null,
+                    'nomor_rekening'       => !empty($noRekening) ? $noRekening : null,
+                    'nama_rekening'        => !empty($anRekening) ? $anRekening : null,
+                    'nama_bank'            => !empty($namaBank) ? $namaBank : null,
                 ];
             }
         }
@@ -677,22 +730,34 @@ class AdminController extends Controller
             'password'     => 'nullable|string|min:6',
             'role'         => 'required|in:admin,kepala_bps,ketua_tim,pegawai',
             'tim_id'       => 'nullable|exists:teams,id',
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => 'nullable|string|max:100',
+            'keterangan_kendaraan' => 'nullable|string|max:255',
+            'nomor_rekening'       => 'nullable|string|max:50',
+            'nama_rekening'        => 'nullable|string|max:255',
+            'nama_bank'            => 'nullable|string|max:100',
         ]);
 
         $isKetuaTim = $request->role === 'ketua_tim';
 
         $data = [
-            'name'         => $request->name,
-            'username'     => $request->username,
-            'email'        => $request->email,
-            'no_hp'        => $request->no_hp,
-            'no_whatsapp'  => $request->no_hp,
-            'nip'          => $request->nip,
-            'jabatan'      => $request->jabatan,
-            'golongan'     => $request->golongan,
-            'role'         => $request->role,
-            'tim_id'       => $request->tim_id,
-            'is_ketua_tim' => $isKetuaTim,
+            'name'                 => $request->name,
+            'username'             => $request->username,
+            'email'                => $request->email,
+            'no_hp'                => $request->no_hp,
+            'no_whatsapp'          => $request->no_hp,
+            'nip'                  => $request->nip,
+            'jabatan'              => $request->jabatan,
+            'golongan'             => $request->golongan,
+            'role'                 => $request->role,
+            'tim_id'               => $request->tim_id,
+            'is_ketua_tim'         => $isKetuaTim,
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => $request->pendidikan_terakhir,
+            'keterangan_kendaraan' => $request->keterangan_kendaraan,
+            'nomor_rekening'       => $request->nomor_rekening,
+            'nama_rekening'        => $request->nama_rekening,
+            'nama_bank'            => $request->nama_bank,
             // is_active tidak diubah via form edit; hanya lewat tombol toggle di Kelola Pegawai
         ];
 

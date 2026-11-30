@@ -33,6 +33,12 @@ class User extends Authenticatable
         'gelar',
         'pangkat',
         'unit_kerja_id',
+        // Data Pelengkap Pegawai
+        'pendidikan_terakhir',
+        'keterangan_kendaraan',
+        'nomor_rekening',
+        'nama_rekening',
+        'nama_bank',
     ];
 
     protected $hidden = [
@@ -170,6 +176,36 @@ class User extends Authenticatable
     public function isNonAdmin(): bool
     {
         return $this->role !== 'admin';
+    }
+
+    /**
+     * Cek apakah pegawai memiliki setidaknya salah satu data pelengkap.
+     */
+    public function hasDataPelengkap(): bool
+    {
+        return !empty($this->pendidikan_terakhir)
+            || !empty($this->keterangan_kendaraan)
+            || !empty($this->nomor_rekening)
+            || !empty($this->nama_rekening)
+            || !empty($this->nama_bank);
+    }
+
+    /**
+     * Tampilkan nomor rekening tersamarkan untuk privasi tabel (misal: ••••1234).
+     */
+    public function getNomorRekeningMaskedAttribute(): string
+    {
+        if (empty($this->nomor_rekening)) {
+            return '-';
+        }
+
+        $length = strlen($this->nomor_rekening);
+        if ($length <= 4) {
+            return str_repeat('•', max(0, $length - 1)) . substr($this->nomor_rekening, -1);
+        }
+
+        $lastFour = substr($this->nomor_rekening, -4);
+        return str_repeat('•', max(4, $length - 4)) . $lastFour;
     }
 
     public function isLeadership(): bool
