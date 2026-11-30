@@ -134,9 +134,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/frontend/indikator/{id}/update', [AdminController::class, 'indikatorUpdate'])->name('frontend.indikator.update');
         Route::delete('/frontend/indikator/{id}', [AdminController::class, 'indikatorDestroy'])->name('frontend.indikator.destroy');
 
-        // Input Hari Kerja Aktif Bulanan
+        // Input Hari Kerja Aktif Bulanan & Kalender
         Route::get('/hari-kerja', [AdminController::class, 'hariKerjaIndex'])->name('hari_kerja.index');
         Route::post('/hari-kerja', [AdminController::class, 'hariKerjaStore'])->name('hari_kerja.store');
+        Route::post('/hari-kerja/tanggal', [AdminController::class, 'hariKerjaTanggalStore'])->name('hari_kerja.tanggal.store');
+        Route::post('/hari-kerja/bulk', [AdminController::class, 'hariKerjaBulkStore'])->name('hari_kerja.bulk.store');
+        Route::delete('/hari-kerja/tanggal/{id}', [AdminController::class, 'hariKerjaTanggalDestroy'])->name('hari_kerja.tanggal.destroy');
+        Route::post('/hari-kerja/reset', [AdminController::class, 'hariKerjaResetBulan'])->name('hari_kerja.reset');
+        Route::get('/hari-kerja/template-excel', [AdminController::class, 'hariKerjaDownloadTemplate'])->name('hari_kerja.template');
+        Route::post('/hari-kerja/import-excel', [AdminController::class, 'hariKerjaImportExcel'])->name('hari_kerja.import');
 
         // Manage Frontend User Publik
         Route::get('/user-publik', [AdminController::class, 'userPublikIndex'])->name('user_publik.index');

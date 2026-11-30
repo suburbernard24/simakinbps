@@ -10,6 +10,7 @@ use App\Models\FrontendKegiatan;
 use App\Models\FrontendIndikator;
 use App\Models\FrontendSetting;
 use App\Models\HariKerjaAktif;
+use App\Models\HariKerjaKalender;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\Carbon;
@@ -40,6 +41,14 @@ class AdminController extends Controller
         $currentYear = Carbon::now()->year;
         $currentMonth = Carbon::now()->month;
         $hariKerjaBulanIni = HariKerjaAktif::where('tahun', $currentYear)->where('bulan', $currentMonth)->first();
+        if (! $hariKerjaBulanIni) {
+            $hariKerjaBulanIni = new HariKerjaAktif([
+                'tahun' => $currentYear,
+                'bulan' => $currentMonth,
+                'jumlah_hari_kerja' => HariKerjaAktif::getHariKerja($currentYear, $currentMonth),
+                'jam_kerja_per_hari' => 7.50,
+            ]);
+        }
 
         $recentUsers = User::with('tim')->latest()->take(5)->get();
         $teams = Team::with('ketua')->withCount('pegawais')->get();
@@ -828,33 +837,66 @@ class AdminController extends Controller
     }
 
     // =========================================================================
-    // 3. INPUT HARI KERJA AKTIF BULANAN
+    // 3. INPUT HARI KERJA AKTIF BULANAN & KALENDER
     // =========================================================================
 
     public function hariKerjaIndex(Request $request)
     {
         $tahun = (int) $request->input('tahun', Carbon::now()->year);
+        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        if ($bulan < 1 || $bulan > 12) {
+            $bulan = Carbon::now()->month;
+        }
 
         $bulanList = $this->getDaftarBulan();
 
-        // Ambil data yang sudah ada untuk tahun ini
-        $existing = HariKerjaAktif::where('tahun', $tahun)->get()->keyBy('bulan');
+        // Statistik & detail tanggal kalender untuk bulan + tahun terpilih
+        $statistikBulan = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+        $recordBulanIni = HariKerjaAktif::where('tahun', $tahun)->where('bulan', $bulan)->first();
+        $jamPerHari     = $recordBulanIni ? (float) $recordBulanIni->jam_kerja_per_hari : 7.50;
+        $keteranganBulan = $recordBulanIni ? $recordBulanIni->keterangan : '';
 
+        // Daftar tanggal override (libur nasional, cuti bersama, kerja khusus) di bulan terpilih
+        $startBulan = Carbon::createFromDate($tahun, $bulan, 1)->toDateString();
+        $endBulan   = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+        $overridesBulan = HariKerjaKalender::whereBetween('tanggal', [$startBulan, $endBulan])
+            ->orderBy('tanggal')
+            ->get();
+
+        // Ambil ringkasan 12 bulan untuk tahun terpilih (terintegrasi dengan kalender)
+        $existing = HariKerjaAktif::where('tahun', $tahun)->get()->keyBy('bulan');
         $daftarHariKerja = [];
         foreach ($bulanList as $blnNum => $blnName) {
-            $record = $existing->get($blnNum);
+            $record    = $existing->get($blnNum);
+            $hariKerja = HariKerjaAktif::getHariKerja($tahun, $blnNum);
+            $jamBulan  = HariKerjaAktif::getJamKerjaAktif($tahun, $blnNum);
+            $jamHarian = $record ? (float) $record->jam_kerja_per_hari : 7.50;
+            $statsBln  = HariKerjaAktif::hitungStatistikBulan($tahun, $blnNum);
+
             $daftarHariKerja[$blnNum] = [
-                'bulan_angka' => $blnNum,
-                'bulan_nama'  => $blnName,
-                'hari_kerja'  => $record ? $record->jumlah_hari_kerja : 22,
-                'jam_per_hari'=> $record ? $record->jam_kerja_per_hari : 7.50,
-                'total_jam'   => $record ? $record->total_jam : (22 * 7.50),
-                'keterangan'  => $record ? $record->keterangan : '',
-                'updated_at'  => $record ? $record->updated_at : null,
+                'bulan_angka'        => $blnNum,
+                'bulan_nama'         => $blnName,
+                'hari_kerja'         => $hariKerja,
+                'jam_per_hari'       => $jamHarian,
+                'total_jam'          => round($jamBulan, 1),
+                'libur_khusus'       => $statsBln['total_hari_libur_khusus'],
+                'kerja_khusus'       => $statsBln['total_hari_kerja_khusus'],
+                'has_kalender'       => $statsBln['has_kalender_override'],
+                'keterangan'         => $record ? $record->keterangan : '',
+                'updated_at'         => $record ? $record->updated_at : null,
             ];
         }
 
-        return view('admin.hari_kerja.index', compact('tahun', 'daftarHariKerja'));
+        return view('admin.hari_kerja.index', compact(
+            'tahun',
+            'bulan',
+            'bulanList',
+            'statistikBulan',
+            'jamPerHari',
+            'keteranganBulan',
+            'overridesBulan',
+            'daftarHariKerja'
+        ));
     }
 
     public function hariKerjaStore(Request $request)
@@ -862,23 +904,291 @@ class AdminController extends Controller
         $request->validate([
             'tahun'              => 'required|integer|min:2020|max:2050',
             'bulan'              => 'required|integer|min:1|max:12',
-            'jumlah_hari_kerja'  => 'required|integer|min:1|max:31',
+            'jumlah_hari_kerja'  => 'nullable|integer|min:1|max:31',
             'jam_kerja_per_hari' => 'required|numeric|min:1|max:24',
             'keterangan'         => 'nullable|string|max:255',
         ]);
 
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+        $stats = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+
+        // Jika bulan sudah memiliki pengaturan tanggal kalender, jumlah hari kerja selalu mengikuti kalender
+        $jumlahHari = $stats['has_kalender_override']
+            ? $stats['total_hari_kerja_aktif']
+            : (int) ($request->jumlah_hari_kerja ?: $stats['total_hari_kerja_aktif']);
+
         HariKerjaAktif::updateOrCreate(
-            ['tahun' => $request->tahun, 'bulan' => $request->bulan],
+            ['tahun' => $tahun, 'bulan' => $bulan],
             [
-                'jumlah_hari_kerja'  => $request->jumlah_hari_kerja,
+                'jumlah_hari_kerja'  => $jumlahHari,
                 'jam_kerja_per_hari' => $request->jam_kerja_per_hari,
                 'keterangan'         => $request->keterangan,
             ]
         );
 
-        $bulanNama = (new HariKerjaAktif(['bulan' => $request->bulan]))->nama_bulan;
-        return redirect()->route('admin.hari_kerja.index', ['tahun' => $request->tahun])
-                         ->with('success', "Hari kerja aktif bulan {$bulanNama} {$request->tahun} berhasil diperbarui ({$request->jumlah_hari_kerja} hari kerja, total " . ($request->jumlah_hari_kerja * $request->jam_kerja_per_hari) . " jam).");
+        $bulanNama = (new HariKerjaAktif(['bulan' => $bulan]))->nama_bulan;
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Pengaturan jam/hari kerja bulan {$bulanNama} {$tahun} berhasil disimpan ({$jumlahHari} hari kerja aktif, total " . round($jumlahHari * $request->jam_kerja_per_hari, 1) . " jam).");
+    }
+
+    /**
+     * Simpan atau perbarui pengaturan status untuk 1 tanggal kalender.
+     */
+    public function hariKerjaTanggalStore(Request $request)
+    {
+        $request->validate([
+            'tahun'       => 'required|integer|min:2020|max:2050',
+            'bulan'       => 'required|integer|min:1|max:12',
+            'tanggal'     => 'required|date',
+            'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jenis_libur' => 'nullable|string|max:50',
+            'keterangan'  => 'nullable|string|max:255',
+        ]);
+
+        $tgl   = Carbon::parse($request->tanggal);
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        if ($tgl->year !== $tahun || $tgl->month !== $bulan) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Tanggal yang dipilih harus berada dalam bulan dan tahun yang sedang diatur.');
+        }
+
+        // Jika status kembali ke kondisi default tanpa keterangan khusus, hapus override agar kalender tetap bersih
+        $isDefaultStatus = ($tgl->isWeekend() && $request->status_hari === 'libur')
+                        || (!$tgl->isWeekend() && $request->status_hari === 'kerja');
+
+        if ($isDefaultStatus && empty(trim((string) $request->keterangan)) && empty($request->jenis_libur)) {
+            HariKerjaKalender::where('tanggal', $tgl->toDateString())->delete();
+        } else {
+            HariKerjaKalender::updateOrCreate(
+                ['tanggal' => $tgl->toDateString()],
+                [
+                    'status_hari' => $request->status_hari,
+                    'jenis_libur' => $request->jenis_libur ?: null,
+                    'keterangan'  => $request->keterangan ?: null,
+                    'created_by'  => auth()->id(),
+                ]
+            );
+        }
+
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Tanggal {$tgl->translatedFormat('d F Y')} berhasil diperbarui. Total hari kerja aktif bulan ini: {$synced->jumlah_hari_kerja} hari.");
+    }
+
+    /**
+     * Tandai beberapa tanggal sekaligus (Bulk Action).
+     */
+    public function hariKerjaBulkStore(Request $request)
+    {
+        $request->validate([
+            'tahun'       => 'required|integer|min:2020|max:2050',
+            'bulan'       => 'required|integer|min:1|max:12',
+            'tanggals'    => 'required|array|min:1',
+            'tanggals.*'  => 'required|date',
+            'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jenis_libur' => 'nullable|string|max:50',
+            'keterangan'  => 'nullable|string|max:255',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+        $tanggals = array_unique($request->tanggals);
+
+        foreach ($tanggals as $t) {
+            $parsed = Carbon::parse($t);
+            if ($parsed->year !== $tahun || $parsed->month !== $bulan) {
+                return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                                 ->with('error', "Tanggal {$t} tidak berada pada bulan dan tahun yang dipilih.");
+            }
+        }
+
+        DB::transaction(function () use ($tanggals, $request) {
+            foreach ($tanggals as $t) {
+                $dateStr = Carbon::parse($t)->toDateString();
+                HariKerjaKalender::updateOrCreate(
+                    ['tanggal' => $dateStr],
+                    [
+                        'status_hari' => $request->status_hari,
+                        'jenis_libur' => $request->jenis_libur ?: null,
+                        'keterangan'  => $request->keterangan ?: null,
+                        'created_by'  => auth()->id(),
+                    ]
+                );
+            }
+        });
+
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+        $count  = count($tanggals);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "{$count} tanggal berhasil diperbarui sekaligus. Total hari kerja aktif: {$synced->jumlah_hari_kerja} hari.");
+    }
+
+    /**
+     * Kembalikan 1 tanggal override ke status default kalender.
+     */
+    public function hariKerjaTanggalDestroy($id)
+    {
+        $item  = HariKerjaKalender::findOrFail($id);
+        $tahun = $item->tanggal->year;
+        $bulan = $item->tanggal->month;
+        $tglStr = $item->tanggal->translatedFormat('d F Y');
+
+        $item->delete();
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Pengaturan tanggal {$tglStr} dikembalikan ke default. Total hari kerja aktif: {$synced->jumlah_hari_kerja} hari.");
+    }
+
+    /**
+     * Reset seluruh pengaturan tanggal pada bulan & tahun terpilih ke kalender default.
+     */
+    public function hariKerjaResetBulan(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2020|max:2050',
+            'bulan' => 'required|integer|min:1|max:12',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        $start = Carbon::createFromDate($tahun, $bulan, 1)->toDateString();
+        $end   = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
+        HariKerjaKalender::whereBetween('tanggal', [$start, $end])->delete();
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan, null, 'Hari kerja reguler BPS (Senin–Jumat)');
+
+        $bulanNama = (new HariKerjaAktif(['bulan' => $bulan]))->nama_bulan;
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Kalender bulan {$bulanNama} {$tahun} berhasil direset ke default ({$synced->jumlah_hari_kerja} hari kerja aktif).");
+    }
+
+    /**
+     * Unduh Template Excel untuk import daftar hari libur / kerja khusus.
+     */
+    public function hariKerjaDownloadTemplate()
+    {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Kalender Hari Kerja');
+
+        $headers = ['Tanggal (YYYY-MM-DD)', 'Status (libur / kerja_khusus / kerja)', 'Jenis (libur_nasional / cuti_bersama / libur_khusus / kerja_khusus)', 'Keterangan'];
+        $sheet->fromArray($headers, null, 'A1');
+
+        $sheet->getStyle('A1:D1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1565C0']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
+
+        // Contoh pengisian
+        $tahun = Carbon::now()->year;
+        $samples = [
+            ["{$tahun}-08-17", 'libur', 'libur_nasional', 'Hari Kemerdekaan Republik Indonesia'],
+            ["{$tahun}-12-24", 'libur', 'cuti_bersama', 'Cuti Bersama Natal'],
+            ["{$tahun}-12-26", 'kerja_khusus', 'kerja_khusus', 'Hari Kerja Khusus Akhir Tahun'],
+        ];
+        $sheet->fromArray($samples, null, 'A2');
+
+        foreach (range('A', 'D') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $writer = new Xlsx($spreadsheet);
+        $fileName = 'Template_Hari_Libur_SIMAKINBPS.xlsx';
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Import daftar hari libur / kerja khusus dari file Excel.
+     */
+    public function hariKerjaImportExcel(Request $request)
+    {
+        $request->validate([
+            'tahun'      => 'required|integer|min:2020|max:2050',
+            'bulan'      => 'required|integer|min:1|max:12',
+            'file_excel' => 'required|file|mimes:xlsx,xls|max:5120',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        try {
+            $spreadsheet = IOFactory::load($request->file('file_excel')->getRealPath());
+            $rows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        }
+
+        $imported = 0;
+        $affectedMonths = [];
+
+        DB::transaction(function () use ($rows, &$imported, &$affectedMonths) {
+            foreach ($rows as $idx => $row) {
+                if ($idx === 0) {
+                    continue; // Lewati header
+                }
+                $rawDate = trim((string) ($row[0] ?? ''));
+                if ($rawDate === '') {
+                    continue;
+                }
+
+                try {
+                    if (is_numeric($rawDate)) {
+                        $tgl = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $rawDate));
+                    } else {
+                        $tgl = Carbon::parse($rawDate);
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+
+                $status = strtolower(trim((string) ($row[1] ?? 'libur')));
+                if (! in_array($status, ['kerja', 'libur', 'kerja_khusus'], true)) {
+                    $status = 'libur';
+                }
+
+                $jenis = trim((string) ($row[2] ?? ''));
+                $ket   = trim((string) ($row[3] ?? ''));
+
+                HariKerjaKalender::updateOrCreate(
+                    ['tanggal' => $tgl->toDateString()],
+                    [
+                        'status_hari' => $status,
+                        'jenis_libur' => $jenis !== '' ? $jenis : null,
+                        'keterangan'  => $ket !== '' ? $ket : null,
+                        'created_by'  => auth()->id(),
+                    ]
+                );
+
+                $imported++;
+                $affectedMonths[$tgl->year . '-' . $tgl->month] = [$tgl->year, $tgl->month];
+            }
+        });
+
+        foreach ($affectedMonths as [$y, $m]) {
+            HariKerjaAktif::syncBulanDariKalender($y, $m);
+        }
+
+        if ($imported === 0) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Tidak ada baris tanggal valid yang berhasil diimport dari file Excel.');
+        }
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "{$imported} tanggal berhasil diimport dari Excel dan disinkronkan ke perhitungan hari kerja aktif.");
     }
 
     // =========================================================================
