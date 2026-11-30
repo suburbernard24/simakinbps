@@ -148,7 +148,7 @@
                             <option value="libur_nasional">Libur Nasional</option>
                             <option value="cuti_bersama">Cuti Bersama</option>
                             <option value="libur_khusus">Libur Khusus</option>
-                            <option value="kerja_khusus">Kerja Khusus (Ramadhan)</option>
+                            <option value="kerja_khusus">Kerja Khusus</option>
                         </select>
                     </div>
 
@@ -473,7 +473,7 @@
                         <option value="libur_nasional">Libur Nasional</option>
                         <option value="cuti_bersama">Cuti Bersama</option>
                         <option value="libur_khusus">Libur Khusus</option>
-                        <option value="kerja_khusus">Kerja Khusus (Ramadhan / Kebijakan Khusus)</option>
+                        <option value="kerja_khusus">Kerja Khusus</option>
                     </select>
                 </div>
 
