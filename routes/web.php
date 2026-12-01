@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/pegawai/tambah', [AdminController::class, 'pegawaiCreate'])->name('pegawai.create');
         Route::post('/pegawai', [AdminController::class, 'pegawaiStore'])->name('pegawai.store');
         Route::get('/pegawai/template-excel', [AdminController::class, 'pegawaiDownloadTemplate'])->name('pegawai.template');
+        Route::get('/pegawai/export-excel', [AdminController::class, 'pegawaiExportExcel'])->name('pegawai.export');
         Route::post('/pegawai/import-excel', [AdminController::class, 'pegawaiImportExcel'])->name('pegawai.import');
         Route::get('/pegawai/{id}/edit', [AdminController::class, 'pegawaiEdit'])->name('pegawai.edit');
         Route::post('/pegawai/{id}/update', [AdminController::class, 'pegawaiUpdate'])->name('pegawai.update');
@@ -94,6 +95,7 @@ Route::middleware('auth')->group(function () {
 
         // Manage Tim (Year-Based)
         Route::get('/tim', [AdminController::class, 'timIndex'])->name('tim.index');
+        Route::get('/tim/export-excel', [AdminController::class, 'timExportExcel'])->name('tim.export');
         Route::post('/tim', [AdminController::class, 'timStore'])->name('tim.store');
         Route::post('/tim/{id}/update', [AdminController::class, 'timUpdate'])->name('tim.update');
         Route::delete('/tim/{id}', [AdminController::class, 'timDestroy'])->name('tim.destroy');

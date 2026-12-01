@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -363,6 +364,121 @@ class AdminController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'max-age=0',
         ]);
+    }
+
+    /**
+     * Unduh Data Lengkap Seluruh Pegawai dalam format Excel (.xlsx)
+     */
+    public function pegawaiExportExcel(Request $request)
+    {
+        $query = User::with('tim');
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('tim_id')) {
+            $query->where('tim_id', $request->tim_id);
+        }
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('nip', 'like', "%{$s}%")
+                  ->orWhere('username', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('no_hp', 'like', "%{$s}%")
+                  ->orWhere('no_whatsapp', 'like', "%{$s}%")
+                  ->orWhere('jabatan', 'like', "%{$s}%");
+            });
+        }
+
+        $pegawais = $query->orderBy('name')->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Data Pegawai');
+
+        $headers = [
+            'A3' => 'No',
+            'B3' => 'Nama Lengkap & Gelar',
+            'C3' => 'Username',
+            'D3' => 'NIP',
+            'E3' => 'Jabatan',
+            'F3' => 'Golongan / Pangkat',
+            'G3' => 'Email',
+            'H3' => 'No. HP / WhatsApp',
+            'I3' => 'Role Akses',
+            'J3' => 'Tim Kerja',
+            'K3' => 'Ketua Tim',
+            'L3' => 'Pendidikan Terakhir',
+            'M3' => 'Keterangan Kendaraan',
+            'N3' => 'Nama Bank',
+            'O3' => 'Nomor Rekening',
+            'P3' => 'Nama Pemilik Rekening',
+            'Q3' => 'Status Akun',
+        ];
+
+        $this->applyExcelHeaderBlock(
+            $sheet,
+            'DATA LENGKAP PEGAWAI - BPS KABUPATEN MANGGARAI',
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Total Pegawai: ' . $pegawais->count() . ' Orang',
+            $headers,
+            'Q'
+        );
+
+        $row = 4;
+        foreach ($pegawais as $idx => $p) {
+            $sheet->setCellValue('A' . $row, $idx + 1);
+            $sheet->setCellValue('B' . $row, $p->name);
+            $sheet->setCellValue('C' . $row, $p->username);
+            $sheet->setCellValueExplicit('D' . $row, $p->nip ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('E' . $row, $p->jabatan ?: '-');
+            $sheet->setCellValue('F' . $row, $p->golongan ?: ($p->pangkat ?: '-'));
+            $sheet->setCellValue('G' . $row, $p->email ?: '-');
+            $sheet->setCellValueExplicit('H' . $row, $p->no_hp ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('I' . $row, $p->role_display);
+            $sheet->setCellValue('J' . $row, $p->tim?->nama_tim ?: '-');
+            $sheet->setCellValue('K' . $row, $p->is_ketua_tim ? 'Ya' : 'Tidak');
+            $sheet->setCellValue('L' . $row, $p->pendidikan_terakhir ?: '-');
+            $sheet->setCellValue('M' . $row, $p->keterangan_kendaraan ?: '-');
+            $sheet->setCellValue('N' . $row, $p->nama_bank ?: '-');
+            $sheet->setCellValueExplicit('O' . $row, $p->nomor_rekening ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('P' . $row, $p->nama_rekening ?: '-');
+            $sheet->setCellValue('Q' . $row, $p->is_active ? 'Aktif' : 'Nonaktif');
+
+            $bgColor = ($idx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+            $sheet->getStyle("A{$row}:Q{$row}")->applyFromArray([
+                'font' => ['size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $bgColor]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getStyle('A' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('K' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('L' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('Q' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getRowDimension($row)->setRowHeight(22);
+
+            $row++;
+        }
+
+        if ($pegawais->isEmpty()) {
+            $sheet->setCellValue('A4', 'Belum ada data pegawai.');
+            $sheet->mergeCells('A4:Q4');
+            $sheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getRowDimension(4)->setRowHeight(28);
+        }
+
+        foreach (range('A', 'Q') as $colId) {
+            $sheet->getColumnDimension($colId)->setAutoSize(true);
+        }
+
+        return $this->streamExcelDownload($spreadsheet, 'Data_Lengkap_Pegawai_BPS_' . date('Ymd_His') . '.xlsx');
     }
 
     /**
@@ -1188,6 +1304,306 @@ class AdminController extends Controller
             ->get(['id', 'nama_tim', 'singkatan', 'ketua_id', 'tahun']);
 
         return response()->json($teams);
+    }
+
+    /**
+     * Unduh Data Seluruh Tim Lengkap dengan Ketua & Anggota Tim (Excel .xlsx)
+     */
+    public function timExportExcel(Request $request)
+    {
+        $tahunParam = $request->input('tahun');
+        $tahun = ($tahunParam !== null && $tahunParam !== '' && $tahunParam !== 'all')
+            ? (int) $tahunParam
+            : null;
+
+        $teamsQuery = Team::with([
+            'ketua',
+            'memberships' => function ($q) use ($tahun) {
+                if ($tahun) {
+                    $q->where('tahun', $tahun);
+                }
+                $q->with('user');
+            },
+        ]);
+
+        if ($tahun) {
+            $teamsQuery->forYear($tahun);
+        }
+
+        $teams = $teamsQuery->orderByDesc('tahun')->orderBy('nama_tim')->get();
+
+        $spreadsheet = new Spreadsheet();
+
+        // ── Sheet 1: Rekap Tim Kerja (1 baris per tim + daftar anggota) ───────
+        $rekapSheet = $spreadsheet->getActiveSheet();
+        $rekapSheet->setTitle('Rekap Tim Kerja');
+
+        $tahunLabel = $tahun ? "TAHUN {$tahun}" : 'SEMUA TAHUN';
+        $this->applyExcelHeaderBlock(
+            $rekapSheet,
+            "DATA TIM KERJA BPS KABUPATEN MANGGARAI ({$tahunLabel})",
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Total Tim: ' . $teams->count() . ' Tim',
+            [
+                'A3' => 'No',
+                'B3' => 'Tahun',
+                'C3' => 'Singkatan / Kode',
+                'D3' => 'Nama Tim Kerja',
+                'E3' => 'Deskripsi / Ruang Lingkup',
+                'F3' => 'Status Tim',
+                'G3' => 'Ketua Tim',
+                'H3' => 'NIP Ketua Tim',
+                'I3' => 'Jumlah Anggota',
+                'J3' => 'Daftar Anggota Tim',
+            ],
+            'J'
+        );
+
+        // ── Sheet 2: Detail Personil (Ketua & Anggota per Tim) ────────────────
+        $detailSheet = $spreadsheet->createSheet();
+        $detailSheet->setTitle('Detail Ketua & Anggota');
+
+        $this->applyExcelHeaderBlock(
+            $detailSheet,
+            "DETAIL KETUA & ANGGOTA TIM KERJA BPS ({$tahunLabel})",
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Daftar Lengkap Personil Setiap Tim',
+            [
+                'A3' => 'No',
+                'B3' => 'Tahun',
+                'C3' => 'Singkatan / Kode',
+                'D3' => 'Nama Tim Kerja',
+                'E3' => 'Status Tim',
+                'F3' => 'Peran dalam Tim',
+                'G3' => 'Nama Pegawai',
+                'H3' => 'NIP',
+                'I3' => 'Jabatan',
+                'J3' => 'Golongan / Pangkat',
+                'K3' => 'No. HP / WhatsApp',
+                'L3' => 'Email',
+            ],
+            'L'
+        );
+
+        $rekapRow = 4;
+        $detailRow = 4;
+        $detailNo = 1;
+
+        foreach ($teams as $idx => $tim) {
+            $memberships = $tim->memberships->where('tahun', $tim->tahun);
+
+            // Kumpulkan Ketua Tim (dari membership role 'ketua' dan/atau relasi team->ketua)
+            $ketuaList = collect();
+            foreach ($memberships->where('role_dalam_tim', 'ketua') as $m) {
+                if ($m->user) {
+                    $ketuaList->put($m->user->id, $m->user);
+                }
+            }
+            if ($tim->ketua && !$ketuaList->has($tim->ketua->id)) {
+                $ketuaList->put($tim->ketua->id, $tim->ketua);
+            }
+
+            // Kumpulkan Anggota Tim (kecuali yang sudah tercatat sebagai ketua)
+            $anggotaList = $memberships
+                ->where('role_dalam_tim', '!=', 'ketua')
+                ->pluck('user')
+                ->filter()
+                ->reject(fn ($u) => $ketuaList->has($u->id))
+                ->unique('id')
+                ->sortBy('name')
+                ->values();
+
+            $ketuaNames = $ketuaList->isNotEmpty()
+                ? $ketuaList->pluck('name')->implode(', ')
+                : 'Belum ditunjuk';
+            $ketuaNips = $ketuaList->isNotEmpty()
+                ? $ketuaList->map(fn ($u) => $u->nip ?: '-')->implode(', ')
+                : '-';
+
+            $anggotaLines = $anggotaList->isNotEmpty()
+                ? $anggotaList->values()->map(function ($u, $i) {
+                    $nipSuffix = $u->nip ? " ({$u->nip})" : '';
+                    return ($i + 1) . '. ' . $u->name . $nipSuffix;
+                })->implode("\n")
+                : 'Belum ada anggota';
+
+            $statusLabel = $tim->is_active ? 'Aktif' : 'Nonaktif';
+
+            // Tulis baris Sheet 1 (Rekap Tim)
+            $rekapSheet->setCellValue('A' . $rekapRow, $idx + 1);
+            $rekapSheet->setCellValue('B' . $rekapRow, $tim->tahun);
+            $rekapSheet->setCellValue('C' . $rekapRow, $tim->singkatan ?: '-');
+            $rekapSheet->setCellValue('D' . $rekapRow, $tim->nama_tim);
+            $rekapSheet->setCellValue('E' . $rekapRow, $tim->keterangan ?: '-');
+            $rekapSheet->setCellValue('F' . $rekapRow, $statusLabel);
+            $rekapSheet->setCellValue('G' . $rekapRow, $ketuaNames);
+            $rekapSheet->setCellValueExplicit('H' . $rekapRow, $ketuaNips, DataType::TYPE_STRING);
+            $rekapSheet->setCellValue('I' . $rekapRow, $anggotaList->count());
+            $rekapSheet->setCellValue('J' . $rekapRow, $anggotaLines);
+
+            $bgColor = ($idx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+            $rekapSheet->getStyle("A{$rekapRow}:J{$rekapRow}")->applyFromArray([
+                'font' => ['size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $bgColor]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_TOP, 'wrapText' => true],
+            ]);
+            $rekapSheet->getStyle('A' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('B' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('F' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('I' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $lineCount = max(1, $anggotaList->count());
+            $rekapSheet->getRowDimension($rekapRow)->setRowHeight(max(24, $lineCount * 17 + 8));
+            $rekapRow++;
+
+            // Tulis baris Sheet 2 (Detail Ketua & Anggota)
+            $personilRows = collect();
+            foreach ($ketuaList as $kUser) {
+                $personilRows->push(['role' => 'Ketua Tim', 'user' => $kUser, 'is_ketua' => true]);
+            }
+            foreach ($anggotaList as $aUser) {
+                $personilRows->push(['role' => 'Anggota Tim', 'user' => $aUser, 'is_ketua' => false]);
+            }
+
+            if ($personilRows->isEmpty()) {
+                $detailSheet->setCellValue('A' . $detailRow, $detailNo++);
+                $detailSheet->setCellValue('B' . $detailRow, $tim->tahun);
+                $detailSheet->setCellValue('C' . $detailRow, $tim->singkatan ?: '-');
+                $detailSheet->setCellValue('D' . $detailRow, $tim->nama_tim);
+                $detailSheet->setCellValue('E' . $detailRow, $statusLabel);
+                $detailSheet->setCellValue('F' . $detailRow, '-');
+                $detailSheet->setCellValue('G' . $detailRow, 'Belum ada ketua & anggota');
+                $detailSheet->setCellValue('H' . $detailRow, '-');
+                $detailSheet->setCellValue('I' . $detailRow, '-');
+                $detailSheet->setCellValue('J' . $detailRow, '-');
+                $detailSheet->setCellValue('K' . $detailRow, '-');
+                $detailSheet->setCellValue('L' . $detailRow, '-');
+
+                $detailSheet->getStyle("A{$detailRow}:L{$detailRow}")->applyFromArray([
+                    'font' => ['italic' => true, 'size' => 10, 'color' => ['argb' => 'FF94A3B8']],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFFFFFFF']],
+                    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                    'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                ]);
+                $detailSheet->getStyle('A' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getStyle('B' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getStyle('E' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getRowDimension($detailRow)->setRowHeight(22);
+                $detailRow++;
+            } else {
+                foreach ($personilRows as $pItem) {
+                    $u = $pItem['user'];
+                    $detailSheet->setCellValue('A' . $detailRow, $detailNo++);
+                    $detailSheet->setCellValue('B' . $detailRow, $tim->tahun);
+                    $detailSheet->setCellValue('C' . $detailRow, $tim->singkatan ?: '-');
+                    $detailSheet->setCellValue('D' . $detailRow, $tim->nama_tim);
+                    $detailSheet->setCellValue('E' . $detailRow, $statusLabel);
+                    $detailSheet->setCellValue('F' . $detailRow, $pItem['role']);
+                    $detailSheet->setCellValue('G' . $detailRow, $u->name);
+                    $detailSheet->setCellValueExplicit('H' . $detailRow, $u->nip ?: '-', DataType::TYPE_STRING);
+                    $detailSheet->setCellValue('I' . $detailRow, $u->jabatan ?: '-');
+                    $detailSheet->setCellValue('J' . $detailRow, $u->golongan ?: ($u->pangkat ?: '-'));
+                    $detailSheet->setCellValueExplicit('K' . $detailRow, $u->no_hp ?: '-', DataType::TYPE_STRING);
+                    $detailSheet->setCellValue('L' . $detailRow, $u->email ?: '-');
+
+                    $rowBg = $pItem['is_ketua'] ? 'FFEFF6FF' : 'FFFFFFFF';
+                    $detailSheet->getStyle("A{$detailRow}:L{$detailRow}")->applyFromArray([
+                        'font' => ['bold' => $pItem['is_ketua'], 'size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $rowBg]],
+                        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                        'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                    ]);
+                    $detailSheet->getStyle('A' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('B' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('E' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('F' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getRowDimension($detailRow)->setRowHeight(22);
+                    $detailRow++;
+                }
+            }
+        }
+
+        if ($teams->isEmpty()) {
+            $rekapSheet->setCellValue('A4', 'Belum ada data tim kerja untuk periode ini.');
+            $rekapSheet->mergeCells('A4:J4');
+            $rekapSheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $rekapSheet->getRowDimension(4)->setRowHeight(28);
+
+            $detailSheet->setCellValue('A4', 'Belum ada data tim kerja untuk periode ini.');
+            $detailSheet->mergeCells('A4:L4');
+            $detailSheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $detailSheet->getRowDimension(4)->setRowHeight(28);
+        }
+
+        // Atur lebar kolom Sheet 1 (wrap text di deskripsi & daftar anggota)
+        foreach (['A' => 6, 'B' => 10, 'C' => 18, 'D' => 30, 'E' => 34, 'F' => 12, 'G' => 28, 'H' => 22, 'I' => 16, 'J' => 42] as $col => $w) {
+            $rekapSheet->getColumnDimension($col)->setWidth($w);
+        }
+        foreach (range('A', 'L') as $colId) {
+            $detailSheet->getColumnDimension($colId)->setAutoSize(true);
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+        $suffixTahun = $tahun ? $tahun . '_' : '';
+
+        return $this->streamExcelDownload($spreadsheet, "Data_Tim_Kerja_BPS_{$suffixTahun}" . date('Ymd_His') . '.xlsx');
+    }
+
+    /**
+     * Helper bersama untuk menyusun banner judul, subjudul, dan header kolom Excel.
+     */
+    private function applyExcelHeaderBlock(Worksheet $sheet, string $title, string $subtitle, array $headers, string $lastCol): void
+    {
+        $sheet->setCellValue('A1', $title);
+        $sheet->mergeCells("A1:{$lastCol}1");
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 12, 'color' => ['argb' => 'FFFFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF003087']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(34);
+
+        $sheet->setCellValue('A2', $subtitle);
+        $sheet->mergeCells("A2:{$lastCol}2");
+        $sheet->getStyle('A2')->applyFromArray([
+            'font' => ['italic' => true, 'size' => 9, 'color' => ['argb' => 'FF475569']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFEEF3FB']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT, 'vertical' => Alignment::VERTICAL_CENTER, 'indent' => 1],
+        ]);
+        $sheet->getRowDimension(2)->setRowHeight(22);
+
+        foreach ($headers as $cell => $value) {
+            $sheet->setCellValue($cell, $value);
+        }
+
+        $sheet->getStyle("A3:{$lastCol}3")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 10, 'color' => ['argb' => 'FFFFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF1565C0']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFCBD5E1']]],
+        ]);
+        $sheet->getRowDimension(3)->setRowHeight(32);
+        $sheet->freezePane('A4');
+    }
+
+    /**
+     * Helper bersama untuk mengirim file Excel (.xlsx) sebagai download stream.
+     */
+    private function streamExcelDownload(Spreadsheet $spreadsheet, string $filename)
+    {
+        $writer = new Xlsx($spreadsheet);
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 
     // =========================================================================

@@ -68,7 +68,16 @@
             <p class="text-xs text-slate-500 mt-0.5">Kelola akun, role, tim kerja, dan status aktif seluruh pegawai BPS Kabupaten Manggarai</p>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Tombol Unduh Excel Data Lengkap Pegawai -->
+            <a href="{{ route('admin.pegawai.export') }}"
+               id="btn-export-pegawai"
+               class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+               title="Unduh seluruh data lengkap pegawai dalam format Excel (.xlsx)">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Unduh Excel</span>
+            </a>
+
             <!-- Dropdown Pilihan Tambah Pegawai (Satu Pegawai atau Excel Banyak Pegawai) -->
             <div class="relative" @click.outside="openDropdown = false">
                 <button @click="openDropdown = !openDropdown" 

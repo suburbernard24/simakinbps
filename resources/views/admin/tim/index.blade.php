@@ -57,6 +57,15 @@
                     </button>
                 </form>
 
+                {{-- Tombol Unduh Excel Data Tim --}}
+                <a href="{{ route('admin.tim.export', ['tahun' => $selectedTahun]) }}"
+                   id="btn-export-tim"
+                   class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+                   title="Unduh data seluruh tim beserta ketua dan anggota tahun {{ $selectedTahun }} (Excel)">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Unduh Excel</span>
+                </a>
+
                 {{-- Tombol Salin Struktur Tim --}}
                 @if($hasAnyTeams)
                     <button @click="modalSalin = true"
