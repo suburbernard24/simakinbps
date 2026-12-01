@@ -83,10 +83,6 @@
                         <i class="fa-solid fa-plus"></i>
                         <span>Tambah Tim Baru</span>
                     </button>
-                @else
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200/80 shrink-0">
-                        <i class="fa-solid fa-eye text-bps-blue"></i> Mode Lihat Saja
-                    </span>
                 @endif
             </div>
         </div>
