@@ -9,6 +9,7 @@ use App\Http\Controllers\CkpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HonorMitraController;
 use App\Http\Controllers\KinerjaController;
+use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\MitraController;
 use App\Http\Controllers\PenilaianMitraController;
 use App\Http\Controllers\ProfileController;
@@ -42,6 +43,19 @@ Route::get('/antrian', [AntrianController::class, 'index'])->name('antrian');
 Route::prefix('antrian')->name('antrian.')->group(function () {
     Route::get('/status', [AntrianController::class, 'status'])->name('status');
     Route::post('/ambil', [AntrianController::class, 'ambil'])->name('ambil');
+});
+
+Route::prefix('konsultasi')->name('konsultasi.')->group(function () {
+    Route::get('/', [KonsultasiController::class, 'index'])->name('index');
+    Route::post('/', [KonsultasiController::class, 'storeQuestion'])->name('store');
+    Route::get('/{id}', [KonsultasiController::class, 'show'])->whereNumber('id')->name('show');
+    Route::post('/{id}/jawab', [KonsultasiController::class, 'storeAnswer'])->whereNumber('id')->name('answer');
+    Route::post('/{id}/vote', [KonsultasiController::class, 'voteQuestion'])->whereNumber('id')->name('vote');
+    Route::post('/jawaban/{id}/vote', [KonsultasiController::class, 'voteAnswer'])->whereNumber('id')->name('answer.vote');
+    Route::post('/jawaban/{id}/terima', [KonsultasiController::class, 'acceptAnswer'])
+        ->middleware('auth')
+        ->whereNumber('id')
+        ->name('answer.accept');
 });
 
 // Public API BPS Routes (WebAPI Integration)

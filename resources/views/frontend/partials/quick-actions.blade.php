@@ -11,22 +11,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch">
             <!-- 1. Layanan Konsultasi / Permintaan Data -->
             <div class="flex flex-col items-center text-center h-full group">
-                <button type="button" onclick="bukaModalKonsultasi()" aria-label="Buka Form Layanan Konsultasi dan Permintaan Data" class="rounded-full transition-opacity group-hover:opacity-90">
+                <a href="{{ route('konsultasi.index') }}" aria-label="Buka Forum Konsultasi dan Permintaan Data" class="rounded-full transition-opacity group-hover:opacity-90">
                     <div class="w-32 h-32 rounded-full overflow-hidden bg-[#F4F7FA]">
                         <img src="{{ asset('images/layanan/layanan_konsultasi.png') }}" alt="Layanan Konsultasi / Permintaan Data" width="128" height="128" loading="lazy" decoding="async" class="w-full h-full object-cover">
                     </div>
-                </button>
+                </a>
 
-                <button type="button" onclick="bukaModalKonsultasi()" class="text-center mt-4">
+                <a href="{{ route('konsultasi.index') }}" class="text-center mt-4">
                     <h3 class="font-semibold text-[#123B63] text-sm sm:text-base group-hover:text-[#1E5B91] transition-colors">
                         Layanan Konsultasi / Permintaan Data
                     </h3>
-                </button>
+                </a>
 
                 <div class="mt-auto pt-4">
-                    <button type="button" onclick="bukaModalKonsultasi()" class="inline-flex items-center justify-center px-4 py-2 min-h-[38px] rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors">
-                        Isi Form Booking
-                    </button>
+                    <a href="{{ route('konsultasi.index') }}" class="inline-flex items-center justify-center px-4 py-2 min-h-[38px] rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors">
+                        Buka Konsultasi
+                    </a>
                 </div>
             </div>
 

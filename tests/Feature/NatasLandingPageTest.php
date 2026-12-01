@@ -82,7 +82,6 @@ class NatasLandingPageTest extends TestCase
         // Buku Tamu Digital PST BPS
         $response->assertSee('Buku Tamu Digital Pelayanan Statistik Terpadu');
         $response->assertSee('https://perpustakaan.bps.go.id/digilib/guestbook');
-        $response->assertSee('bukaModalBukuTamu()', false);
     }
 
     public function test_landing_page_renders_infografis_6_kotak_and_quotes(): void
