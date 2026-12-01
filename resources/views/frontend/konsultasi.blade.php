@@ -183,12 +183,11 @@
                 </div>
             @endif
 
-            <!-- 4-Tab Bar: Publikasi, Infografik, Tabel Statistik, Jawaban QnA -->
+            <!-- 3-Tab Bar: Publikasi, Tabel Statistik, Jawaban QnA -->
             <div class="flex flex-wrap items-center gap-2 mb-6 pb-3 border-b border-slate-200" role="tablist" aria-label="Menu Konsultasi">
                 @php
                     $konsultasiTabs = [
                         'publikasi'  => ['label' => 'Publikasi',       'icon' => 'fa-book-open'],
-                        'infografik' => ['label' => 'Infografik',      'icon' => 'fa-image'],
                         'tabel'      => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
                         'qna'        => ['label' => 'Jawaban QnA',     'icon' => 'fa-comments'],
                     ];
@@ -257,49 +256,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: INFOGRAFIK -->
-            <div id="tab-panel-infografik" class="konsultasi-tab-panel {{ $activeTab === 'infografik' ? '' : 'hidden' }} space-y-5">
-                <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                        <div>
-                            <h2 class="text-lg font-bold text-[#123B63]">Infografis Statistik Terbaru</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Ringkasan visual indikator terpilih Kabupaten Manggarai.</p>
-                        </div>
-                        <a href="https://manggaraikab.bps.go.id/id/infographic" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
-                            <span>Portal Infografis BPS</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                        </a>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                        @forelse($infografisList as $info)
-                            <div class="rounded-xl border border-slate-200 overflow-hidden bg-[#F4F7FA]/50 flex flex-col justify-between">
-                                @if($info->image_url)
-                                    <div class="h-44 bg-[#123B63] overflow-hidden">
-                                        <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" class="w-full h-full object-cover">
-                                    </div>
-                                @else
-                                    <div class="h-44 bg-gradient-to-br {{ $info->bg_gradient ?: 'from-blue-600 to-indigo-700' }} text-white p-4 flex flex-col justify-between">
-                                        <span class="text-[10px] font-bold tracking-wider">BPS MANGGARAI</span>
-                                        <h3 class="text-sm font-extrabold leading-snug">{{ $info->judul }}</h3>
-                                        <span class="text-[10px] text-white/80">{{ $info->tahun ?: date('Y') }}</span>
-                                    </div>
-                                @endif
-                                <div class="p-4 bg-white flex items-center justify-between gap-2 border-t border-slate-100">
-                                    <span class="text-xs font-semibold text-[#123B63] line-clamp-1">{{ $info->judul }}</span>
-                                    <a href="{{ $info->link_url ?: 'https://manggaraikab.bps.go.id/id/infographic' }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#1E5B91] hover:underline shrink-0">Lihat</a>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="col-span-full py-8 text-center text-xs text-slate-500">
-                                Belum ada infografis aktif. Kunjungi <a href="https://manggaraikab.bps.go.id/id/infographic" target="_blank" rel="noopener noreferrer" class="text-[#1E5B91] font-semibold hover:underline">Portal Infografis BPS Manggarai</a>.
-                            </div>
-                        @endforelse
-                    </div>
-                </div>
-            </div>
-
-            <!-- TAB 3: TABEL STATISTIK -->
+            <!-- TAB 2: TABEL STATISTIK -->
             <div id="tab-panel-tabel" class="konsultasi-tab-panel {{ $activeTab === 'tabel' ? '' : 'hidden' }} space-y-5">
                 <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">

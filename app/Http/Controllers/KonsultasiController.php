@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\FrontendIndikator;
-use App\Models\FrontendInfografis;
 use App\Models\KonsultasiAnswer;
 use App\Models\KonsultasiQuestion;
 use Illuminate\Http\Request;
@@ -21,7 +20,7 @@ class KonsultasiController extends Controller
     public function index(Request $request)
     {
         $activeTab = $request->query('tab', 'qna');
-        if (!in_array($activeTab, ['publikasi', 'infografik', 'tabel', 'qna'], true)) {
+        if (!in_array($activeTab, ['publikasi', 'tabel', 'qna'], true)) {
             $activeTab = 'qna';
         }
 
@@ -67,7 +66,6 @@ class KonsultasiController extends Controller
             'total_jawaban'  => KonsultasiAnswer::count(),
         ];
 
-        $infografisList = FrontendInfografis::where('is_active', true)->orderBy('urutan')->take(9)->get();
         $indikatorList  = FrontendIndikator::where('is_active', true)->orderBy('urutan')->get();
 
         return view('frontend.konsultasi', [
@@ -75,7 +73,6 @@ class KonsultasiController extends Controller
             'questions'      => $questions,
             'stats'          => $stats,
             'kategoriList'   => self::KATEGORI_LIST,
-            'infografisList' => $infografisList,
             'indikatorList'  => $indikatorList,
             'search'         => $search,
             'kategori'       => $kategori,

@@ -165,147 +165,188 @@
 <!-- END: MainNavbar -->
 
 <main>
-    <section class="py-14 sm:py-18 bg-white border-b border-slate-200" data-purpose="pengaduan" id="pengaduan">
+    <!-- BEGIN: Form Pengaduan & Aspirasi -->
+    <section class="py-12 sm:py-16 bg-[#F4F7FA] border-b border-slate-200" id="form-wbs">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-5">
+                <div>
+                    <p class="text-xs font-semibold text-[#1E5B91] mb-1">
+                        Layanan Pengaduan &amp; Aspirasi · NATAS BPS Manggarai
+                    </p>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-[#123B63] tracking-tight">
+                        Pengaduan &amp; Aspirasi Layanan Statistik
+                    </h1>
+                    <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed max-w-2xl">
+                        Sampaikan pengaduan pelanggaran, keluhan layanan, atau aspirasi perbaikan untuk BPS Kabupaten Manggarai.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" onclick="pilihJenisWbs('pengaduan')" class="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#123B63] hover:bg-[#1E5B91] text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs">
+                        <i class="fa-solid fa-triangle-exclamation text-xs" aria-hidden="true"></i>
+                        <span>Buat Pengaduan</span>
+                    </button>
+                    <button type="button" onclick="pilihJenisWbs('aspirasi')" class="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#3686C8] hover:bg-[#1E5B91] text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs">
+                        <i class="fa-regular fa-lightbulb text-xs" aria-hidden="true"></i>
+                        <span>Kirim Saran / Aspirasi</span>
+                    </button>
+                </div>
+            </div>
+            @if(session('wbs_success'))
+                <div class="mb-6 rounded-xl bg-emerald-50 border border-emerald-200 px-5 py-4 text-xs sm:text-sm text-emerald-800 flex items-center gap-3 shadow-xs">
+                    <i class="fa-solid fa-circle-check text-emerald-600 text-base" aria-hidden="true"></i>
+                    <span>{{ session('wbs_success') }}</span>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-6 rounded-xl bg-rose-50 border border-rose-200 px-5 py-4 text-xs text-rose-800">
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div id="wbs-form-card" class="{{ $errors->any() ? '' : 'hidden' }} bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                <div class="px-6 sm:px-8 py-5 bg-[#123B63] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 id="wbs-form-heading" class="text-lg font-bold">Form Pengaduan Layanan</h2>
+                        <p class="text-xs text-slate-300 mt-0.5">Identitas pelapor dijaga kerahasiaannya. Anda juga dapat mengirim laporan secara anonim.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="inline-flex rounded-lg bg-white/10 p-1 text-xs">
+                            <button type="button" id="wbs-tab-pengaduan" onclick="pilihJenisWbs('pengaduan', false)" class="px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors">
+                                Pengaduan
+                            </button>
+                            <button type="button" id="wbs-tab-aspirasi" onclick="pilihJenisWbs('aspirasi', false)" class="px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors">
+                                Aspirasi
+                            </button>
+                        </div>
+                        <button type="button" onclick="tutupFormWbs()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Tutup form">
+                            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ route('pengaduan.store') }}" class="p-6 sm:p-8 space-y-4">
+                    @csrf
+                    <input type="hidden" name="jenis" id="wbs-jenis-input" value="{{ old('jenis', 'pengaduan') }}">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="wbs-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor (Opsional)</label>
+                            <input type="text" id="wbs-nama" name="nama" value="{{ old('nama') }}" placeholder="Nama lengkap Anda" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                        <div>
+                            <label for="wbs-kontak" class="block text-xs font-semibold text-slate-700 mb-1">Email / No. WhatsApp (Opsional)</label>
+                            <input type="text" id="wbs-kontak" name="kontak" value="{{ old('kontak') }}" placeholder="Untuk tindak lanjut laporan" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="wbs-judul" class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Judul Laporan <span class="text-rose-600">*</span></label>
+                        <input type="text" id="wbs-judul" name="judul" required value="{{ old('judul') }}" placeholder="Ringkasan singkat pengaduan atau aspirasi Anda" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                    </div>
+
+                    <div>
+                        <label for="wbs-isi" class="block text-xs font-semibold text-slate-700 mb-1">Uraian Pengaduan / Aspirasi <span class="text-rose-600">*</span></label>
+                        <textarea id="wbs-isi" name="isi" rows="4" required placeholder="Jelaskan kronologi kejadian, pihak terkait, waktu, atau masukan perbaikan layanan..." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">{{ old('isi') }}</textarea>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                            <input type="checkbox" name="is_anonim" value="1" @checked(old('is_anonim')) class="w-4 h-4 rounded text-[#1E5B91] border-slate-300">
+                            <span>Kirim secara anonim (rahasiakan nama &amp; kontak saya)</span>
+                        </label>
+
+                        <button type="submit" id="wbs-submit-btn" class="px-6 py-2.5 min-h-[42px] rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs sm:text-sm font-semibold transition-colors">
+                            Kirim Pengaduan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <!-- END: Form Pengaduan & Aspirasi -->
+
+    <!-- BEGIN: Saluran Pengaduan BPS Provinsi NTT & BPS RI -->
+    <section class="py-12 sm:py-14 bg-white border-b border-slate-200" data-purpose="pengaduan-eksternal" id="pengaduan">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-10 max-w-2xl">
-                <p class="text-xs font-semibold text-[#1E5B91] mb-1.5">
-                    Layanan Pengaduan Masyarakat
+            <div class="mb-8 max-w-2xl">
+                <p class="text-xs font-semibold text-[#1E5B91] mb-1">
+                    Saluran Resmi Tingkat Provinsi &amp; Pusat
                 </p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#123B63] tracking-tight">
-                    Saluran Pengaduan Resmi BPS
-                </h1>
-                <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
-                    Sampaikan saran, masukan, atau pengaduan pelayanan statistik secara langsung melalui kanal resmi BPS Kabupaten Manggarai, BPS Provinsi NTT, maupun BPS RI.
-                </p>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-[#123B63] tracking-tight">
+                    Pengaduan BPS Provinsi NTT &amp; BPS RI
+                </h2>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <!-- 1. BPS Kabupaten Manggarai (6 cols) -->
-                <article class="lg:col-span-6 bg-white rounded-xl border border-slate-200 overflow-hidden">
-                    <div class="px-6 py-5 bg-[#123B63] text-white">
-                        <p class="text-[11px] font-semibold text-[#9BBBD9]">Tingkat Kabupaten</p>
-                        <h2 class="text-lg font-bold text-white mt-0.5">
-                            Pengaduan yang Ditangani oleh BPS Kabupaten Manggarai
-                        </h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                <!-- BPS Provinsi NTT -->
+                <article class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 bg-[#F4F7FA] border-b border-slate-200">
+                        <p class="text-[11px] font-semibold text-[#1E5B91]">Tingkat Provinsi</p>
+                        <h3 class="text-base font-bold text-[#123B63] mt-0.5">
+                            Pengaduan yang Ditangani oleh BPS Provinsi NTT
+                        </h3>
+                    </div>
+
+                    <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-semibold text-[#123B63]">Akses Website Pengaduan BPS NTT</h4>
+                            <p class="text-xs text-slate-500 mt-0.5">https://pengaduan.bpsntt.id/</p>
+                        </div>
+                        <a href="https://pengaduan.bpsntt.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <span>Buka Portal Pengaduan</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- BPS RI -->
+                <article class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-4 bg-[#F4F7FA] border-b border-slate-200">
+                        <p class="text-[11px] font-semibold text-[#1E5B91]">Tingkat Pusat</p>
+                        <h3 class="text-base font-bold text-[#123B63] mt-0.5">
+                            Pengaduan yang Ditangani oleh BPS RI
+                        </h3>
                     </div>
 
                     <div class="p-6 divide-y divide-slate-100 text-xs sm:text-sm">
-                        <div class="pb-4 flex items-start gap-3.5">
+                        <div class="pb-3.5 flex items-start gap-3.5">
                             <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
                             <div>
-                                <h3 class="font-semibold text-[#123B63]">Secara Langsung</h3>
-                                <p class="text-slate-600 text-xs mt-1 leading-relaxed">
-                                    Kotak saran &amp; pengaduan pada unit PST BPS Kabupaten Manggarai.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="py-4 flex items-start gap-3.5">
-                            <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-                            <div class="space-y-2">
-                                <h3 class="font-semibold text-[#123B63]">Melalui Website</h3>
-                                <div class="flex flex-wrap gap-2">
-                                    <a href="https://www.lapor.go.id" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors">
-                                        <span>lapor.go.id</span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                                    </a>
-                                    <a href="https://s.bps.go.id/bpsmanggarai" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F4F7FA] hover:bg-slate-200/70 text-[#123B63] border border-slate-200 text-xs font-semibold transition-colors">
-                                        <span>Form Input (s.bps.go.id/bpsmanggarai)</span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="py-4 flex items-start gap-3.5">
-                            <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-                            <div>
-                                <h3 class="font-semibold text-[#123B63]">Via E-mail</h3>
-                                <a href="mailto:ipds5313@bps.go.id" class="inline-block mt-1 text-xs font-semibold text-[#1E5B91] hover:text-[#123B63] underline underline-offset-2">
-                                    ipds5313@bps.go.id
+                                <h4 class="font-semibold text-[#123B63]">Melalui Website</h4>
+                                <a href="https://webapps.bps.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-1 text-xs font-semibold text-[#1E5B91] hover:text-[#123B63] underline underline-offset-2">
+                                    <span>https://webapps.bps.go.id/pengaduan</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
 
-                        <div class="pt-4 flex items-start gap-3.5">
-                            <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <div class="py-3.5 flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
                             <div>
-                                <h3 class="font-semibold text-[#123B63]">WhatsApp Only BPS Kabupaten Manggarai</h3>
-                                <a href="https://wa.me/6285190805313" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1.5 rounded-md bg-[#F4F7FA] hover:bg-[#1E5B91] text-[#123B63] hover:text-white border border-slate-200 text-xs font-semibold transition-colors">
-                                    <i class="fa-brands fa-whatsapp text-sm" aria-hidden="true"></i>
-                                    <span>0851-9080-5313</span>
+                                <h4 class="font-semibold text-[#123B63]">Via E-mail</h4>
+                                <a href="mailto:bpshq@bps.go.id" class="inline-block mt-1 text-xs font-semibold text-[#1E5B91] hover:text-[#123B63] underline underline-offset-2">
+                                    bpshq@bps.go.id
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="pt-3.5 flex items-start gap-3.5">
+                            <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                            <div>
+                                <h4 class="font-semibold text-[#123B63]">Kontak SMS Layanan BPS RI</h4>
+                                <a href="sms:+6281119500500" class="inline-block mt-1 text-xs font-semibold text-[#123B63] hover:text-[#1E5B91] tabular-nums">
+                                    0811-1950-0500
                                 </a>
                             </div>
                         </div>
                     </div>
                 </article>
-
-                <!-- Right Column: BPS RI & BPS Provinsi NTT (6 cols) -->
-                <div class="lg:col-span-6 space-y-6">
-                    <!-- 2. BPS RI -->
-                    <article class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                        <div class="px-6 py-4 bg-[#F4F7FA] border-b border-slate-200">
-                            <p class="text-[11px] font-semibold text-[#1E5B91]">Tingkat Pusat</p>
-                            <h2 class="text-base font-bold text-[#123B63] mt-0.5">
-                                Pengaduan yang Ditangani oleh BPS RI
-                            </h2>
-                        </div>
-
-                        <div class="p-6 divide-y divide-slate-100 text-xs sm:text-sm">
-                            <div class="pb-3.5 flex items-start gap-3.5">
-                                <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
-                                <div>
-                                    <h3 class="font-semibold text-[#123B63]">Melalui Website</h3>
-                                    <a href="https://webapps.bps.go.id/pengaduan" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-1 text-xs font-semibold text-[#1E5B91] hover:text-[#123B63] underline underline-offset-2">
-                                        <span>https://webapps.bps.go.id/pengaduan</span>
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                                    </a>
-                                </div>
-                            </div>
-
-                            <div class="py-3.5 flex items-start gap-3.5">
-                                <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
-                                <div>
-                                    <h3 class="font-semibold text-[#123B63]">Via E-mail</h3>
-                                    <a href="mailto:bpshq@bps.go.id" class="inline-block mt-1 text-xs font-semibold text-[#1E5B91] hover:text-[#123B63] underline underline-offset-2">
-                                        bpshq@bps.go.id
-                                    </a>
-                                </div>
-                            </div>
-
-                            <div class="pt-3.5 flex items-start gap-3.5">
-                                <span class="w-6 h-6 rounded-md bg-[#F4F7FA] text-[#123B63] font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
-                                <div>
-                                    <h3 class="font-semibold text-[#123B63]">Kontak SMS Layanan BPS RI</h3>
-                                    <a href="sms:+6281119500500" class="inline-block mt-1 text-xs font-semibold text-[#123B63] hover:text-[#1E5B91] tabular-nums">
-                                        0811-1950-0500
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-
-                    <!-- 3. BPS Provinsi NTT -->
-                    <article class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                        <div class="px-6 py-4 bg-[#F4F7FA] border-b border-slate-200">
-                            <p class="text-[11px] font-semibold text-[#1E5B91]">Tingkat Provinsi</p>
-                            <h2 class="text-base font-bold text-[#123B63] mt-0.5">
-                                Pengaduan yang Ditangani oleh BPS Provinsi NTT
-                            </h2>
-                        </div>
-
-                        <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <h3 class="text-xs sm:text-sm font-semibold text-[#123B63]">Akses Website Pengaduan BPS NTT</h3>
-                                <p class="text-xs text-slate-500 mt-0.5">https://pengaduan.bpsntt.id/</p>
-                            </div>
-                            <a href="https://pengaduan.bpsntt.id/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
-                                <span>Buka Portal Pengaduan</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                            </a>
-                        </div>
-                    </article>
-                </div>
             </div>
         </div>
     </section>
@@ -315,5 +356,39 @@
 @include('frontend.partials.modals')
 @include('frontend.partials.scripts')
 
+<script>
+function pilihJenisWbs(jenis, scrollToForm = true) {
+    const card = document.getElementById('wbs-form-card');
+    const input = document.getElementById('wbs-jenis-input');
+    const heading = document.getElementById('wbs-form-heading');
+    const submitBtn = document.getElementById('wbs-submit-btn');
+    const tabPengaduan = document.getElementById('wbs-tab-pengaduan');
+    const tabAspirasi = document.getElementById('wbs-tab-aspirasi');
+
+    if (card) card.classList.remove('hidden');
+    if (input) input.value = jenis;
+
+    if (jenis === 'aspirasi') {
+        if (heading) heading.textContent = 'Form Aspirasi & Saran Layanan';
+        if (submitBtn) submitBtn.textContent = 'Kirim Aspirasi';
+        if (tabAspirasi) tabAspirasi.className = 'px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors';
+        if (tabPengaduan) tabPengaduan.className = 'px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors';
+    } else {
+        if (heading) heading.textContent = 'Form Pengaduan Layanan';
+        if (submitBtn) submitBtn.textContent = 'Kirim Pengaduan';
+        if (tabPengaduan) tabPengaduan.className = 'px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors';
+        if (tabAspirasi) tabAspirasi.className = 'px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors';
+    }
+
+    if (scrollToForm && card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+}
+
+function tutupFormWbs() {
+    const card = document.getElementById('wbs-form-card');
+    if (card) card.classList.add('hidden');
+}
+</script>
 </body>
 </html>

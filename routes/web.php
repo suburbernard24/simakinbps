@@ -11,6 +11,7 @@ use App\Http\Controllers\HonorMitraController;
 use App\Http\Controllers\KinerjaController;
 use App\Http\Controllers\KonsultasiController;
 use App\Http\Controllers\MitraController;
+use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\PenilaianMitraController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SuratController;
@@ -35,9 +36,8 @@ Route::get('/publikasi', function () {
     return view('frontend.publikasi');
 })->name('publikasi');
 
-Route::get('/pengaduan', function () {
-    return view('frontend.pengaduan');
-})->name('pengaduan');
+Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan');
+Route::post('/pengaduan', [PengaduanController::class, 'store'])->name('pengaduan.store');
 
 Route::get('/antrian', [AntrianController::class, 'index'])->name('antrian');
 Route::prefix('antrian')->name('antrian.')->group(function () {
