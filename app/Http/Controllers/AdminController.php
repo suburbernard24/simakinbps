@@ -74,6 +74,11 @@ class AdminController extends Controller
     {
         $query = User::with('tim');
 
+        // Role selain Admin tidak boleh melihat akun Administrator
+        if (!auth()->user()->isAdmin()) {
+            $query->where('role', '!=', 'admin');
+        }
+
         if ($request->filled('role')) {
             $query->where('role', $request->role);
         }

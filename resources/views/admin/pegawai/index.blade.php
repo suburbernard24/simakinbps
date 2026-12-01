@@ -151,7 +151,9 @@
             <div class="w-40">
                 <select name="role" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     <option value="">Semua Role</option>
-                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    @if(Auth::user()->isAdmin())
+                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    @endif
                     <option value="kepala_bps" {{ request('role') === 'kepala_bps' ? 'selected' : '' }}>Kepala BPS</option>
                     <option value="ketua_tim" {{ request('role') === 'ketua_tim' ? 'selected' : '' }}>Ketua Tim</option>
                     <option value="pegawai" {{ request('role') === 'pegawai' ? 'selected' : '' }}>Anggota Tim</option>
