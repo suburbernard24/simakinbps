@@ -22,22 +22,17 @@
 
             <!-- Filter Periode -->
             <form method="GET" action="{{ route('dashboard') }}" class="filter-card-periode flex flex-wrap items-center gap-2 bg-white/15 dark:bg-slate-900/60 backdrop-blur-md p-2 rounded-2xl border border-white/20 dark:border-slate-700 shadow-sm">
-                <select name="bulan" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                <select name="bulan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
                     @foreach($daftarBulan as $blnNum => $blnName)
                         <option value="{{ $blnNum }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
                     @endforeach
                 </select>
 
-                <select name="tahun" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                <select name="tahun" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
                 </select>
-
-                <button type="submit" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5" style="color: #0f172a !important;">
-                    <i class="fa-solid fa-filter text-[11px]" style="color: #0f172a !important;"></i>
-                    <span style="color: #0f172a !important; font-weight: 900;">Terapkan</span>
-                </button>
             </form>
         </div>
     </div>
@@ -262,7 +257,7 @@
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
                             <span><i class="fa-regular fa-calendar text-[11px] mr-1 text-slate-400"></i> {{ $task->tanggal_mulai ? $task->tanggal_mulai->format('d M Y') : '-' }} s/d {{ $task->tanggal_selesai ? $task->tanggal_selesai->format('d M Y') : '-' }}</span>
                             <span>&bull; Estimasi: <strong class="text-slate-700 dark:text-slate-300">{{ $task->estimasi_waktu }} Jam</strong></span>
-                            <span>&bull; Asal Tim: <strong class="text-slate-700 dark:text-slate-300">{{ $task->asal_tim ?: '-' }}</strong></span>
+                            <span>&bull; Asal Penugasan: <strong class="text-slate-700 dark:text-slate-300">{{ $task->asal_tim ?: '-' }}</strong></span>
                         </div>
                     </div>
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HariKerjaAktif;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
@@ -17,19 +18,46 @@ class KinerjaController extends Controller
     public function grafik(Request $request)
     {
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
         $timId = $request->filled('tim_id') ? (int) $request->tim_id : null;
         $jenisPekerjaan = $request->filled('jenis_pekerjaan') ? $request->jenis_pekerjaan : null;
+        $pegawaiId = $request->filled('pegawai_id') ? (int) $request->pegawai_id : null;
+
+        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
+        if ($daftarTim->isEmpty()) {
+            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        }
+
+        if ($timId && !$daftarTim->pluck('id')->contains($timId)) {
+            $timId = null;
+        }
 
         // Ambil data perbandingan seluruh pegawai
-        $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth, $timId, $jenisPekerjaan);
+        $rekapPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth ?? 'all', $timId, $jenisPekerjaan);
+
+        if ($pegawaiId) {
+            $rekapPegawai = array_filter($rekapPegawai, function ($data) use ($pegawaiId) {
+                return $data['pegawai']->id === $pegawaiId;
+            });
+        }
 
         // Ambil perbandingan antar tim (untuk visualisasi pelengkap)
-        $rekapTim = KinerjaService::rekapKinerjaTim($currentYear, $currentMonth);
+        $rekapTim = KinerjaService::rekapKinerjaTim($currentYear, $currentMonth ?? 'all');
 
-        $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        $hariKerja = HariKerjaAktif::getHariKerja($currentYear, $currentMonth);
-        $jamKerjaAktif = HariKerjaAktif::getJamKerjaAktif($currentYear, $currentMonth);
+        $pegawaiQuery = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps']);
+        if ($timId) {
+            $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
+            if (!empty($memberUserIds)) {
+                $pegawaiQuery->whereIn('id', $memberUserIds);
+            } else {
+                $pegawaiQuery->where('tim_id', $timId);
+            }
+        }
+        $daftarPegawai = $pegawaiQuery->orderBy('name')->get();
+        $calcMonth = $currentMonth ?? Carbon::now()->month;
+        $hariKerja = HariKerjaAktif::getHariKerja($currentYear, $calcMonth);
+        $jamKerjaAktif = HariKerjaAktif::getJamKerjaAktif($currentYear, $calcMonth);
 
         // Siapkan data JSON untuk Chart.js
         $chartLabels = [];
@@ -63,10 +91,12 @@ class KinerjaController extends Controller
             'rekapPegawai',
             'rekapTim',
             'daftarTim',
+            'daftarPegawai',
             'currentYear',
             'currentMonth',
             'timId',
             'jenisPekerjaan',
+            'pegawaiId',
             'hariKerja',
             'jamKerjaAktif',
             'chartLabels',

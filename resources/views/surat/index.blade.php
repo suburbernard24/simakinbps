@@ -76,10 +76,6 @@
                 @endforeach
             </select>
 
-            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900 transition">
-                Filter
-            </button>
-
             @if($q || $jenis || $status)
             <a href="{{ route('surat.index', ['scope' => $scope]) }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">
                 Reset

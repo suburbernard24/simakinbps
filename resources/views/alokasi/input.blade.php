@@ -32,7 +32,41 @@
     </div>
 
     {{-- Filter Bar --}}
-    <div class="flex flex-wrap items-center gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200/60">
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl shadow-sm border border-slate-200/60">
+        <form method="GET" action="{{ route('alokasi.input') }}" class="flex flex-wrap items-center gap-3">
+            <div>
+                <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Bulan</option>
+                    @foreach($daftarBulan as $num => $nama)
+                        <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    @foreach($daftarTahun as $th)
+                        <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <select name="pegawai_id" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Pegawai Ditugaskan</option>
+                    @foreach($pegawais as $peg)
+                        <option value="{{ $peg->id }}" {{ ($pegawaiId ?? '') == $peg->id ? 'selected' : '' }}>{{ $peg->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <select name="asal_tim" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Asal Penugasan</option>
+                    @foreach($daftarTim as $tim)
+                        <option value="{{ $tim->nama_tim }}" {{ ($selectedAsalTim ?? '') == $tim->nama_tim ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+
         <div class="relative">
             <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
             <input type="text" id="searchInput" placeholder="Cari kegiatan..." oninput="filterTable()"
@@ -60,7 +94,7 @@
                         <td class="px-4 py-4 text-center font-medium">{{ $index + 1 }}</td>
                         <td class="px-4 py-4">
                             <p class="font-bold text-slate-800 text-xs mb-0.5">{{ $item->nama_kegiatan }}</p>
-                            <p class="text-[10px] text-slate-400">{{ $item->asal_tim }}</p>
+                            <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $item->asal_tim }}</p>
                             @if($item->keterangan)
                             <p class="text-[10px] text-slate-400 mt-1 line-clamp-1 italic"><i class="fa-regular fa-comment-dots mr-1"></i>{{ $item->keterangan }}</p>
                             @endif
@@ -203,7 +237,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold mb-1">Asal Tim Penugasan <span class="text-rose-500">*</span></label>
+                            <label class="block text-xs font-bold mb-1">Asal Penugasan <span class="text-rose-500">*</span></label>
                             <input type="text" name="asal_tim" value="{{ old('asal_tim', $timSaya->nama_tim ?? '') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
                         </div>
                         <div>
@@ -311,7 +345,7 @@
                     <div class="w-8 h-8 rounded-full bg-bps-blue text-white flex items-center justify-center flex-shrink-0 text-xs font-bold">1</div>
                     <div class="flex-1">
                         <p class="font-bold text-slate-800 text-sm mb-1">Unduh Template Excel</p>
-                        <p class="text-[11px] text-slate-500 mb-3">Unduh template terlebih dahulu, isi data sesuai kolom yang tersedia. Kolom No, Nama Kegiatan, Satuan, Target, Asal Tim, Pegawai, Estimasi Waktu, Tanggal Mulai, Tanggal Selesai.</p>
+                        <p class="text-[11px] text-slate-500 mb-3">Unduh template terlebih dahulu, isi data sesuai kolom yang tersedia. Kolom No, Nama Kegiatan, Satuan, Target, Asal Penugasan, Pegawai, Estimasi Waktu, Tanggal Mulai, Tanggal Selesai.</p>
                         <a href="{{ route('alokasi.template') }}" target="_blank"
                            class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-sm transition-all">
                             <i class="fa-solid fa-download"></i> Unduh Template

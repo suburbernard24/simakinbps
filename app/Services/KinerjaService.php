@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AlokasiPekerjaan;
 use App\Models\HariKerjaAktif;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -117,7 +118,12 @@ class KinerjaService
         $pegawaiQuery = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps']);
 
         if ($timId) {
-            $pegawaiQuery->where('tim_id', $timId);
+            $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $tahun)->pluck('user_id')->toArray();
+            if (!empty($memberUserIds)) {
+                $pegawaiQuery->whereIn('id', $memberUserIds);
+            } else {
+                $pegawaiQuery->where('tim_id', $timId);
+            }
         }
 
         $pegawais = $pegawaiQuery->orderBy('name')->get();
@@ -162,11 +168,16 @@ class KinerjaService
      */
     public static function rekapKinerjaTim(int $tahun, $bulan): array
     {
-        $tims = Team::where('is_active', true)->with('pegawais')->get();
+        $tims = Team::forYear($tahun)->where('is_active', true)->with('pegawais')->get();
+        // Jika tahun ini belum ada tim spesifik, fallback ke semua tim aktif
+        if ($tims->isEmpty()) {
+            $tims = Team::where('is_active', true)->with('pegawais')->get();
+        }
         $hasil = [];
 
         foreach ($tims as $tim) {
-            $anggotaIds = $tim->pegawais->pluck('id')->toArray();
+            $memberUserIds = TeamMembership::where('team_id', $tim->id)->where('tahun', $tahun)->pluck('user_id')->toArray();
+            $anggotaIds = !empty($memberUserIds) ? $memberUserIds : $tim->pegawais->pluck('id')->toArray();
             
             $items = AlokasiPekerjaan::whereIn('pegawai_id', $anggotaIds)
                 ->where(function ($q) use ($tahun, $bulan) {

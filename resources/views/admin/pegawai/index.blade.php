@@ -18,6 +18,12 @@
     toggleName: '',
     toggleIsActive: false,
     toggleFormAction: '',
+    detailPelengkapModal: false,
+    detailData: {},
+    openDetail(data) {
+        this.detailData = data;
+        this.detailPelengkapModal = true;
+    },
     confirmDelete(id, name, username, role) {
         this.deleteId = id;
         this.deleteName = name;
@@ -62,7 +68,17 @@
             <p class="text-xs text-slate-500 mt-0.5">Kelola akun, role, tim kerja, dan status aktif seluruh pegawai BPS Kabupaten Manggarai</p>
         </div>
 
-        <div class="flex items-center gap-3">
+        @if(Auth::user()->isAdmin())
+        <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Tombol Unduh Excel Data Lengkap Pegawai -->
+            <a href="{{ route('admin.pegawai.export') }}"
+               id="btn-export-pegawai"
+               class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+               title="Unduh seluruh data lengkap pegawai dalam format Excel (.xlsx)">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Unduh Excel</span>
+            </a>
+
             <!-- Dropdown Pilihan Tambah Pegawai (Satu Pegawai atau Excel Banyak Pegawai) -->
             <div class="relative" @click.outside="openDropdown = false">
                 <button @click="openDropdown = !openDropdown" 
@@ -118,6 +134,11 @@
                 </div>
             </div>
         </div>
+        @else
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200/80 shrink-0">
+            <i class="fa-solid fa-eye text-bps-blue"></i> Mode Lihat Saja
+        </span>
+        @endif
     </div>
 
     <!-- Filter Bar -->
@@ -128,9 +149,11 @@
             </div>
 
             <div class="w-40">
-                <select name="role" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="role" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     <option value="">Semua Role</option>
-                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    @if(Auth::user()->isAdmin())
+                        <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
+                    @endif
                     <option value="kepala_bps" {{ request('role') === 'kepala_bps' ? 'selected' : '' }}>Kepala BPS</option>
                     <option value="ketua_tim" {{ request('role') === 'ketua_tim' ? 'selected' : '' }}>Ketua Tim</option>
                     <option value="pegawai" {{ request('role') === 'pegawai' ? 'selected' : '' }}>Anggota Tim</option>
@@ -138,7 +161,7 @@
             </div>
 
             <div class="w-48">
-                <select name="tim_id" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     <option value="">Semua Tim</option>
                     @foreach($teams as $t)
                         <option value="{{ $t->id }}" {{ request('tim_id') == $t->id ? 'selected' : '' }}>{{ $t->nama_tim }}</option>
@@ -146,9 +169,10 @@
                 </select>
             </div>
 
-            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition">
-                <i class="fa-solid fa-filter mr-1"></i> Filter
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition flex items-center gap-1.5 cursor-pointer">
+                <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Cari
             </button>
+
             @if(request()->hasAny(['search', 'role', 'tim_id']))
                 <a href="{{ route('admin.pegawai.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
                     Reset
@@ -160,15 +184,20 @@
     <!-- Data Table -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table class="w-full min-w-[1200px] text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4">Pegawai</th>
-                        <th class="py-3.5 px-4">NIP & Jabatan</th>
-                        <th class="py-3.5 px-4">Role</th>
-                        <th class="py-3.5 px-4">Tim Kerja</th>
-                        <th class="py-3.5 px-4 text-center">Status</th>
-                        <th class="py-3.5 px-4 text-center">Aksi</th>
+                        <th class="py-3.5 px-4 min-w-[240px]">Pegawai</th>
+                        <th class="py-3.5 px-4 min-w-[150px]">NIP & Jabatan</th>
+                        <th class="py-3.5 px-4 min-w-[110px]">Role</th>
+                        <th class="py-3.5 px-4 min-w-[130px]">Tim Kerja</th>
+                        <th class="py-3.5 px-4 min-w-[110px]">Pendidikan Terakhir</th>
+                        <th class="py-3.5 px-4 min-w-[190px]">Data Rekening</th>
+                        <th class="py-3.5 px-4 min-w-[130px]">Keterangan Kendaraan</th>
+                        <th class="py-3.5 px-4 text-center min-w-[85px]">Status</th>
+                        @if(Auth::user()->isAdmin())
+                        <th class="py-3.5 px-4 text-center min-w-[85px]">Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -176,18 +205,16 @@
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $p->avatar_url }}" alt="{{ $p->name }}" class="w-9 h-9 rounded-xl object-cover ring-1 ring-slate-200">
-                                    <div>
-                                        <p class="font-bold text-slate-900">{{ $p->name }}</p>
-                                        <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
-                                            <span>@ {{ $p->username }}</span>
-                                            @if($p->no_hp || $p->no_whatsapp)
-                                                <span>•</span>
-                                                <span class="text-emerald-600 font-medium flex items-center gap-1" title="Nomor HP / WhatsApp">
-                                                    <i class="fa-solid fa-phone text-[9px]"></i> {{ $p->no_hp ?? $p->no_whatsapp }}
-                                                </span>
-                                            @endif
-                                        </div>
+                                    <img src="{{ $p->avatar_url }}" alt="{{ $p->name }}" class="w-10 h-10 rounded-xl object-cover ring-1 ring-slate-200 shrink-0">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-slate-900 leading-snug">{{ $p->name }}</p>
+                                        <p class="text-[11px] text-slate-400 mt-0.5 font-medium">@ {{ $p->username }}</p>
+                                        @if($p->no_hp || $p->no_whatsapp)
+                                            <p class="text-[10px] text-emerald-600 font-medium flex items-center gap-1 mt-0.5" title="Nomor HP / WhatsApp">
+                                                <i class="fa-solid fa-phone text-[9px]"></i>
+                                                <span>{{ $p->no_hp ?? $p->no_whatsapp }}</span>
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
                             </td>
@@ -214,11 +241,83 @@
                                     <span class="text-slate-400 italic">Belum ada tim</span>
                                 @endif
                             </td>
+                            <!-- Kolom 1: Pendidikan Terakhir -->
+                            <td class="py-3.5 px-4">
+                                @if($p->pendidikan_terakhir)
+                                    <span class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg text-[11px] border border-slate-200/80">
+                                        {{ $p->pendidikan_terakhir }}
+                                    </span>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
+                                @endif
+                            </td>
+                            <!-- Kolom 2: Data Rekening -->
+                            <td class="py-3.5 px-4">
+                                @if($p->nomor_rekening || $p->nama_rekening || $p->nama_bank)
+                                    <div class="flex items-center justify-between gap-2 max-w-[210px]">
+                                        <div class="space-y-0.5 text-[11px] leading-tight text-slate-700 min-w-0">
+                                            <p class="font-semibold text-slate-800 truncate" title="{{ $p->nama_bank ?? 'Bank' }}">
+                                                <i class="fa-solid fa-building-columns text-[10px] text-slate-400 mr-1"></i>
+                                                {{ $p->nama_bank ? (str_starts_with($p->nama_bank, 'Bank ') ? $p->nama_bank : 'Bank ' . $p->nama_bank) : 'Bank' }}
+                                            </p>
+                                            @if($p->nama_rekening)
+                                                <p class="text-slate-600 truncate text-[10px]" title="Nama Pemilik: {{ $p->nama_rekening }}">
+                                                    a.n. <span class="font-medium text-slate-800">{{ $p->nama_rekening }}</span>
+                                                </p>
+                                            @endif
+                                            @if($p->nomor_rekening)
+                                                <p class="font-mono text-[10px] text-slate-500" title="Nomor rekening disamarkan">
+                                                    {{ $p->nomor_rekening_masked }}
+                                                </p>
+                                            @endif
+                                        </div>
+                                        <button type="button"
+                                                @click="openDetail({{ json_encode([
+                                                    'name' => $p->name,
+                                                    'nip' => $p->nip ?? '-',
+                                                    'jabatan' => $p->jabatan ?? '-',
+                                                    'role' => $p->role_display,
+                                                    'tim' => $p->tim ? $p->tim->nama_tim : 'Belum ada tim',
+                                                    'pendidikan_terakhir' => $p->pendidikan_terakhir ?: 'Belum diisi',
+                                                    'keterangan_kendaraan' => $p->keterangan_kendaraan ?: 'Belum diisi',
+                                                    'nomor_rekening' => Auth::user()->isAdmin() ? ($p->nomor_rekening ?: 'Belum diisi') : ($p->nomor_rekening ? $p->nomor_rekening_masked : 'Belum diisi'),
+                                                    'nama_rekening' => $p->nama_rekening ?: 'Belum diisi',
+                                                    'nama_bank' => $p->nama_bank ?: 'Belum diisi',
+                                                    'avatar_url' => $p->avatar_url,
+                                                    'is_admin' => Auth::user()->isAdmin(),
+                                                ]) }})"
+                                                class="p-1.5 rounded-lg text-slate-400 hover:text-bps-blue hover:bg-blue-50 transition shrink-0 cursor-pointer"
+                                                title="Lihat Detail Lengkap Rekening & Data Pelengkap">
+                                            <i class="fa-solid fa-circle-info text-base text-bps-blue"></i>
+                                        </button>
+                                    </div>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
+                                @endif
+                            </td>
+                            <!-- Kolom 3: Keterangan Kendaraan -->
+                            <td class="py-3.5 px-4">
+                                @if($p->keterangan_kendaraan)
+                                    <div class="flex items-center gap-1.5 text-[11px] text-slate-700 max-w-[150px] truncate" title="{{ $p->keterangan_kendaraan }}">
+                                        @if(stripos($p->keterangan_kendaraan, 'motor') !== false)
+                                            <i class="fa-solid fa-motorcycle text-slate-400 shrink-0"></i>
+                                        @elseif(stripos($p->keterangan_kendaraan, 'mobil') !== false)
+                                            <i class="fa-solid fa-car text-slate-400 shrink-0"></i>
+                                        @else
+                                            <i class="fa-solid fa-shield-halved text-slate-400 shrink-0"></i>
+                                        @endif
+                                        <span class="font-medium text-slate-800 truncate">{{ $p->keterangan_kendaraan }}</span>
+                                    </div>
+                                @else
+                                    <span class="text-slate-400 italic text-[11px]">Belum diisi</span>
+                                @endif
+                            </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase {{ $p->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200' }}">
                                     {{ $p->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
+                            @if(Auth::user()->isAdmin())
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="p-2 rounded-lg text-slate-500 hover:text-bps-blue hover:bg-bps-faint transition" title="Edit Pegawai">
@@ -247,10 +346,11 @@
                                     @endif
                                 </div>
                             </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
+                            <td colspan="{{ Auth::user()->isAdmin() ? 9 : 8 }}" class="py-8 text-center text-slate-400 text-xs">
                                 Tidak ada data pegawai yang sesuai filter.
                             </td>
                         </tr>
@@ -266,6 +366,7 @@
         @endif
     </div>
 
+    @if(Auth::user()->isAdmin())
     <!-- Modal Konfirmasi Toggle Status Pegawai -->
     <div x-show="toggleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
          x-transition:enter="transition ease-out duration-200"
@@ -484,6 +585,113 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- Modal Detail Data Pelengkap Pegawai -->
+    <div x-show="detailPelengkapModal" x-cloak
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div @click.outside="detailPelengkapModal = false"
+             x-show="detailPelengkapModal"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
+            
+            {{-- Header Modal --}}
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <img :src="detailData.avatar_url" :alt="detailData.name" class="w-11 h-11 rounded-2xl object-cover ring-2 ring-bps-blue/20">
+                    <div>
+                        <h3 class="text-sm font-black text-slate-900" x-text="detailData.name"></h3>
+                        <p class="text-[11px] text-slate-400">
+                            NIP: <span class="font-mono font-semibold text-slate-600" x-text="detailData.nip"></span> • <span x-text="detailData.jabatan"></span>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" @click="detailPelengkapModal = false" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            {{-- Detail Cards --}}
+            <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {{-- Pendidikan Terakhir --}}
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-1">
+                            <i class="fa-solid fa-graduation-cap mr-1 text-bps-blue"></i> Pendidikan Terakhir
+                        </span>
+                        <p class="text-xs font-bold text-slate-800" x-text="detailData.pendidikan_terakhir"></p>
+                    </div>
+
+                    {{-- Keterangan Kendaraan --}}
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-1">
+                            <i class="fa-solid fa-motorcycle mr-1 text-emerald-600"></i> Keterangan Kendaraan
+                        </span>
+                        <p class="text-xs font-bold text-slate-800" x-text="detailData.keterangan_kendaraan"></p>
+                    </div>
+                </div>
+
+                {{-- Informasi Rekening Bank (Dalam Box Khusus Terlindungi) --}}
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-50/70 to-indigo-50/70 border border-blue-100 space-y-3">
+                    <div class="flex items-center justify-between pb-2 border-b border-blue-100/80">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-bps-blue text-white flex items-center justify-center text-[11px]">
+                                <i class="fa-solid fa-credit-card"></i>
+                            </span>
+                            <span class="text-xs font-bold text-slate-800">Data Rekening Bank</span>
+                        </div>
+                        <span class="text-[10px] font-semibold text-bps-blue px-2 py-0.5 rounded-full bg-white/80 border border-blue-100">
+                            Administrasi Pegawai
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-0.5">Nama Bank</span>
+                            <p class="text-xs font-black text-slate-900" x-text="detailData.nama_bank"></p>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-0.5">Nama Pemilik Rekening</span>
+                            <p class="text-xs font-bold text-slate-900" x-text="detailData.nama_rekening"></p>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-blue-100/60" x-data="{ copied: false }">
+                        <span class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block mb-1">Nomor Rekening</span>
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-200">
+                            <span class="font-mono text-sm font-black text-slate-900 tracking-wider select-all" x-text="detailData.nomor_rekening"></span>
+                            <button type="button"
+                                    x-show="detailData.is_admin && detailData.nomor_rekening && detailData.nomor_rekening !== 'Belum diisi'"
+                                    @click="navigator.clipboard.writeText(detailData.nomor_rekening); copied = true; setTimeout(() => copied = false, 2000)"
+                                    class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-bps-blue hover:text-white text-[11px] font-bold text-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid" :class="copied ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
+                                <span x-text="copied ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer Modal --}}
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+                <button type="button" @click="detailPelengkapModal = false"
+                        class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>

@@ -74,12 +74,12 @@
 
     <!-- Filter Bar (Sesuai Spesifikasi Bagian I) -->
     <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <form method="GET" action="{{ route('alokasi.tim') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <form method="GET" action="{{ route('alokasi.tim') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
             
             <!-- Bulan -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Bulan</label>
-                <select name="bulan" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="bulan" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">Semua Bulan</option>
                     @foreach($daftarBulan as $num => $nama)
                         <option value="{{ $num }}" {{ request('bulan', $currentMonth) == $num ? 'selected' : '' }}>{{ $nama }}</option>
@@ -90,18 +90,18 @@
             <!-- Tahun -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Tahun</label>
-                <select name="tahun" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="tahun" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" {{ request('tahun', $currentYear) == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <!-- Asal Tim -->
+            <!-- Asal Penugasan -->
             <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Asal Tim</label>
-                <select name="asal_tim" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
-                    <option value="" {{ empty($selectedAsalTim) ? 'selected' : '' }}>Semua Tim</option>
+                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Asal Penugasan</label>
+                <select name="asal_tim" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
+                    <option value="" {{ empty($selectedAsalTim) ? 'selected' : '' }}>Semua Asal Penugasan</option>
                     @foreach($daftarTim as $tim)
                         <option value="{{ $tim->nama_tim }}" {{ $selectedAsalTim == $tim->nama_tim ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
                     @endforeach
@@ -111,7 +111,7 @@
             <!-- Pegawai -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pegawai</label>
-                <select name="pegawai_id" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="pegawai_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">Semua Pegawai</option>
                     @foreach($daftarPegawai as $peg)
                         <option value="{{ $peg->id }}" {{ request('pegawai_id') == $peg->id ? 'selected' : '' }}>{{ $peg->name }}</option>
@@ -122,19 +122,11 @@
             <!-- Jenis Pekerjaan -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Jenis Pekerjaan</label>
-                <select name="jenis_pekerjaan" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50">
+                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
                     <option value="">Semua Jenis</option>
                     <option value="utama" {{ request('jenis_pekerjaan') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
                     <option value="tambahan" {{ request('jenis_pekerjaan') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
                 </select>
-            </div>
-
-            <!-- Tombol Submit Filter -->
-            <div class="flex items-end">
-                <button type="submit" class="w-full px-4 py-2 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition shadow-sm h-[38px] flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-filter"></i>
-                    <span>Terapkan Filter</span>
-                </button>
             </div>
 
         </form>
@@ -157,7 +149,7 @@
                         <th class="py-3.5 px-4 min-w-[200px]">Nama Kegiatan</th>
                         <th class="py-3.5 px-4">Jenis</th>
                         <th class="py-3.5 px-4">Pegawai Ditugaskan</th>
-                        <th class="py-3.5 px-4">Asal Tim</th>
+                        <th class="py-3.5 px-4">Asal Penugasan</th>
                         <th class="py-3.5 px-4 text-center">Target & Satuan</th>
                         <th class="py-3.5 px-4 text-center">Realisasi</th>
                         <th class="py-3.5 px-4 text-center">Estimasi Waktu</th>

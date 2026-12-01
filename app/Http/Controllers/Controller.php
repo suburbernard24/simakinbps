@@ -20,11 +20,29 @@ abstract class Controller
     }
 
     /**
-     * Daftar tahun: dari (tahun sekarang + 1) sampai (tahun sekarang - 4).
+     * Daftar tahun: dinamis menggabungkan rentang tahun standar serta seluruh tahun
+     * yang telah dimasukkan oleh Admin pada struktur tim maupun alokasi.
      */
     protected function getDaftarTahun(): array
     {
-        return range(Carbon::now()->year + 1, Carbon::now()->year - 4);
+        $currentYear = (int) Carbon::now()->year;
+        // Rentang default: 3 tahun ke depan sampai 4 tahun ke belakang
+        $defaultYears = range($currentYear + 3, $currentYear - 4);
+
+        try {
+            $dbYears = \Illuminate\Support\Facades\DB::table('teams')
+                ->whereNotNull('tahun')
+                ->distinct()
+                ->pluck('tahun')
+                ->map(fn($y) => (int) $y)
+                ->toArray();
+        } catch (\Throwable $e) {
+            $dbYears = [];
+        }
+
+        $merged = array_unique(array_merge($defaultYears, $dbYears));
+        rsort($merged);
+        return array_values($merged);
     }
 }
 

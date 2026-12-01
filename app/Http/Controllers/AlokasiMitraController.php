@@ -112,17 +112,25 @@ class AlokasiMitraController extends Controller
         $mitra = Mitra::findOrFail($request->mitra_id);
         $jenisMitra = $request->input('jenis_mitra', PengaturanHonorMitra::JENIS_PENDATAAN);
         $excludeId = $request->input('exclude_alokasi_id');
+        $namaKegiatan = $request->input('nama_kegiatan');
 
-        $info = $mitra->infoKuotaHonor((int) $request->tahun, (int) $request->bulan, $jenisMitra, $excludeId ? (int) $excludeId : null);
+        $info = $mitra->infoKuotaHonor(
+            (int) $request->tahun,
+            (int) $request->bulan,
+            $jenisMitra,
+            $excludeId ? (int) $excludeId : null,
+            $namaKegiatan
+        );
 
         return response()->json([
-            'success'     => true,
-            'mitra_id'    => $mitra->id,
-            'mitra_nama'  => $mitra->nama,
-            'tahun'       => (int) $request->tahun,
-            'bulan'       => (int) $request->bulan,
-            'jenis_mitra' => $jenisMitra,
-            'kuota'       => $info,
+            'success'       => true,
+            'mitra_id'      => $mitra->id,
+            'mitra_nama'    => $mitra->nama,
+            'tahun'         => (int) $request->tahun,
+            'bulan'         => (int) $request->bulan,
+            'jenis_mitra'   => $jenisMitra,
+            'nama_kegiatan' => $namaKegiatan,
+            'kuota'         => $info,
         ]);
     }
 

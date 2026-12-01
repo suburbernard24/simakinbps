@@ -76,27 +76,39 @@ Route::middleware('auth')->group(function () {
     });
 
     // =========================================================================
+    // DATA PEGAWAI & TIM KERJA (Read-Only untuk semua role, Aksi hanya Admin)
+    // =========================================================================
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::get('/pegawai', [AdminController::class, 'pegawaiIndex'])->name('pegawai.index');
+        Route::get('/tim', [AdminController::class, 'timIndex'])->name('tim.index');
+        Route::get('/tim/{id}/anggota', [AdminController::class, 'timAnggotaIndex'])->name('tim.anggota');
+    });
+
+    // =========================================================================
     // B. ADMINISTRATOR ROUTES (RBAC: Strictly role:admin)
     // =========================================================================
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
-        // Manage Pegawai
-        Route::get('/pegawai', [AdminController::class, 'pegawaiIndex'])->name('pegawai.index');
+        // Manage Pegawai (Hanya Admin: Tambah, Edit, Hapus, Toggle, Import, Unduh Excel)
         Route::get('/pegawai/tambah', [AdminController::class, 'pegawaiCreate'])->name('pegawai.create');
         Route::post('/pegawai', [AdminController::class, 'pegawaiStore'])->name('pegawai.store');
         Route::get('/pegawai/template-excel', [AdminController::class, 'pegawaiDownloadTemplate'])->name('pegawai.template');
+        Route::get('/pegawai/export-excel', [AdminController::class, 'pegawaiExportExcel'])->name('pegawai.export');
         Route::post('/pegawai/import-excel', [AdminController::class, 'pegawaiImportExcel'])->name('pegawai.import');
         Route::get('/pegawai/{id}/edit', [AdminController::class, 'pegawaiEdit'])->name('pegawai.edit');
         Route::post('/pegawai/{id}/update', [AdminController::class, 'pegawaiUpdate'])->name('pegawai.update');
         Route::post('/pegawai/{id}/toggle-status', [AdminController::class, 'pegawaiToggleStatus'])->name('pegawai.toggle');
         Route::delete('/pegawai/{id}', [AdminController::class, 'pegawaiDestroy'])->name('pegawai.destroy');
 
-        // Manage Tim
-        Route::get('/tim', [AdminController::class, 'timIndex'])->name('tim.index');
+        // Manage Tim (Year-Based — Hanya Admin: Tambah, Edit, Hapus, Salin, Kelola Anggota, Unduh Excel)
+        Route::get('/tim/export-excel', [AdminController::class, 'timExportExcel'])->name('tim.export');
         Route::post('/tim', [AdminController::class, 'timStore'])->name('tim.store');
         Route::post('/tim/{id}/update', [AdminController::class, 'timUpdate'])->name('tim.update');
         Route::delete('/tim/{id}', [AdminController::class, 'timDestroy'])->name('tim.destroy');
+        Route::post('/tim/salin-tahun', [AdminController::class, 'timSalinTahun'])->name('tim.salin_tahun');
+        Route::post('/tim/{id}/anggota', [AdminController::class, 'timAnggotaUpdate'])->name('tim.anggota.update');
+        Route::get('/api/teams-by-year', [AdminController::class, 'timByYear'])->name('api.teams.by_year');
 
         // Manage Tampilan Frontend
         Route::get('/frontend', [AdminController::class, 'frontendIndex'])->name('frontend.index');
@@ -134,9 +146,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/frontend/indikator/{id}/update', [AdminController::class, 'indikatorUpdate'])->name('frontend.indikator.update');
         Route::delete('/frontend/indikator/{id}', [AdminController::class, 'indikatorDestroy'])->name('frontend.indikator.destroy');
 
-        // Input Hari Kerja Aktif Bulanan
+        // Input Hari Kerja Aktif Bulanan & Kalender
         Route::get('/hari-kerja', [AdminController::class, 'hariKerjaIndex'])->name('hari_kerja.index');
         Route::post('/hari-kerja', [AdminController::class, 'hariKerjaStore'])->name('hari_kerja.store');
+        Route::post('/hari-kerja/tanggal', [AdminController::class, 'hariKerjaTanggalStore'])->name('hari_kerja.tanggal.store');
+        Route::post('/hari-kerja/bulk', [AdminController::class, 'hariKerjaBulkStore'])->name('hari_kerja.bulk.store');
+        Route::delete('/hari-kerja/tanggal/{id}', [AdminController::class, 'hariKerjaTanggalDestroy'])->name('hari_kerja.tanggal.destroy');
+        Route::post('/hari-kerja/reset', [AdminController::class, 'hariKerjaResetBulan'])->name('hari_kerja.reset');
+        Route::get('/hari-kerja/template-excel', [AdminController::class, 'hariKerjaDownloadTemplate'])->name('hari_kerja.template');
+        Route::post('/hari-kerja/import-excel', [AdminController::class, 'hariKerjaImportExcel'])->name('hari_kerja.import');
 
         // Manage Frontend User Publik
         Route::get('/user-publik', [AdminController::class, 'userPublikIndex'])->name('user_publik.index');
@@ -147,6 +165,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/honor-mitra', [HonorMitraController::class, 'index'])->name('honor_mitra.index');
         Route::post('/honor-mitra', [HonorMitraController::class, 'store'])->name('honor_mitra.store');
         Route::delete('/honor-mitra/{id}', [HonorMitraController::class, 'destroy'])->name('honor_mitra.destroy');
+        Route::get('/honor-mitra/download-riwayat', [HonorMitraController::class, 'downloadRiwayatPengaturan'])->name('honor_mitra.download_riwayat');
+        Route::get('/honor-mitra/download-alokasi', [HonorMitraController::class, 'downloadRiwayatAlokasi'])->name('honor_mitra.download_alokasi');
 
         // Pengaturan Tampilan Backend
         Route::get('/tampilan', [AdminController::class, 'tampilanIndex'])->name('tampilan.index');

@@ -82,7 +82,10 @@ class DashboardController extends Controller
         // 2. DASHBOARD KEPALA BPS
         if ($user->isKepala()) {
             $totalPegawai = User::where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps'])->count();
-            $totalTim = Team::where('is_active', true)->count();
+            $totalTim = Team::forYear($currentYear)->where('is_active', true)->count();
+            if ($totalTim === 0) {
+                $totalTim = Team::where('is_active', true)->count();
+            }
 
             $allTasks = AlokasiPekerjaan::where(function ($q) use ($currentYear, $currentMonth) {
                 $q->where(function ($sq) use ($currentYear, $currentMonth) {

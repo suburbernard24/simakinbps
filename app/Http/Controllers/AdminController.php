@@ -10,7 +10,9 @@ use App\Models\FrontendKegiatan;
 use App\Models\FrontendIndikator;
 use App\Models\FrontendSetting;
 use App\Models\HariKerjaAktif;
+use App\Models\HariKerjaKalender;
 use App\Models\Team;
+use App\Models\TeamMembership;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -18,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -40,6 +43,14 @@ class AdminController extends Controller
         $currentYear = Carbon::now()->year;
         $currentMonth = Carbon::now()->month;
         $hariKerjaBulanIni = HariKerjaAktif::where('tahun', $currentYear)->where('bulan', $currentMonth)->first();
+        if (! $hariKerjaBulanIni) {
+            $hariKerjaBulanIni = new HariKerjaAktif([
+                'tahun' => $currentYear,
+                'bulan' => $currentMonth,
+                'jumlah_hari_kerja' => HariKerjaAktif::getHariKerja($currentYear, $currentMonth),
+                'jam_kerja_per_hari' => 7.50,
+            ]);
+        }
 
         $recentUsers = User::with('tim')->latest()->take(5)->get();
         $teams = Team::with('ketua')->withCount('pegawais')->get();
@@ -62,6 +73,11 @@ class AdminController extends Controller
     public function pegawaiIndex(Request $request)
     {
         $query = User::with('tim');
+
+        // Role selain Admin tidak boleh melihat akun Administrator
+        if (!auth()->user()->isAdmin()) {
+            $query->where('role', '!=', 'admin');
+        }
 
         if ($request->filled('role')) {
             $query->where('role', $request->role);
@@ -109,29 +125,50 @@ class AdminController extends Controller
             'password'     => 'required|string|min:6',
             'role'         => 'required|in:admin,kepala_bps,ketua_tim,pegawai',
             'tim_id'       => 'nullable|exists:teams,id',
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => 'nullable|string|max:100',
+            'keterangan_kendaraan' => 'nullable|string|max:255',
+            'nomor_rekening'       => 'nullable|string|max:50',
+            'nama_rekening'        => 'nullable|string|max:255',
+            'nama_bank'            => 'nullable|string|max:100',
         ]);
 
         $isKetuaTim = $request->role === 'ketua_tim';
 
         $user = User::create([
-            'name'         => $request->name,
-            'username'     => $request->username,
-            'email'        => $request->email,
-            'no_hp'        => $request->no_hp,
-            'no_whatsapp'  => $request->no_hp,
-            'nip'          => $request->nip,
-            'jabatan'      => $request->jabatan,
-            'golongan'     => $request->golongan,
-            'password'     => Hash::make($request->password),
-            'role'         => $request->role,
-            'tim_id'       => $request->tim_id,
-            'is_ketua_tim' => $isKetuaTim,
-            'is_active'    => true, // Pegawai baru selalu aktif; ubah via tombol toggle di Kelola Pegawai
+            'name'                 => $request->name,
+            'username'             => $request->username,
+            'email'                => $request->email,
+            'no_hp'                => $request->no_hp,
+            'no_whatsapp'          => $request->no_hp,
+            'nip'                  => $request->nip,
+            'jabatan'              => $request->jabatan,
+            'golongan'             => $request->golongan,
+            'password'             => Hash::make($request->password),
+            'role'                 => $request->role,
+            'tim_id'               => $request->tim_id,
+            'is_ketua_tim'         => $isKetuaTim,
+            'is_active'            => true, // Pegawai baru selalu aktif; ubah via tombol toggle di Kelola Pegawai
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => $request->pendidikan_terakhir,
+            'keterangan_kendaraan' => $request->keterangan_kendaraan,
+            'nomor_rekening'       => $request->nomor_rekening,
+            'nama_rekening'        => $request->nama_rekening,
+            'nama_bank'            => $request->nama_bank,
         ]);
 
         // Jika user adalah Ketua Tim untuk suatu tim, update tim tersebut
         if ($isKetuaTim && $request->tim_id) {
             Team::where('id', $request->tim_id)->update(['ketua_id' => $user->id]);
+        }
+
+        // Sinkronisasi ke team_memberships untuk tahun berjalan
+        if ($request->tim_id) {
+            $tahunSekarang = (int) date('Y');
+            TeamMembership::updateOrCreate(
+                ['team_id' => $request->tim_id, 'user_id' => $user->id, 'tahun' => $tahunSekarang],
+                ['role_dalam_tim' => $isKetuaTim ? 'ketua' : 'anggota']
+            );
         }
 
         return redirect()->route('admin.pegawai.index')->with('success', "Pegawai '{$user->name}' berhasil ditambahkan.");
@@ -178,7 +215,7 @@ class AdminController extends Controller
 
         // Baris 1: Judul Banner
         $sheet->setCellValue('A1', 'TEMPLATE IMPORT PEGAWAI - BPS KABUPATEN MANGGARAI');
-        $sheet->mergeCells('A1:L1');
+        $sheet->mergeCells('A1:Q1');
         $sheet->getStyle('A1')->applyFromArray([
             'font' => ['bold' => true, 'size' => 12, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF003087']],
@@ -187,8 +224,8 @@ class AdminController extends Controller
         $sheet->getRowDimension(1)->setRowHeight(36);
 
         // Baris 2: Petunjuk
-        $sheet->setCellValue('A2', 'Petunjuk: Isi data pegawai mulai baris ke-4. Kolom (*) wajib diisi. Kolom bertanda dropdown (Tim, Role, Status) silakan pilih dari opsi dropdown. Baris 4 adalah baris contoh dan dapat diganti.');
-        $sheet->mergeCells('A2:L2');
+        $sheet->setCellValue('A2', 'Petunjuk: Isi data pegawai mulai baris ke-4. Kolom (*) wajib diisi. Kolom bertanda dropdown (Tim, Role, Status) silakan pilih dari opsi dropdown. Kolom Data Pelengkap (M-Q) bersifat opsional.');
+        $sheet->mergeCells('A2:Q2');
         $sheet->getStyle('A2')->applyFromArray([
             'font' => ['italic' => true, 'size' => 9, 'color' => ['argb' => 'FF475569']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFEEF3FB']],
@@ -210,13 +247,18 @@ class AdminController extends Controller
             'J3' => 'Golongan/Pangkat',
             'K3' => 'Role Akses (*)',
             'L3' => 'Status Akun Aktif (*)',
+            'M3' => 'Pendidikan Terakhir',
+            'N3' => 'Keterangan Kendaraan',
+            'O3' => 'Nomor Rekening',
+            'P3' => 'Nama Rekening',
+            'Q3' => 'Nama Bank',
         ];
 
         foreach ($headers as $cell => $value) {
             $sheet->setCellValue($cell, $value);
         }
 
-        $sheet->getStyle('A3:L3')->applyFromArray([
+        $sheet->getStyle('A3:Q3')->applyFromArray([
             'font' => ['bold' => true, 'size' => 10, 'color' => ['argb' => 'FFFFFFFF']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF1565C0']],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
@@ -239,13 +281,18 @@ class AdminController extends Controller
             'J4' => 'III/a',
             'K4' => 'Anggota Tim',
             'L4' => 'Ya',
+            'M4' => 'S1',
+            'N4' => 'Sepeda Motor',
+            'O4' => '012345678901234',
+            'P4' => 'Budi Santoso',
+            'Q4' => 'Bank BRI',
         ];
 
         foreach ($contohData as $cell => $value) {
             $sheet->setCellValueExplicit($cell, $value, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
         }
 
-        $sheet->getStyle('A4:L4')->applyFromArray([
+        $sheet->getStyle('A4:Q4')->applyFromArray([
             'font' => ['italic' => true, 'size' => 10, 'color' => ['argb' => 'FF64748B']],
             'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFF8FAFC']],
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
@@ -267,6 +314,11 @@ class AdminController extends Controller
             'J' => 18,
             'K' => 24,
             'L' => 20,
+            'M' => 20,
+            'N' => 24,
+            'O' => 26,
+            'P' => 26,
+            'Q' => 20,
         ];
         foreach ($colWidths as $col => $width) {
             $sheet->getColumnDimension($col)->setWidth($width);
@@ -317,6 +369,121 @@ class AdminController extends Controller
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'max-age=0',
         ]);
+    }
+
+    /**
+     * Unduh Data Lengkap Seluruh Pegawai dalam format Excel (.xlsx)
+     */
+    public function pegawaiExportExcel(Request $request)
+    {
+        $query = User::with('tim');
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('tim_id')) {
+            $query->where('tim_id', $request->tim_id);
+        }
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('name', 'like', "%{$s}%")
+                  ->orWhere('nip', 'like', "%{$s}%")
+                  ->orWhere('username', 'like', "%{$s}%")
+                  ->orWhere('email', 'like', "%{$s}%")
+                  ->orWhere('no_hp', 'like', "%{$s}%")
+                  ->orWhere('no_whatsapp', 'like', "%{$s}%")
+                  ->orWhere('jabatan', 'like', "%{$s}%");
+            });
+        }
+
+        $pegawais = $query->orderBy('name')->get();
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Data Pegawai');
+
+        $headers = [
+            'A3' => 'No',
+            'B3' => 'Nama Lengkap & Gelar',
+            'C3' => 'Username',
+            'D3' => 'NIP',
+            'E3' => 'Jabatan',
+            'F3' => 'Golongan / Pangkat',
+            'G3' => 'Email',
+            'H3' => 'No. HP / WhatsApp',
+            'I3' => 'Role Akses',
+            'J3' => 'Tim Kerja',
+            'K3' => 'Ketua Tim',
+            'L3' => 'Pendidikan Terakhir',
+            'M3' => 'Keterangan Kendaraan',
+            'N3' => 'Nama Bank',
+            'O3' => 'Nomor Rekening',
+            'P3' => 'Nama Pemilik Rekening',
+            'Q3' => 'Status Akun',
+        ];
+
+        $this->applyExcelHeaderBlock(
+            $sheet,
+            'DATA LENGKAP PEGAWAI - BPS KABUPATEN MANGGARAI',
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Total Pegawai: ' . $pegawais->count() . ' Orang',
+            $headers,
+            'Q'
+        );
+
+        $row = 4;
+        foreach ($pegawais as $idx => $p) {
+            $sheet->setCellValue('A' . $row, $idx + 1);
+            $sheet->setCellValue('B' . $row, $p->name);
+            $sheet->setCellValue('C' . $row, $p->username);
+            $sheet->setCellValueExplicit('D' . $row, $p->nip ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('E' . $row, $p->jabatan ?: '-');
+            $sheet->setCellValue('F' . $row, $p->golongan ?: ($p->pangkat ?: '-'));
+            $sheet->setCellValue('G' . $row, $p->email ?: '-');
+            $sheet->setCellValueExplicit('H' . $row, $p->no_hp ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('I' . $row, $p->role_display);
+            $sheet->setCellValue('J' . $row, $p->tim?->nama_tim ?: '-');
+            $sheet->setCellValue('K' . $row, $p->is_ketua_tim ? 'Ya' : 'Tidak');
+            $sheet->setCellValue('L' . $row, $p->pendidikan_terakhir ?: '-');
+            $sheet->setCellValue('M' . $row, $p->keterangan_kendaraan ?: '-');
+            $sheet->setCellValue('N' . $row, $p->nama_bank ?: '-');
+            $sheet->setCellValueExplicit('O' . $row, $p->nomor_rekening ?: '-', DataType::TYPE_STRING);
+            $sheet->setCellValue('P' . $row, $p->nama_rekening ?: '-');
+            $sheet->setCellValue('Q' . $row, $p->is_active ? 'Aktif' : 'Nonaktif');
+
+            $bgColor = ($idx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+            $sheet->getStyle("A{$row}:Q{$row}")->applyFromArray([
+                'font' => ['size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $bgColor]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getStyle('A' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('K' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('L' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle('Q' . $row)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getRowDimension($row)->setRowHeight(22);
+
+            $row++;
+        }
+
+        if ($pegawais->isEmpty()) {
+            $sheet->setCellValue('A4', 'Belum ada data pegawai.');
+            $sheet->mergeCells('A4:Q4');
+            $sheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $sheet->getRowDimension(4)->setRowHeight(28);
+        }
+
+        foreach (range('A', 'Q') as $colId) {
+            $sheet->getColumnDimension($colId)->setAutoSize(true);
+        }
+
+        return $this->streamExcelDownload($spreadsheet, 'Data_Lengkap_Pegawai_BPS_' . date('Ymd_His') . '.xlsx');
     }
 
     /**
@@ -377,18 +544,23 @@ class AdminController extends Controller
 
         // Deteksi posisi kolom berdasarkan header baris ke-3 (fallback ke B..L)
         $colMap = [
-            'nama'     => 'B',
-            'username' => 'C',
-            'password' => 'D',
-            'tim'      => 'E',
-            'nip'      => 'F',
-            'email'    => 'G',
-            'no_hp'    => 'H',
-            'jabatan'  => 'I',
-            'golongan' => 'J',
-            'role'     => 'K',
-            'active'   => 'L',
-            'ketua'    => null,
+            'nama'            => 'B',
+            'username'        => 'C',
+            'password'        => 'D',
+            'tim'             => 'E',
+            'nip'             => 'F',
+            'email'           => 'G',
+            'no_hp'           => 'H',
+            'jabatan'         => 'I',
+            'golongan'        => 'J',
+            'role'            => 'K',
+            'active'          => 'L',
+            'ketua'           => null,
+            'pendidikan'      => null,
+            'kendaraan'       => null,
+            'nomor_rekening'  => null,
+            'nama_rekening'   => null,
+            'nama_bank'       => null,
         ];
 
         if (isset($rows[3])) {
@@ -400,6 +572,16 @@ class AdminController extends Controller
                     $colMap['role'] = $colKey;
                 } elseif (str_contains($headerLower, 'tim')) {
                     $colMap['tim'] = $colKey;
+                } elseif (str_contains($headerLower, 'nama rekening') || str_contains($headerLower, 'an rekening') || str_contains($headerLower, 'a.n')) {
+                    $colMap['nama_rekening'] = $colKey;
+                } elseif (str_contains($headerLower, 'nomor rekening') || str_contains($headerLower, 'no rekening') || str_contains($headerLower, 'no. rekening')) {
+                    $colMap['nomor_rekening'] = $colKey;
+                } elseif (str_contains($headerLower, 'bank')) {
+                    $colMap['nama_bank'] = $colKey;
+                } elseif (str_contains($headerLower, 'pendidikan')) {
+                    $colMap['pendidikan'] = $colKey;
+                } elseif (str_contains($headerLower, 'kendaraan')) {
+                    $colMap['kendaraan'] = $colKey;
                 } elseif (str_contains($headerLower, 'nama')) {
                     $colMap['nama'] = $colKey;
                 } elseif (str_contains($headerLower, 'user')) {
@@ -575,21 +757,32 @@ class AdminController extends Controller
                 }
             }
 
+            $pendidikan = !empty($colMap['pendidikan']) ? trim((string)($row[$colMap['pendidikan']] ?? '')) : null;
+            $kendaraan  = !empty($colMap['kendaraan']) ? trim((string)($row[$colMap['kendaraan']] ?? '')) : null;
+            $noRekening = !empty($colMap['nomor_rekening']) ? trim((string)($row[$colMap['nomor_rekening']] ?? '')) : null;
+            $anRekening = !empty($colMap['nama_rekening']) ? trim((string)($row[$colMap['nama_rekening']] ?? '')) : null;
+            $namaBank   = !empty($colMap['nama_bank']) ? trim((string)($row[$colMap['nama_bank']] ?? '')) : null;
+
             if (!$hasRowError) {
                 $toInsert[] = [
-                    'name'         => $nama,
-                    'username'     => $username,
-                    'email'        => $cleanEmail,
-                    'no_hp'        => !empty($noHp) ? $noHp : null,
-                    'no_whatsapp'  => !empty($noHp) ? $noHp : null,
-                    'nip'          => !empty($nip) ? $nip : null,
-                    'jabatan'      => !empty($jabatan) ? $jabatan : null,
-                    'golongan'     => !empty($golongan) ? $golongan : null,
-                    'password'     => Hash::make($password),
-                    'role'         => $role,
-                    'tim_id'       => $timId,
-                    'is_ketua_tim' => $isKetuaTim,
-                    'is_active'    => $isActive,
+                    'name'                 => $nama,
+                    'username'             => $username,
+                    'email'                => $cleanEmail,
+                    'no_hp'                => !empty($noHp) ? $noHp : null,
+                    'no_whatsapp'          => !empty($noHp) ? $noHp : null,
+                    'nip'                  => !empty($nip) ? $nip : null,
+                    'jabatan'              => !empty($jabatan) ? $jabatan : null,
+                    'golongan'             => !empty($golongan) ? $golongan : null,
+                    'password'             => Hash::make($password),
+                    'role'                 => $role,
+                    'tim_id'               => $timId,
+                    'is_ketua_tim'         => $isKetuaTim,
+                    'is_active'            => $isActive,
+                    'pendidikan_terakhir'  => !empty($pendidikan) ? $pendidikan : null,
+                    'keterangan_kendaraan' => !empty($kendaraan) ? $kendaraan : null,
+                    'nomor_rekening'       => !empty($noRekening) ? $noRekening : null,
+                    'nama_rekening'        => !empty($anRekening) ? $anRekening : null,
+                    'nama_bank'            => !empty($namaBank) ? $namaBank : null,
                 ];
             }
         }
@@ -646,22 +839,34 @@ class AdminController extends Controller
             'password'     => 'nullable|string|min:6',
             'role'         => 'required|in:admin,kepala_bps,ketua_tim,pegawai',
             'tim_id'       => 'nullable|exists:teams,id',
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => 'nullable|string|max:100',
+            'keterangan_kendaraan' => 'nullable|string|max:255',
+            'nomor_rekening'       => 'nullable|string|max:50',
+            'nama_rekening'        => 'nullable|string|max:255',
+            'nama_bank'            => 'nullable|string|max:100',
         ]);
 
         $isKetuaTim = $request->role === 'ketua_tim';
 
         $data = [
-            'name'         => $request->name,
-            'username'     => $request->username,
-            'email'        => $request->email,
-            'no_hp'        => $request->no_hp,
-            'no_whatsapp'  => $request->no_hp,
-            'nip'          => $request->nip,
-            'jabatan'      => $request->jabatan,
-            'golongan'     => $request->golongan,
-            'role'         => $request->role,
-            'tim_id'       => $request->tim_id,
-            'is_ketua_tim' => $isKetuaTim,
+            'name'                 => $request->name,
+            'username'             => $request->username,
+            'email'                => $request->email,
+            'no_hp'                => $request->no_hp,
+            'no_whatsapp'          => $request->no_hp,
+            'nip'                  => $request->nip,
+            'jabatan'              => $request->jabatan,
+            'golongan'             => $request->golongan,
+            'role'                 => $request->role,
+            'tim_id'               => $request->tim_id,
+            'is_ketua_tim'         => $isKetuaTim,
+            // Data Pelengkap Pegawai
+            'pendidikan_terakhir'  => $request->pendidikan_terakhir,
+            'keterangan_kendaraan' => $request->keterangan_kendaraan,
+            'nomor_rekening'       => $request->nomor_rekening,
+            'nama_rekening'        => $request->nama_rekening,
+            'nama_bank'            => $request->nama_bank,
             // is_active tidak diubah via form edit; hanya lewat tombol toggle di Kelola Pegawai
         ];
 
@@ -675,6 +880,24 @@ class AdminController extends Controller
             Team::where('id', $request->tim_id)->update(['ketua_id' => $pegawai->id]);
         } elseif (!$isKetuaTim) {
             Team::where('ketua_id', $pegawai->id)->update(['ketua_id' => null]);
+        }
+
+        // Sinkronisasi ke team_memberships untuk tahun berjalan
+        $tahunSekarang = (int) date('Y');
+        if ($request->tim_id) {
+            TeamMembership::where('user_id', $pegawai->id)
+                ->where('tahun', $tahunSekarang)
+                ->where('team_id', '!=', $request->tim_id)
+                ->delete();
+
+            TeamMembership::updateOrCreate(
+                ['team_id' => $request->tim_id, 'user_id' => $pegawai->id, 'tahun' => $tahunSekarang],
+                ['role_dalam_tim' => $isKetuaTim ? 'ketua' : 'anggota']
+            );
+        } elseif (!$request->tim_id) {
+            TeamMembership::where('user_id', $pegawai->id)
+                ->where('tahun', $tahunSekarang)
+                ->delete();
         }
 
         return redirect()->route('admin.pegawai.index')->with('success', "Data pegawai '{$pegawai->name}' berhasil diperbarui.");
@@ -748,15 +971,61 @@ class AdminController extends Controller
     }
 
     // =========================================================================
-    // 2. MANAGE TIM
+    // 2. MANAGE TIM (Year-Based)
     // =========================================================================
 
-    public function timIndex()
+    public function timIndex(Request $request)
     {
-        $teams = Team::with('ketua')->withCount('pegawais')->get();
-        $ketuaCandidates = User::where('is_active', true)->whereNotIn('role', ['admin'])->orderBy('name')->get();
+        $tahunSekarang = (int) date('Y');
+        $selectedTahun = (int) ($request->tahun ?? $tahunSekarang);
 
-        return view('admin.tim.index', compact('teams', 'ketuaCandidates'));
+        // Ambil daftar tahun dari DB + rentang dinamis
+        $availableYears = Team::getAvailableYears();
+        if (!in_array($selectedTahun, $availableYears)) {
+            $availableYears[] = $selectedTahun;
+            rsort($availableYears);
+            $availableYears = array_values($availableYears);
+        }
+
+        // Daftar tahun yang sudah memiliki tim (untuk sumber salin struktur)
+        $yearsWithTeams = Team::whereNotNull('tahun')
+            ->selectRaw('DISTINCT tahun')
+            ->pluck('tahun')
+            ->map(fn($y) => (int) $y)
+            ->toArray();
+        rsort($yearsWithTeams);
+
+        $teams = Team::with('ketua')
+            ->forYear($selectedTahun)
+            ->withCount([
+                'memberships as jumlah_anggota' => function ($q) use ($selectedTahun) {
+                    $q->where('tahun', $selectedTahun);
+                }
+            ])
+            ->get();
+
+        $ketuaCandidates = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        // Semua pegawai aktif untuk modal anggota
+        $allPegawai = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        $hasAnyTeams = !empty($yearsWithTeams);
+
+        return view('admin.tim.index', compact(
+            'teams',
+            'ketuaCandidates',
+            'allPegawai',
+            'selectedTahun',
+            'availableYears',
+            'yearsWithTeams',
+            'hasAnyTeams'
+        ));
     }
 
     public function timStore(Request $request)
@@ -766,19 +1035,39 @@ class AdminController extends Controller
             'singkatan'  => 'nullable|string|max:50',
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
+            'tahun'      => 'required|integer|min:2000|max:2100',
         ]);
 
-        $tim = Team::create($request->all());
+        $tahun = (int) $request->tahun;
 
+        $tim = Team::create([
+            'nama_tim'   => $request->nama_tim,
+            'singkatan'  => $request->singkatan,
+            'ketua_id'   => $request->ketua_id,
+            'keterangan' => $request->keterangan,
+            'tahun'      => $tahun,
+            'is_active'  => true,
+        ]);
+
+        // Daftarkan ketua di team_memberships
         if ($request->ketua_id) {
-            User::where('id', $request->ketua_id)->update([
-                'tim_id'       => $tim->id,
-                'is_ketua_tim' => true,
-                'role'         => 'ketua_tim',
-            ]);
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $request->ketua_id, 'tahun' => $tahun],
+                ['role_dalam_tim' => 'ketua']
+            );
+
+            // Update users.tim_id dan role jika tahun = tahun berjalan
+            if ($tahun === (int) date('Y')) {
+                User::where('id', $request->ketua_id)->update([
+                    'tim_id'       => $tim->id,
+                    'is_ketua_tim' => true,
+                    'role'         => 'ketua_tim',
+                ]);
+            }
         }
 
-        return redirect()->route('admin.tim.index')->with('success', "Tim '{$tim->nama_tim}' berhasil dibuat.");
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Tim '{$tim->nama_tim}' untuk tahun {$tahun} berhasil dibuat.");
     }
 
     public function timUpdate(Request $request, $id)
@@ -790,71 +1079,600 @@ class AdminController extends Controller
             'singkatan'  => 'nullable|string|max:50',
             'ketua_id'   => 'nullable|exists:users,id',
             'keterangan' => 'nullable|string',
+            'is_active'  => 'nullable|boolean',
+            'tahun'      => 'nullable|integer|min:2000|max:2100',
         ]);
 
-        $tim->update($request->all());
+        $oldKetuaId = $tim->ketua_id;
+        $oldTahun   = $tim->tahun;
+        $newTahun   = $request->filled('tahun') ? (int) $request->tahun : $oldTahun;
 
-        if ($request->ketua_id) {
-            User::where('id', $request->ketua_id)->update([
-                'tim_id'       => $tim->id,
-                'is_ketua_tim' => true,
-                'role'         => 'ketua_tim',
-            ]);
+        $tim->update([
+            'nama_tim'   => $request->nama_tim,
+            'singkatan'  => $request->singkatan,
+            'ketua_id'   => $request->ketua_id,
+            'keterangan' => $request->keterangan,
+            'tahun'      => $newTahun,
+            'is_active'  => $request->boolean('is_active', true),
+        ]);
+
+        // Jika tahun tim diubah, sesuaikan seluruh membership pada tim ini
+        if ($newTahun !== $oldTahun) {
+            TeamMembership::where('team_id', $tim->id)
+                ->where('tahun', $oldTahun)
+                ->update(['tahun' => $newTahun]);
         }
 
-        return redirect()->route('admin.tim.index')->with('success', "Data Tim '{$tim->nama_tim}' berhasil diperbarui.");
+        $tahun = $newTahun;
+
+        // Jika ketua berubah, update membership
+        if ($request->ketua_id && $request->ketua_id != $oldKetuaId) {
+            // Turunkan ketua lama menjadi anggota
+            if ($oldKetuaId) {
+                TeamMembership::where('team_id', $tim->id)
+                    ->where('user_id', $oldKetuaId)
+                    ->where('tahun', $tahun)
+                    ->update(['role_dalam_tim' => 'anggota']);
+            }
+
+            // Set ketua baru
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $request->ketua_id, 'tahun' => $tahun],
+                ['role_dalam_tim' => 'ketua']
+            );
+
+            // Update users.tim_id jika tahun berjalan
+            if ($tahun === (int) date('Y')) {
+                User::where('id', $request->ketua_id)->update([
+                    'tim_id'       => $tim->id,
+                    'is_ketua_tim' => true,
+                    'role'         => 'ketua_tim',
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Data Tim '{$tim->nama_tim}' berhasil diperbarui.");
     }
 
     public function timDestroy($id)
     {
         $tim = Team::findOrFail($id);
         $namaTim = $tim->nama_tim;
+        $tahun   = $tim->tahun;
 
-        // Cek apakah tim masih memiliki pegawai
-        $jumlahPegawai = User::where('tim_id', $tim->id)->count();
-        if ($jumlahPegawai > 0) {
-            return redirect()->back()->with('error', "Tim '{$namaTim}' tidak dapat dihapus karena masih memiliki {$jumlahPegawai} pegawai. Pindahkan atau hapus pegawai terlebih dahulu.");
+        // Cek keanggotaan di team_memberships untuk tahun tim ini
+        $jumlahAnggota = TeamMembership::where('team_id', $tim->id)
+            ->where('tahun', $tahun)
+            ->count();
+
+        if ($jumlahAnggota > 0) {
+            return redirect()->back()->with('error',
+                "Tim '{$namaTim}' tidak dapat dihapus karena masih memiliki {$jumlahAnggota} anggota pada tahun {$tahun}. Hapus anggota terlebih dahulu."
+            );
         }
 
         DB::transaction(function () use ($tim) {
-            // Hapus relasi alokasi pekerjaan yang terkait tim ini
-            AlokasiPekerjaan::where('tim_id', $tim->id)->delete();
-
-            // Hapus tim
+            TeamMembership::where('team_id', $tim->id)->delete();
             $tim->delete();
         });
 
-        return redirect()->route('admin.tim.index')->with('success', "Tim '{$namaTim}' berhasil dihapus.");
+        return redirect()->route('admin.tim.index', ['tahun' => $tahun])
+            ->with('success', "Tim '{$namaTim}' tahun {$tahun} berhasil dihapus.");
+    }
+
+    /**
+     * Kelola anggota tim untuk tahun tertentu.
+     */
+    public function timAnggotaIndex(Request $request, $id)
+    {
+        $tim = Team::findOrFail($id);
+        $tahun = (int) ($request->tahun ?? $tim->tahun);
+
+        $anggota = TeamMembership::where('team_id', $tim->id)
+            ->where('tahun', $tahun)
+            ->with('user')
+            ->get();
+
+        $allPegawai = User::where('is_active', true)
+            ->whereNotIn('role', ['admin'])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.tim.anggota', compact('tim', 'tahun', 'anggota', 'allPegawai'));
+    }
+
+    /**
+     * Tambah/hapus anggota tim untuk tahun tertentu.
+     */
+    public function timAnggotaUpdate(Request $request, $id)
+    {
+        $tim = Team::findOrFail($id);
+
+        $request->validate([
+            'tahun'          => 'required|integer|min:2000|max:2100',
+            'user_id'        => 'required|exists:users,id',
+            'role_dalam_tim' => 'required|in:ketua,anggota',
+            'action'         => 'required|in:tambah,hapus',
+        ]);
+
+        $tahun  = (int) $request->tahun;
+        $userId = (int) $request->user_id;
+
+        if ($request->action === 'tambah') {
+            TeamMembership::updateOrCreate(
+                ['team_id' => $tim->id, 'user_id' => $userId, 'tahun' => $tahun],
+                ['role_dalam_tim' => $request->role_dalam_tim]
+            );
+
+            // Jika tahun berjalan, update users.tim_id
+            if ($tahun === (int) date('Y')) {
+                $updateData = ['tim_id' => $tim->id];
+                if ($request->role_dalam_tim === 'ketua') {
+                    $updateData['is_ketua_tim'] = true;
+                    $updateData['role']         = 'ketua_tim';
+                }
+                User::where('id', $userId)->update($updateData);
+            }
+
+            $msg = "Pegawai berhasil ditambahkan ke tim '{$tim->nama_tim}' tahun {$tahun}.";
+        } else {
+            TeamMembership::where('team_id', $tim->id)
+                ->where('user_id', $userId)
+                ->where('tahun', $tahun)
+                ->delete();
+
+            $msg = "Pegawai berhasil dihapus dari tim '{$tim->nama_tim}' tahun {$tahun}.";
+        }
+
+        return redirect()->route('admin.tim.anggota', ['id' => $id, 'tahun' => $tahun])
+            ->with('success', $msg);
+    }
+
+    /**
+     * Salin struktur tim dari tahun sebelumnya ke tahun baru.
+     */
+    public function timSalinTahun(Request $request)
+    {
+        $request->validate([
+            'tahun_asal'   => 'required|integer|min:2000|max:2100',
+            'tahun_tujuan' => 'required|integer|min:2000|max:2100',
+        ]);
+
+        $tahunAsal   = (int) $request->tahun_asal;
+        $tahunTujuan = (int) $request->tahun_tujuan;
+
+        if ($tahunAsal === $tahunTujuan) {
+            return redirect()->back()->with('error', 'Tahun asal dan tahun tujuan tidak boleh sama.');
+        }
+
+        $teamsAsal = Team::where('tahun', $tahunAsal)->where('is_active', true)->get();
+
+        if ($teamsAsal->isEmpty()) {
+            return redirect()->back()->with('error', "Tidak ada tim aktif pada tahun {$tahunAsal}.");
+        }
+
+        $jumlahDisalin = 0;
+
+        DB::transaction(function () use ($teamsAsal, $tahunAsal, $tahunTujuan, &$jumlahDisalin) {
+            foreach ($teamsAsal as $teamLama) {
+                // Cek apakah tim dengan nama sama sudah ada di tahun tujuan
+                $existing = Team::where('tahun', $tahunTujuan)
+                    ->where('nama_tim', $teamLama->nama_tim)
+                    ->first();
+
+                if ($existing) continue;
+
+                // Buat tim baru untuk tahun tujuan
+                $teamBaru = Team::create([
+                    'nama_tim'   => $teamLama->nama_tim,
+                    'singkatan'  => $teamLama->singkatan,
+                    'ketua_id'   => $teamLama->ketua_id,
+                    'keterangan' => $teamLama->keterangan,
+                    'tahun'      => $tahunTujuan,
+                    'is_active'  => true,
+                ]);
+
+                // Salin anggota dari team_memberships tahun asal
+                $membershipsAsal = TeamMembership::where('team_id', $teamLama->id)
+                    ->where('tahun', $tahunAsal)
+                    ->get();
+
+                foreach ($membershipsAsal as $m) {
+                    TeamMembership::insertOrIgnore([
+                        'team_id'        => $teamBaru->id,
+                        'user_id'        => $m->user_id,
+                        'tahun'          => $tahunTujuan,
+                        'role_dalam_tim' => $m->role_dalam_tim,
+                        'created_at'     => now(),
+                        'updated_at'     => now(),
+                    ]);
+                }
+
+                $jumlahDisalin++;
+            }
+        });
+
+        return redirect()->route('admin.tim.index', ['tahun' => $tahunTujuan])
+            ->with('success', "{$jumlahDisalin} tim dari tahun {$tahunAsal} berhasil disalin ke tahun {$tahunTujuan}.");
+    }
+
+    /**
+     * API: Daftar tim berdasarkan tahun (untuk dropdown dinamis via fetch/Alpine.js).
+     */
+    public function timByYear(Request $request)
+    {
+        $tahun = (int) ($request->tahun ?? date('Y'));
+        $teams = Team::forYear($tahun)
+            ->aktif()
+            ->orderBy('nama_tim')
+            ->get(['id', 'nama_tim', 'singkatan', 'ketua_id', 'tahun']);
+
+        return response()->json($teams);
+    }
+
+    /**
+     * Unduh Data Seluruh Tim Lengkap dengan Ketua & Anggota Tim (Excel .xlsx)
+     */
+    public function timExportExcel(Request $request)
+    {
+        $tahunParam = $request->input('tahun');
+        $tahun = ($tahunParam !== null && $tahunParam !== '' && $tahunParam !== 'all')
+            ? (int) $tahunParam
+            : null;
+
+        $teamsQuery = Team::with([
+            'ketua',
+            'memberships' => function ($q) use ($tahun) {
+                if ($tahun) {
+                    $q->where('tahun', $tahun);
+                }
+                $q->with('user');
+            },
+        ]);
+
+        if ($tahun) {
+            $teamsQuery->forYear($tahun);
+        }
+
+        $teams = $teamsQuery->orderByDesc('tahun')->orderBy('nama_tim')->get();
+
+        $spreadsheet = new Spreadsheet();
+
+        // ── Sheet 1: Rekap Tim Kerja (1 baris per tim + daftar anggota) ───────
+        $rekapSheet = $spreadsheet->getActiveSheet();
+        $rekapSheet->setTitle('Rekap Tim Kerja');
+
+        $tahunLabel = $tahun ? "TAHUN {$tahun}" : 'SEMUA TAHUN';
+        $this->applyExcelHeaderBlock(
+            $rekapSheet,
+            "DATA TIM KERJA BPS KABUPATEN MANGGARAI ({$tahunLabel})",
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Total Tim: ' . $teams->count() . ' Tim',
+            [
+                'A3' => 'No',
+                'B3' => 'Tahun',
+                'C3' => 'Singkatan / Kode',
+                'D3' => 'Nama Tim Kerja',
+                'E3' => 'Deskripsi / Ruang Lingkup',
+                'F3' => 'Status Tim',
+                'G3' => 'Ketua Tim',
+                'H3' => 'NIP Ketua Tim',
+                'I3' => 'Jumlah Anggota',
+                'J3' => 'Daftar Anggota Tim',
+            ],
+            'J'
+        );
+
+        // ── Sheet 2: Detail Personil (Ketua & Anggota per Tim) ────────────────
+        $detailSheet = $spreadsheet->createSheet();
+        $detailSheet->setTitle('Detail Ketua & Anggota');
+
+        $this->applyExcelHeaderBlock(
+            $detailSheet,
+            "DETAIL KETUA & ANGGOTA TIM KERJA BPS ({$tahunLabel})",
+            'Diunduh pada: ' . Carbon::now()->translatedFormat('d F Y H:i') . ' WITA  |  Daftar Lengkap Personil Setiap Tim',
+            [
+                'A3' => 'No',
+                'B3' => 'Tahun',
+                'C3' => 'Singkatan / Kode',
+                'D3' => 'Nama Tim Kerja',
+                'E3' => 'Status Tim',
+                'F3' => 'Peran dalam Tim',
+                'G3' => 'Nama Pegawai',
+                'H3' => 'NIP',
+                'I3' => 'Jabatan',
+                'J3' => 'Golongan / Pangkat',
+                'K3' => 'No. HP / WhatsApp',
+                'L3' => 'Email',
+            ],
+            'L'
+        );
+
+        $rekapRow = 4;
+        $detailRow = 4;
+        $detailNo = 1;
+
+        foreach ($teams as $idx => $tim) {
+            $memberships = $tim->memberships->where('tahun', $tim->tahun);
+
+            // Kumpulkan Ketua Tim (dari membership role 'ketua' dan/atau relasi team->ketua)
+            $ketuaList = collect();
+            foreach ($memberships->where('role_dalam_tim', 'ketua') as $m) {
+                if ($m->user) {
+                    $ketuaList->put($m->user->id, $m->user);
+                }
+            }
+            if ($tim->ketua && !$ketuaList->has($tim->ketua->id)) {
+                $ketuaList->put($tim->ketua->id, $tim->ketua);
+            }
+
+            // Kumpulkan Anggota Tim (kecuali yang sudah tercatat sebagai ketua)
+            $anggotaList = $memberships
+                ->where('role_dalam_tim', '!=', 'ketua')
+                ->pluck('user')
+                ->filter()
+                ->reject(fn ($u) => $ketuaList->has($u->id))
+                ->unique('id')
+                ->sortBy('name')
+                ->values();
+
+            $ketuaNames = $ketuaList->isNotEmpty()
+                ? $ketuaList->pluck('name')->implode(', ')
+                : 'Belum ditunjuk';
+            $ketuaNips = $ketuaList->isNotEmpty()
+                ? $ketuaList->map(fn ($u) => $u->nip ?: '-')->implode(', ')
+                : '-';
+
+            $anggotaLines = $anggotaList->isNotEmpty()
+                ? $anggotaList->values()->map(function ($u, $i) {
+                    $nipSuffix = $u->nip ? " ({$u->nip})" : '';
+                    return ($i + 1) . '. ' . $u->name . $nipSuffix;
+                })->implode("\n")
+                : 'Belum ada anggota';
+
+            $statusLabel = $tim->is_active ? 'Aktif' : 'Nonaktif';
+
+            // Tulis baris Sheet 1 (Rekap Tim)
+            $rekapSheet->setCellValue('A' . $rekapRow, $idx + 1);
+            $rekapSheet->setCellValue('B' . $rekapRow, $tim->tahun);
+            $rekapSheet->setCellValue('C' . $rekapRow, $tim->singkatan ?: '-');
+            $rekapSheet->setCellValue('D' . $rekapRow, $tim->nama_tim);
+            $rekapSheet->setCellValue('E' . $rekapRow, $tim->keterangan ?: '-');
+            $rekapSheet->setCellValue('F' . $rekapRow, $statusLabel);
+            $rekapSheet->setCellValue('G' . $rekapRow, $ketuaNames);
+            $rekapSheet->setCellValueExplicit('H' . $rekapRow, $ketuaNips, DataType::TYPE_STRING);
+            $rekapSheet->setCellValue('I' . $rekapRow, $anggotaList->count());
+            $rekapSheet->setCellValue('J' . $rekapRow, $anggotaLines);
+
+            $bgColor = ($idx % 2 === 1) ? 'FFF8FAFC' : 'FFFFFFFF';
+            $rekapSheet->getStyle("A{$rekapRow}:J{$rekapRow}")->applyFromArray([
+                'font' => ['size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $bgColor]],
+                'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                'alignment' => ['vertical' => Alignment::VERTICAL_TOP, 'wrapText' => true],
+            ]);
+            $rekapSheet->getStyle('A' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('B' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('F' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $rekapSheet->getStyle('I' . $rekapRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+            $lineCount = max(1, $anggotaList->count());
+            $rekapSheet->getRowDimension($rekapRow)->setRowHeight(max(24, $lineCount * 17 + 8));
+            $rekapRow++;
+
+            // Tulis baris Sheet 2 (Detail Ketua & Anggota)
+            $personilRows = collect();
+            foreach ($ketuaList as $kUser) {
+                $personilRows->push(['role' => 'Ketua Tim', 'user' => $kUser, 'is_ketua' => true]);
+            }
+            foreach ($anggotaList as $aUser) {
+                $personilRows->push(['role' => 'Anggota Tim', 'user' => $aUser, 'is_ketua' => false]);
+            }
+
+            if ($personilRows->isEmpty()) {
+                $detailSheet->setCellValue('A' . $detailRow, $detailNo++);
+                $detailSheet->setCellValue('B' . $detailRow, $tim->tahun);
+                $detailSheet->setCellValue('C' . $detailRow, $tim->singkatan ?: '-');
+                $detailSheet->setCellValue('D' . $detailRow, $tim->nama_tim);
+                $detailSheet->setCellValue('E' . $detailRow, $statusLabel);
+                $detailSheet->setCellValue('F' . $detailRow, '-');
+                $detailSheet->setCellValue('G' . $detailRow, 'Belum ada ketua & anggota');
+                $detailSheet->setCellValue('H' . $detailRow, '-');
+                $detailSheet->setCellValue('I' . $detailRow, '-');
+                $detailSheet->setCellValue('J' . $detailRow, '-');
+                $detailSheet->setCellValue('K' . $detailRow, '-');
+                $detailSheet->setCellValue('L' . $detailRow, '-');
+
+                $detailSheet->getStyle("A{$detailRow}:L{$detailRow}")->applyFromArray([
+                    'font' => ['italic' => true, 'size' => 10, 'color' => ['argb' => 'FF94A3B8']],
+                    'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFFFFFFF']],
+                    'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                    'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                ]);
+                $detailSheet->getStyle('A' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getStyle('B' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getStyle('E' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                $detailSheet->getRowDimension($detailRow)->setRowHeight(22);
+                $detailRow++;
+            } else {
+                foreach ($personilRows as $pItem) {
+                    $u = $pItem['user'];
+                    $detailSheet->setCellValue('A' . $detailRow, $detailNo++);
+                    $detailSheet->setCellValue('B' . $detailRow, $tim->tahun);
+                    $detailSheet->setCellValue('C' . $detailRow, $tim->singkatan ?: '-');
+                    $detailSheet->setCellValue('D' . $detailRow, $tim->nama_tim);
+                    $detailSheet->setCellValue('E' . $detailRow, $statusLabel);
+                    $detailSheet->setCellValue('F' . $detailRow, $pItem['role']);
+                    $detailSheet->setCellValue('G' . $detailRow, $u->name);
+                    $detailSheet->setCellValueExplicit('H' . $detailRow, $u->nip ?: '-', DataType::TYPE_STRING);
+                    $detailSheet->setCellValue('I' . $detailRow, $u->jabatan ?: '-');
+                    $detailSheet->setCellValue('J' . $detailRow, $u->golongan ?: ($u->pangkat ?: '-'));
+                    $detailSheet->setCellValueExplicit('K' . $detailRow, $u->no_hp ?: '-', DataType::TYPE_STRING);
+                    $detailSheet->setCellValue('L' . $detailRow, $u->email ?: '-');
+
+                    $rowBg = $pItem['is_ketua'] ? 'FFEFF6FF' : 'FFFFFFFF';
+                    $detailSheet->getStyle("A{$detailRow}:L{$detailRow}")->applyFromArray([
+                        'font' => ['bold' => $pItem['is_ketua'], 'size' => 10, 'color' => ['argb' => 'FF1E293B']],
+                        'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => $rowBg]],
+                        'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFE2E8F0']]],
+                        'alignment' => ['vertical' => Alignment::VERTICAL_CENTER],
+                    ]);
+                    $detailSheet->getStyle('A' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('B' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('E' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getStyle('F' . $detailRow)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $detailSheet->getRowDimension($detailRow)->setRowHeight(22);
+                    $detailRow++;
+                }
+            }
+        }
+
+        if ($teams->isEmpty()) {
+            $rekapSheet->setCellValue('A4', 'Belum ada data tim kerja untuk periode ini.');
+            $rekapSheet->mergeCells('A4:J4');
+            $rekapSheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $rekapSheet->getRowDimension(4)->setRowHeight(28);
+
+            $detailSheet->setCellValue('A4', 'Belum ada data tim kerja untuk periode ini.');
+            $detailSheet->mergeCells('A4:L4');
+            $detailSheet->getStyle('A4')->applyFromArray([
+                'font' => ['italic' => true, 'color' => ['argb' => 'FF94A3B8']],
+                'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+            ]);
+            $detailSheet->getRowDimension(4)->setRowHeight(28);
+        }
+
+        // Atur lebar kolom Sheet 1 (wrap text di deskripsi & daftar anggota)
+        foreach (['A' => 6, 'B' => 10, 'C' => 18, 'D' => 30, 'E' => 34, 'F' => 12, 'G' => 28, 'H' => 22, 'I' => 16, 'J' => 42] as $col => $w) {
+            $rekapSheet->getColumnDimension($col)->setWidth($w);
+        }
+        foreach (range('A', 'L') as $colId) {
+            $detailSheet->getColumnDimension($colId)->setAutoSize(true);
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+        $suffixTahun = $tahun ? $tahun . '_' : '';
+
+        return $this->streamExcelDownload($spreadsheet, "Data_Tim_Kerja_BPS_{$suffixTahun}" . date('Ymd_His') . '.xlsx');
+    }
+
+    /**
+     * Helper bersama untuk menyusun banner judul, subjudul, dan header kolom Excel.
+     */
+    private function applyExcelHeaderBlock(Worksheet $sheet, string $title, string $subtitle, array $headers, string $lastCol): void
+    {
+        $sheet->setCellValue('A1', $title);
+        $sheet->mergeCells("A1:{$lastCol}1");
+        $sheet->getStyle('A1')->applyFromArray([
+            'font' => ['bold' => true, 'size' => 12, 'color' => ['argb' => 'FFFFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF003087']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER],
+        ]);
+        $sheet->getRowDimension(1)->setRowHeight(34);
+
+        $sheet->setCellValue('A2', $subtitle);
+        $sheet->mergeCells("A2:{$lastCol}2");
+        $sheet->getStyle('A2')->applyFromArray([
+            'font' => ['italic' => true, 'size' => 9, 'color' => ['argb' => 'FF475569']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFEEF3FB']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_LEFT, 'vertical' => Alignment::VERTICAL_CENTER, 'indent' => 1],
+        ]);
+        $sheet->getRowDimension(2)->setRowHeight(22);
+
+        foreach ($headers as $cell => $value) {
+            $sheet->setCellValue($cell, $value);
+        }
+
+        $sheet->getStyle("A3:{$lastCol}3")->applyFromArray([
+            'font' => ['bold' => true, 'size' => 10, 'color' => ['argb' => 'FFFFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['argb' => 'FF1565C0']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER, 'vertical' => Alignment::VERTICAL_CENTER, 'wrapText' => true],
+            'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN, 'color' => ['argb' => 'FFCBD5E1']]],
+        ]);
+        $sheet->getRowDimension(3)->setRowHeight(32);
+        $sheet->freezePane('A4');
+    }
+
+    /**
+     * Helper bersama untuk mengirim file Excel (.xlsx) sebagai download stream.
+     */
+    private function streamExcelDownload(Spreadsheet $spreadsheet, string $filename)
+    {
+        $writer = new Xlsx($spreadsheet);
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'max-age=0',
+        ]);
     }
 
     // =========================================================================
-    // 3. INPUT HARI KERJA AKTIF BULANAN
+    // 3. INPUT HARI KERJA AKTIF BULANAN & KALENDER
     // =========================================================================
 
     public function hariKerjaIndex(Request $request)
     {
         $tahun = (int) $request->input('tahun', Carbon::now()->year);
+        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        if ($bulan < 1 || $bulan > 12) {
+            $bulan = Carbon::now()->month;
+        }
 
         $bulanList = $this->getDaftarBulan();
 
-        // Ambil data yang sudah ada untuk tahun ini
-        $existing = HariKerjaAktif::where('tahun', $tahun)->get()->keyBy('bulan');
+        // Statistik & detail tanggal kalender untuk bulan + tahun terpilih
+        $statistikBulan = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+        $recordBulanIni = HariKerjaAktif::where('tahun', $tahun)->where('bulan', $bulan)->first();
+        $jamPerHari     = $recordBulanIni ? (float) $recordBulanIni->jam_kerja_per_hari : 7.50;
+        $keteranganBulan = $recordBulanIni ? $recordBulanIni->keterangan : '';
 
+        // Daftar tanggal override (libur nasional, cuti bersama, kerja khusus) di bulan terpilih
+        $startBulan = Carbon::createFromDate($tahun, $bulan, 1)->toDateString();
+        $endBulan   = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+        $overridesBulan = HariKerjaKalender::whereBetween('tanggal', [$startBulan, $endBulan])
+            ->orderBy('tanggal')
+            ->get();
+
+        // Ambil ringkasan 12 bulan untuk tahun terpilih (terintegrasi dengan kalender)
+        $existing = HariKerjaAktif::where('tahun', $tahun)->get()->keyBy('bulan');
         $daftarHariKerja = [];
         foreach ($bulanList as $blnNum => $blnName) {
-            $record = $existing->get($blnNum);
+            $record    = $existing->get($blnNum);
+            $hariKerja = HariKerjaAktif::getHariKerja($tahun, $blnNum);
+            $jamBulan  = HariKerjaAktif::getJamKerjaAktif($tahun, $blnNum);
+            $jamHarian = $record ? (float) $record->jam_kerja_per_hari : 7.50;
+            $statsBln  = HariKerjaAktif::hitungStatistikBulan($tahun, $blnNum);
+
             $daftarHariKerja[$blnNum] = [
-                'bulan_angka' => $blnNum,
-                'bulan_nama'  => $blnName,
-                'hari_kerja'  => $record ? $record->jumlah_hari_kerja : 22,
-                'jam_per_hari'=> $record ? $record->jam_kerja_per_hari : 7.50,
-                'total_jam'   => $record ? $record->total_jam : (22 * 7.50),
-                'keterangan'  => $record ? $record->keterangan : '',
-                'updated_at'  => $record ? $record->updated_at : null,
+                'bulan_angka'          => $blnNum,
+                'bulan_nama'           => $blnName,
+                'hari_kerja'           => $hariKerja,
+                'jam_per_hari'         => $statsBln['has_kalender_override'] ? $statsBln['jam_efektif_per_hari'] : $jamHarian,
+                'jam_standar'          => $jamHarian,
+                'total_jam'            => round($jamBulan, 1),
+                'libur_khusus'       => $statsBln['total_hari_libur_khusus'],
+                'kerja_khusus'       => $statsBln['total_hari_kerja_khusus'],
+                'has_kalender'       => $statsBln['has_kalender_override'],
+                'keterangan'         => $record ? $record->keterangan : '',
+                'updated_at'         => $record ? $record->updated_at : null,
             ];
         }
 
-        return view('admin.hari_kerja.index', compact('tahun', 'daftarHariKerja'));
+        return view('admin.hari_kerja.index', compact(
+            'tahun',
+            'bulan',
+            'bulanList',
+            'statistikBulan',
+            'jamPerHari',
+            'keteranganBulan',
+            'overridesBulan',
+            'daftarHariKerja'
+        ));
     }
 
     public function hariKerjaStore(Request $request)
@@ -862,23 +1680,317 @@ class AdminController extends Controller
         $request->validate([
             'tahun'              => 'required|integer|min:2020|max:2050',
             'bulan'              => 'required|integer|min:1|max:12',
-            'jumlah_hari_kerja'  => 'required|integer|min:1|max:31',
+            'jumlah_hari_kerja'  => 'nullable|integer|min:1|max:31',
             'jam_kerja_per_hari' => 'required|numeric|min:1|max:24',
             'keterangan'         => 'nullable|string|max:255',
         ]);
 
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+        $stats = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+
+        // Jika bulan sudah memiliki pengaturan tanggal kalender, jumlah hari kerja selalu mengikuti kalender
+        $jumlahHari = $stats['has_kalender_override']
+            ? $stats['total_hari_kerja_aktif']
+            : (int) ($request->jumlah_hari_kerja ?: $stats['total_hari_kerja_aktif']);
+
         HariKerjaAktif::updateOrCreate(
-            ['tahun' => $request->tahun, 'bulan' => $request->bulan],
+            ['tahun' => $tahun, 'bulan' => $bulan],
             [
-                'jumlah_hari_kerja'  => $request->jumlah_hari_kerja,
+                'jumlah_hari_kerja'  => $jumlahHari,
                 'jam_kerja_per_hari' => $request->jam_kerja_per_hari,
                 'keterangan'         => $request->keterangan,
             ]
         );
 
-        $bulanNama = (new HariKerjaAktif(['bulan' => $request->bulan]))->nama_bulan;
-        return redirect()->route('admin.hari_kerja.index', ['tahun' => $request->tahun])
-                         ->with('success', "Hari kerja aktif bulan {$bulanNama} {$request->tahun} berhasil diperbarui ({$request->jumlah_hari_kerja} hari kerja, total " . ($request->jumlah_hari_kerja * $request->jam_kerja_per_hari) . " jam).");
+        $bulanNama = (new HariKerjaAktif(['bulan' => $bulan]))->nama_bulan;
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Pengaturan jam/hari kerja bulan {$bulanNama} {$tahun} berhasil disimpan ({$jumlahHari} hari kerja aktif, total " . round($jumlahHari * $request->jam_kerja_per_hari, 1) . " jam).");
+    }
+
+    /**
+     * Simpan atau perbarui pengaturan status untuk 1 tanggal kalender.
+     */
+    public function hariKerjaTanggalStore(Request $request)
+    {
+        $request->validate([
+            'tahun'       => 'required|integer|min:2020|max:2050',
+            'bulan'       => 'required|integer|min:1|max:12',
+            'tanggal'     => 'required|date',
+            'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jam_kerja'   => 'nullable|numeric|min:0.5|max:24',
+            'jenis_libur' => 'nullable|string|max:50',
+            'keterangan'  => 'nullable|string|max:255',
+        ]);
+
+        $tgl   = Carbon::parse($request->tanggal);
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        if ($tgl->year !== $tahun || $tgl->month !== $bulan) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Tanggal yang dipilih harus berada dalam bulan dan tahun yang sedang diatur.');
+        }
+
+        // Jika status kembali ke kondisi default tanpa keterangan/jam khusus, hapus override agar kalender tetap bersih
+        $isDefaultStatus = ($tgl->isWeekend() && $request->status_hari === 'libur')
+                        || (!$tgl->isWeekend() && $request->status_hari === 'kerja');
+
+        if ($isDefaultStatus && empty(trim((string) $request->keterangan)) && empty($request->jenis_libur) && empty($request->jam_kerja)) {
+            HariKerjaKalender::where('tanggal', $tgl->toDateString())->delete();
+        } else {
+            $jamKerja = $request->status_hari === 'libur'
+                ? null
+                : ($request->filled('jam_kerja') ? (float) $request->jam_kerja : null);
+
+            HariKerjaKalender::updateOrCreate(
+                ['tanggal' => $tgl->toDateString()],
+                [
+                    'status_hari' => $request->status_hari,
+                    'jam_kerja'   => $jamKerja,
+                    'jenis_libur' => $request->jenis_libur ?: null,
+                    'keterangan'  => $request->keterangan ?: null,
+                    'created_by'  => auth()->id(),
+                ]
+            );
+        }
+
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+        $stats  = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Tanggal {$tgl->translatedFormat('d F Y')} berhasil diperbarui. Total: {$synced->jumlah_hari_kerja} hari aktif ({$stats['total_jam_kerja_aktif']} jam).");
+    }
+
+    /**
+     * Tandai beberapa tanggal sekaligus (Bulk Action).
+     */
+    public function hariKerjaBulkStore(Request $request)
+    {
+        $request->validate([
+            'tahun'       => 'required|integer|min:2020|max:2050',
+            'bulan'       => 'required|integer|min:1|max:12',
+            'tanggals'    => 'required|array|min:1',
+            'tanggals.*'  => 'required|date',
+            'status_hari' => 'required|in:kerja,libur,kerja_khusus',
+            'jam_kerja'   => 'nullable|numeric|min:0.5|max:24',
+            'jenis_libur' => 'nullable|string|max:50',
+            'keterangan'  => 'nullable|string|max:255',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+        $tanggals = array_unique($request->tanggals);
+
+        foreach ($tanggals as $t) {
+            $parsed = Carbon::parse($t);
+            if ($parsed->year !== $tahun || $parsed->month !== $bulan) {
+                return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                                 ->with('error', "Tanggal {$t} tidak berada pada bulan dan tahun yang dipilih.");
+            }
+        }
+
+        $jamKerja = $request->status_hari === 'libur'
+            ? null
+            : ($request->filled('jam_kerja') ? (float) $request->jam_kerja : null);
+
+        DB::transaction(function () use ($tanggals, $request, $jamKerja) {
+            foreach ($tanggals as $t) {
+                $dateStr = Carbon::parse($t)->toDateString();
+                HariKerjaKalender::updateOrCreate(
+                    ['tanggal' => $dateStr],
+                    [
+                        'status_hari' => $request->status_hari,
+                        'jam_kerja'   => $jamKerja,
+                        'jenis_libur' => $request->jenis_libur ?: null,
+                        'keterangan'  => $request->keterangan ?: null,
+                        'created_by'  => auth()->id(),
+                    ]
+                );
+            }
+        });
+
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+        $stats  = HariKerjaAktif::hitungStatistikBulan($tahun, $bulan);
+        $count  = count($tanggals);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "{$count} tanggal berhasil diperbarui sekaligus. Total: {$synced->jumlah_hari_kerja} hari aktif ({$stats['total_jam_kerja_aktif']} jam).");
+    }
+
+    /**
+     * Kembalikan 1 tanggal override ke status default kalender.
+     */
+    public function hariKerjaTanggalDestroy($id)
+    {
+        $item  = HariKerjaKalender::findOrFail($id);
+        $tahun = $item->tanggal->year;
+        $bulan = $item->tanggal->month;
+        $tglStr = $item->tanggal->translatedFormat('d F Y');
+
+        $item->delete();
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan);
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Pengaturan tanggal {$tglStr} dikembalikan ke default. Total hari kerja aktif: {$synced->jumlah_hari_kerja} hari.");
+    }
+
+    /**
+     * Reset seluruh pengaturan tanggal pada bulan & tahun terpilih ke kalender default.
+     */
+    public function hariKerjaResetBulan(Request $request)
+    {
+        $request->validate([
+            'tahun' => 'required|integer|min:2020|max:2050',
+            'bulan' => 'required|integer|min:1|max:12',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        $start = Carbon::createFromDate($tahun, $bulan, 1)->toDateString();
+        $end   = Carbon::createFromDate($tahun, $bulan, 1)->endOfMonth()->toDateString();
+
+        HariKerjaKalender::whereBetween('tanggal', [$start, $end])->delete();
+        $synced = HariKerjaAktif::syncBulanDariKalender($tahun, $bulan, null, 'Hari kerja reguler BPS (Senin–Jumat)');
+
+        $bulanNama = (new HariKerjaAktif(['bulan' => $bulan]))->nama_bulan;
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "Kalender bulan {$bulanNama} {$tahun} berhasil direset ke default ({$synced->jumlah_hari_kerja} hari kerja aktif).");
+    }
+
+    /**
+     * Unduh Template Excel untuk import daftar hari libur / kerja khusus.
+     */
+    public function hariKerjaDownloadTemplate()
+    {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Kalender Hari Kerja');
+
+        $headers = [
+            'Tanggal (YYYY-MM-DD)',
+            'Status (libur / kerja_khusus / kerja)',
+            'Jam Kerja (opsional, misal 6.5)',
+            'Jenis (libur_nasional / cuti_bersama / libur_khusus / kerja_khusus)',
+            'Keterangan',
+        ];
+        $sheet->fromArray($headers, null, 'A1');
+
+        $sheet->getStyle('A1:E1')->applyFromArray([
+            'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+            'fill' => ['fillType' => Fill::FILL_SOLID, 'startColor' => ['rgb' => '1565C0']],
+            'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
+        ]);
+
+        // Contoh pengisian
+        $tahun = Carbon::now()->year;
+        $samples = [
+            ["{$tahun}-08-17", 'libur', '', 'libur_nasional', 'Hari Kemerdekaan Republik Indonesia'],
+            ["{$tahun}-12-24", 'libur', '', 'cuti_bersama', 'Cuti Bersama Natal'],
+            ["{$tahun}-03-10", 'kerja_khusus', 6.5, 'kerja_khusus', 'Jam Kerja Khusus Bulan Ramadhan'],
+        ];
+        $sheet->fromArray($samples, null, 'A2');
+
+        foreach (range('A', 'E') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $writer = new Xlsx($spreadsheet);
+        $fileName = 'Template_Hari_Libur_SIMAKINBPS.xlsx';
+
+        return response()->streamDownload(function () use ($writer) {
+            $writer->save('php://output');
+        }, $fileName, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    /**
+     * Import daftar hari libur / kerja khusus dari file Excel.
+     */
+    public function hariKerjaImportExcel(Request $request)
+    {
+        $request->validate([
+            'tahun'      => 'required|integer|min:2020|max:2050',
+            'bulan'      => 'required|integer|min:1|max:12',
+            'file_excel' => 'required|file|mimes:xlsx,xls|max:5120',
+        ]);
+
+        $tahun = (int) $request->tahun;
+        $bulan = (int) $request->bulan;
+
+        try {
+            $spreadsheet = IOFactory::load($request->file('file_excel')->getRealPath());
+            $rows = $spreadsheet->getActiveSheet()->toArray(null, true, true, false);
+        } catch (\Throwable $e) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        }
+
+        $imported = 0;
+        $affectedMonths = [];
+
+        DB::transaction(function () use ($rows, &$imported, &$affectedMonths) {
+            foreach ($rows as $idx => $row) {
+                if ($idx === 0) {
+                    continue; // Lewati header
+                }
+                $rawDate = trim((string) ($row[0] ?? ''));
+                if ($rawDate === '') {
+                    continue;
+                }
+
+                try {
+                    if (is_numeric($rawDate)) {
+                        $tgl = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $rawDate));
+                    } else {
+                        $tgl = Carbon::parse($rawDate);
+                    }
+                } catch (\Throwable $e) {
+                    continue;
+                }
+
+                $status = strtolower(trim((string) ($row[1] ?? 'libur')));
+                if (! in_array($status, ['kerja', 'libur', 'kerja_khusus'], true)) {
+                    $status = 'libur';
+                }
+
+                $rawJam = trim((string) ($row[2] ?? ''));
+                $jamKerja = ($status !== 'libur' && is_numeric($rawJam) && (float) $rawJam > 0 && (float) $rawJam <= 24)
+                    ? (float) $rawJam
+                    : null;
+
+                $jenis = trim((string) ($row[3] ?? ''));
+                $ket   = trim((string) ($row[4] ?? ''));
+
+                HariKerjaKalender::updateOrCreate(
+                    ['tanggal' => $tgl->toDateString()],
+                    [
+                        'status_hari' => $status,
+                        'jam_kerja'   => $jamKerja,
+                        'jenis_libur' => $jenis !== '' ? $jenis : null,
+                        'keterangan'  => $ket !== '' ? $ket : null,
+                        'created_by'  => auth()->id(),
+                    ]
+                );
+
+                $imported++;
+                $affectedMonths[$tgl->year . '-' . $tgl->month] = [$tgl->year, $tgl->month];
+            }
+        });
+
+        foreach ($affectedMonths as [$y, $m]) {
+            HariKerjaAktif::syncBulanDariKalender($y, $m);
+        }
+
+        if ($imported === 0) {
+            return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                             ->with('error', 'Tidak ada baris tanggal valid yang berhasil diimport dari file Excel.');
+        }
+
+        return redirect()->route('admin.hari_kerja.index', ['tahun' => $tahun, 'bulan' => $bulan])
+                         ->with('success', "{$imported} tanggal berhasil diimport dari Excel dan disinkronkan ke perhitungan hari kerja aktif.");
     }
 
     // =========================================================================
@@ -1609,7 +2721,7 @@ class AdminController extends Controller
             'judul'           => $request->judul,
             'isi'             => $request->isi,
             'tipe'            => $request->tipe,
-            'is_active'       => $request->boolean('is_active', true),
+            'is_active'       => $request->boolean('is_active'),
             'tanggal_mulai'   => $request->tanggal_mulai ?: null,
             'tanggal_selesai' => $request->tanggal_selesai ?: null,
             'created_by'      => auth()->id(),
@@ -1635,7 +2747,7 @@ class AdminController extends Controller
             'judul'           => $request->judul,
             'isi'             => $request->isi,
             'tipe'            => $request->tipe,
-            'is_active'       => $request->boolean('is_active', $p->is_active),
+            'is_active'       => $request->boolean('is_active'),
             'tanggal_mulai'   => $request->tanggal_mulai ?: null,
             'tanggal_selesai' => $request->tanggal_selesai ?: null,
         ]);

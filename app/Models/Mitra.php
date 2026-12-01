@@ -121,9 +121,10 @@ class Mitra extends Model
         int $tahun,
         int $bulan,
         ?int $excludeAlokasiId = null,
-        string $jenisMitra = PengaturanHonorMitra::JENIS_PENDATAAN
+        string $jenisMitra = PengaturanHonorMitra::JENIS_PENDATAAN,
+        ?string $namaKegiatan = null
     ): int {
-        $maksimal = PengaturanHonorMitra::getMaksimalHonor($jenisMitra, $tahun, $bulan);
+        $maksimal = PengaturanHonorMitra::getMaksimalHonor($jenisMitra, $tahun, $bulan, $namaKegiatan);
         $terpakai = $this->totalHonorBulan($tahun, $bulan, $excludeAlokasiId);
         $sisa = $maksimal - $terpakai;
         return max(0, $sisa);
@@ -136,9 +137,10 @@ class Mitra extends Model
         int $tahun,
         int $bulan,
         string $jenisMitra = PengaturanHonorMitra::JENIS_PENDATAAN,
-        ?int $excludeAlokasiId = null
+        ?int $excludeAlokasiId = null,
+        ?string $namaKegiatan = null
     ): array {
-        $maksimal = PengaturanHonorMitra::getMaksimalHonor($jenisMitra, $tahun, $bulan);
+        $maksimal = PengaturanHonorMitra::getMaksimalHonor($jenisMitra, $tahun, $bulan, $namaKegiatan);
         $terpakai = $this->totalHonorBulan($tahun, $bulan, $excludeAlokasiId);
         $sisa = max(0, $maksimal - $terpakai);
         $tidakDibayar = $this->totalHonorTidakDibayarBulan($tahun, $bulan, $excludeAlokasiId);

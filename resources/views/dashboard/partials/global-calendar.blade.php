@@ -33,7 +33,7 @@
                     <tr>
                         <th class="py-2.5 px-3 text-center w-12">No</th>
                         <th class="py-2.5 px-3">Nama Pegawai</th>
-                        <th class="py-2.5 px-3">Asal Tim</th>
+                        <th class="py-2.5 px-3">Asal Penugasan</th>
                         <th class="py-2.5 px-3">Tugas / Kegiatan Aktif</th>
                     </tr>
                 </thead>

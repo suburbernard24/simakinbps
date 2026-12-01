@@ -64,10 +64,6 @@
                     <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
-
-            <button type="submit" class="px-3.5 py-2 bg-bps-blue hover:bg-bps-dark text-white rounded-xl text-xs font-bold transition">
-                Filter
-            </button>
         </form>
 
         <span class="text-xs font-bold text-slate-500">

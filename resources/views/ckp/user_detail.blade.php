@@ -69,12 +69,6 @@
                         @endforeach
                     </select>
                 </div>
-
-                <div class="pt-3.5">
-                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
-                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Muat
-                    </button>
-                </div>
             </form>
         </div>
     </div>

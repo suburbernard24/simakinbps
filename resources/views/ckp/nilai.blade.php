@@ -38,7 +38,8 @@
         <!-- Filter Period & Pegawai Form -->
         <form method="GET" action="{{ route('ckp.nilai') }}" class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
             <div>
-                <select name="bulan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="bulan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Bulan</option>
                     @foreach($daftarBulan as $num => $nama)
                         <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
                     @endforeach
@@ -46,7 +47,7 @@
             </div>
 
             <div>
-                <select name="tahun" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                <select name="tahun" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
@@ -54,17 +55,32 @@
             </div>
 
             <div>
-                <select name="user_id" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none max-w-[180px]">
-                    <option value="">Semua Pegawai</option>
+                <select name="user_id" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none max-w-[200px] cursor-pointer">
+                    <option value="">Semua Pegawai Dinilai</option>
                     @foreach($users as $u)
                         <option value="{{ $u->id }}" {{ $selectedUserId == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <button type="submit" class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition shadow-sm">
-                Muat
-            </button>
+            <div>
+                <select name="asal_tim" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Asal Penugasan</option>
+                    @foreach($daftarTim as $tim)
+                        <option value="{{ $tim->nama_tim }}" {{ ($selectedAsalTim ?? '') == $tim->nama_tim ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
+                    <option value="">Semua Jenis</option>
+                    <option value="utama" {{ ($selectedJenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
+                    @if(Auth::user()->isKepala())
+                        <option value="tambahan" {{ ($selectedJenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
+                    @endif
+                </select>
+            </div>
         </form>
     </div>
 
@@ -110,6 +126,7 @@
     </div>
 
     <!-- 1. TABEL PEKERJAAN UTAMA YANG PERLU DINILAI -->
+    @if(empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'utama')
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-50/30">
             <div class="flex items-center gap-3">
@@ -150,7 +167,7 @@
                                     <img src="{{ $task->pegawai->avatar_url }}" class="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div>
                                         <p class="font-bold text-slate-900">{{ $task->pegawai->name }}</p>
-                                        <p class="text-[10px] text-slate-400">{{ $task->pegawai->tim ? $task->pegawai->tim->singkatan : 'Non-Tim' }}</p>
+                                        <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $task->asal_tim ?: ($task->pegawai->tim ? $task->pegawai->tim->singkatan : 'Non-Tim') }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -204,9 +221,10 @@
             </table>
         </div>
     </div>
+    @endif
 
     <!-- 2. TABEL PEKERJAAN TAMBAHAN (Dinilai oleh Kepala BPS) -->
-    @if(Auth::user()->isKepala())
+    @if(Auth::user()->isKepala() && (empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'tambahan'))
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-purple-50/30">
             <div class="flex items-center gap-3">
@@ -247,7 +265,7 @@
                                     <img src="{{ $tmb->pegawai->avatar_url }}" class="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-200">
                                     <div>
                                         <p class="font-bold text-slate-900">{{ $tmb->pegawai->name }}</p>
-                                        <p class="text-[10px] text-slate-400">{{ $tmb->asal_tim }}</p>
+                                        <p class="text-[10px] text-slate-400">Asal Penugasan: {{ $tmb->asal_tim ?: '-' }}</p>
                                     </div>
                                 </div>
                             </td>

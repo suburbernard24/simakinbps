@@ -83,15 +83,25 @@
                             </span>
                         </td>
                         <td class="px-4 py-4">
-                            @if($p->is_active)
-                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                                    <i class="fa-solid fa-circle text-[6px]"></i> Aktif
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold">
-                                    <i class="fa-solid fa-circle text-[6px]"></i> Nonaktif
-                                </span>
-                            @endif
+                            <div class="flex items-center gap-2">
+                                <form method="POST" action="{{ route('admin.pengumuman.toggle', $p->id) }}" class="inline-flex items-center">
+                                    @csrf
+                                    <button type="submit"
+                                            title="{{ $p->is_active ? 'Klik untuk Menonaktifkan' : 'Klik untuk Mengaktifkan' }}"
+                                            class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none {{ $p->is_active ? 'bg-emerald-500' : 'bg-slate-300' }}">
+                                        <span class="pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out {{ $p->is_active ? 'translate-x-4' : 'translate-x-0' }}"></span>
+                                    </button>
+                                </form>
+                                @if($p->is_active)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                                        <i class="fa-solid fa-circle text-[6px]"></i> Aktif
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold">
+                                        <i class="fa-solid fa-circle text-[6px]"></i> Nonaktif
+                                    </span>
+                                @endif
+                            </div>
                         </td>
                         <td class="px-4 py-4 text-[10px] text-slate-500">
                             @if($p->tanggal_mulai || $p->tanggal_selesai)
@@ -108,15 +118,6 @@
                         </td>
                         <td class="px-4 py-4">
                             <div class="flex items-center justify-center gap-1.5">
-                                {{-- Toggle --}}
-                                <form method="POST" action="{{ route('admin.pengumuman.toggle', $p->id) }}" class="inline">
-                                    @csrf
-                                    <button type="submit" title="{{ $p->is_active ? 'Nonaktifkan' : 'Aktifkan' }}"
-                                            class="w-7 h-7 rounded-lg flex items-center justify-center transition-colors
-                                                   {{ $p->is_active ? 'bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-500' : 'bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-600' }}">
-                                        <i class="fa-solid {{ $p->is_active ? 'fa-pause' : 'fa-play' }} text-[10px]"></i>
-                                    </button>
-                                </form>
                                 {{-- Edit --}}
                                 <button @click="openEdit({{ $p->id }}, {{ json_encode($p->judul) }}, {{ json_encode($p->isi) }}, '{{ $p->tipe }}', {{ $p->is_active ? 'true' : 'false' }}, '{{ $p->tanggal_mulai ? $p->tanggal_mulai->format('Y-m-d') : '' }}', '{{ $p->tanggal_selesai ? $p->tanggal_selesai->format('Y-m-d') : '' }}')"
                                         class="w-7 h-7 rounded-lg bg-bps-faint hover:bg-bps-blue hover:text-white text-bps-blue flex items-center justify-center transition-colors" title="Edit">
@@ -203,10 +204,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold mb-1.5">Status</label>
+                            <input type="hidden" name="is_active" value="0">
                             <label class="flex items-center gap-2 cursor-pointer mt-3">
                                 <input type="checkbox" name="is_active" value="1" x-model="form.is_active"
                                        class="w-4 h-4 accent-bps-blue rounded">
-                                <span class="text-xs font-semibold text-slate-700">Aktif</span>
+                                <span class="text-xs font-semibold text-slate-700" x-text="form.is_active ? 'Aktif' : 'Nonaktif'"></span>
                             </label>
                         </div>
                     </div>
