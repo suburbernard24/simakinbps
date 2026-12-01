@@ -68,6 +68,7 @@
             <p class="text-xs text-slate-500 mt-0.5">Kelola akun, role, tim kerja, dan status aktif seluruh pegawai BPS Kabupaten Manggarai</p>
         </div>
 
+        @if(Auth::user()->isAdmin())
         <div class="flex flex-wrap items-center gap-2.5">
             <!-- Tombol Unduh Excel Data Lengkap Pegawai -->
             <a href="{{ route('admin.pegawai.export') }}"
@@ -133,6 +134,11 @@
                 </div>
             </div>
         </div>
+        @else
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200/80 shrink-0">
+            <i class="fa-solid fa-eye text-bps-blue"></i> Mode Lihat Saja
+        </span>
+        @endif
     </div>
 
     <!-- Filter Bar -->
@@ -187,7 +193,9 @@
                         <th class="py-3.5 px-4 min-w-[190px]">Data Rekening</th>
                         <th class="py-3.5 px-4 min-w-[130px]">Keterangan Kendaraan</th>
                         <th class="py-3.5 px-4 text-center min-w-[85px]">Status</th>
+                        @if(Auth::user()->isAdmin())
                         <th class="py-3.5 px-4 text-center min-w-[85px]">Aksi</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -270,10 +278,11 @@
                                                     'tim' => $p->tim ? $p->tim->nama_tim : 'Belum ada tim',
                                                     'pendidikan_terakhir' => $p->pendidikan_terakhir ?: 'Belum diisi',
                                                     'keterangan_kendaraan' => $p->keterangan_kendaraan ?: 'Belum diisi',
-                                                    'nomor_rekening' => $p->nomor_rekening ?: 'Belum diisi',
+                                                    'nomor_rekening' => Auth::user()->isAdmin() ? ($p->nomor_rekening ?: 'Belum diisi') : ($p->nomor_rekening ? $p->nomor_rekening_masked : 'Belum diisi'),
                                                     'nama_rekening' => $p->nama_rekening ?: 'Belum diisi',
                                                     'nama_bank' => $p->nama_bank ?: 'Belum diisi',
                                                     'avatar_url' => $p->avatar_url,
+                                                    'is_admin' => Auth::user()->isAdmin(),
                                                 ]) }})"
                                                 class="p-1.5 rounded-lg text-slate-400 hover:text-bps-blue hover:bg-blue-50 transition shrink-0 cursor-pointer"
                                                 title="Lihat Detail Lengkap Rekening & Data Pelengkap">
@@ -306,6 +315,7 @@
                                     {{ $p->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
+                            @if(Auth::user()->isAdmin())
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="p-2 rounded-lg text-slate-500 hover:text-bps-blue hover:bg-bps-faint transition" title="Edit Pegawai">
@@ -334,10 +344,11 @@
                                     @endif
                                 </div>
                             </td>
+                            @endif
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+                            <td colspan="{{ Auth::user()->isAdmin() ? 9 : 8 }}" class="py-8 text-center text-slate-400 text-xs">
                                 Tidak ada data pegawai yang sesuai filter.
                             </td>
                         </tr>
@@ -353,6 +364,7 @@
         @endif
     </div>
 
+    @if(Auth::user()->isAdmin())
     <!-- Modal Konfirmasi Toggle Status Pegawai -->
     <div x-show="toggleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
          x-transition:enter="transition ease-out duration-200"
@@ -574,6 +586,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     <!-- Modal Detail Data Pelengkap Pegawai -->
     <div x-show="detailPelengkapModal" x-cloak
@@ -660,7 +673,7 @@
                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-200">
                             <span class="font-mono text-sm font-black text-slate-900 tracking-wider select-all" x-text="detailData.nomor_rekening"></span>
                             <button type="button"
-                                    x-show="detailData.nomor_rekening && detailData.nomor_rekening !== 'Belum diisi'"
+                                    x-show="detailData.is_admin && detailData.nomor_rekening && detailData.nomor_rekening !== 'Belum diisi'"
                                     @click="navigator.clipboard.writeText(detailData.nomor_rekening); copied = true; setTimeout(() => copied = false, 2000)"
                                     class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-bps-blue hover:text-white text-[11px] font-bold text-slate-700 transition flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid" :class="copied ? 'fa-check text-emerald-600' : 'fa-copy'"></i>

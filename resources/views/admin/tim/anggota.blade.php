@@ -24,11 +24,17 @@
             </h2>
             <p class="text-xs text-slate-500 mt-0.5">Atur ketua dan anggota tim yang bertugas pada tahun {{ $tahun }}.</p>
         </div>
+        @if(Auth::user()->isAdmin())
         <button @click="modalTambah = true"
                 class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0">
             <i class="fa-solid fa-user-plus"></i>
             <span>Tambah Anggota</span>
         </button>
+        @else
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200/80 shrink-0">
+            <i class="fa-solid fa-eye text-bps-blue"></i> Mode Lihat Saja
+        </span>
+        @endif
     </div>
 
     {{-- Flash messages --}}
@@ -71,7 +77,9 @@
                             <th class="py-3.5 px-6">Nama Pegawai</th>
                             <th class="py-3.5 px-6">NIP</th>
                             <th class="py-3.5 px-6">Jabatan / Role Tim</th>
+                            @if(Auth::user()->isAdmin())
                             <th class="py-3.5 px-6 text-right">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
@@ -99,6 +107,7 @@
                                         </span>
                                     @endif
                                 </td>
+                                @if(Auth::user()->isAdmin())
                                 <td class="py-3.5 px-6 text-right">
                                     <form method="POST" action="{{ route('admin.tim.anggota.update', ['id' => $tim->id]) }}" onsubmit="return confirm('Hapus {{ addslashes($item->user->name) }} dari tim {{ addslashes($tim->nama_tim) }} tahun {{ $tahun }}?');">
                                         @csrf
@@ -111,6 +120,7 @@
                                         </button>
                                     </form>
                                 </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>
@@ -119,6 +129,7 @@
         @endif
     </div>
 
+    @if(Auth::user()->isAdmin())
     {{-- Modal Tambah Anggota --}}
     <div x-show="modalTambah" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="modalTambah = false" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
@@ -162,6 +173,7 @@
             </form>
         </div>
     </div>
+    @endif
 
 </div>
 @endsection

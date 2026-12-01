@@ -57,31 +57,37 @@
                     </button>
                 </form>
 
-                {{-- Tombol Unduh Excel Data Tim --}}
-                <a href="{{ route('admin.tim.export', ['tahun' => $selectedTahun]) }}"
-                   id="btn-export-tim"
-                   class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
-                   title="Unduh data seluruh tim beserta ketua dan anggota tahun {{ $selectedTahun }} (Excel)">
-                    <i class="fa-solid fa-file-excel"></i>
-                    <span>Unduh Excel</span>
-                </a>
+                @if(Auth::user()->isAdmin())
+                    {{-- Tombol Unduh Excel Data Tim --}}
+                    <a href="{{ route('admin.tim.export', ['tahun' => $selectedTahun]) }}"
+                       id="btn-export-tim"
+                       class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+                       title="Unduh data seluruh tim beserta ketua dan anggota tahun {{ $selectedTahun }} (Excel)">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Unduh Excel</span>
+                    </a>
 
-                {{-- Tombol Salin Struktur Tim --}}
-                @if($hasAnyTeams)
-                    <button @click="modalSalin = true"
-                            class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
-                            title="Salin struktur tim dari tahun lain">
-                        <i class="fa-solid fa-copy"></i>
-                        <span>Salin Struktur</span>
+                    {{-- Tombol Salin Struktur Tim --}}
+                    @if($hasAnyTeams)
+                        <button @click="modalSalin = true"
+                                class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0"
+                                title="Salin struktur tim dari tahun lain">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Salin Struktur</span>
+                        </button>
+                    @endif
+
+                    {{-- Tombol Tambah Tim Baru --}}
+                    <button @click="modalTambah = true"
+                            class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Tambah Tim Baru</span>
                     </button>
+                @else
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200/80 shrink-0">
+                        <i class="fa-solid fa-eye text-bps-blue"></i> Mode Lihat Saja
+                    </span>
                 @endif
-
-                {{-- Tombol Tambah Tim Baru --}}
-                <button @click="modalTambah = true"
-                        class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shrink-0">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Tambah Tim Baru</span>
-                </button>
             </div>
         </div>
 
@@ -97,6 +103,7 @@
                         Anda dapat memasukkan tim baru secara manual dengan tombol <strong>Tambah Tim Baru</strong>, atau menyalin struktur dari tahun lain melalui tombol <strong>Salin Struktur</strong>.
                     </p>
                 </div>
+                @if(Auth::user()->isAdmin())
                 <div class="flex items-center gap-2 shrink-0">
                     @if($hasAnyTeams)
                         <button @click="modalSalin = true" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
@@ -107,6 +114,7 @@
                         Tambah Tim
                     </button>
                 </div>
+                @endif
             </div>
         @endif
     </div>
@@ -144,21 +152,23 @@
                             @endif
                         </div>
                         <div class="flex items-center gap-1">
-                            {{-- Tombol Kelola Anggota --}}
+                            {{-- Tombol Lihat / Kelola Anggota --}}
                             <a href="{{ route('admin.tim.anggota', ['id' => $tim->id, 'tahun' => $tim->tahun]) }}"
-                               class="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition" title="Kelola Anggota Tahun {{ $tim->tahun }}">
+                               class="text-slate-400 hover:text-emerald-600 p-1.5 rounded-lg hover:bg-emerald-50 transition" title="{{ Auth::user()->isAdmin() ? 'Kelola Anggota' : 'Lihat Anggota' }} Tahun {{ $tim->tahun }}">
                                 <i class="fa-solid fa-users text-sm"></i>
                             </a>
-                            {{-- Tombol Edit --}}
-                            <button @click="editData = {{ json_encode(array_merge($tim->toArray(), ['jumlah_anggota' => $tim->jumlah_anggota])) }}; modalEdit = true"
-                                    class="text-slate-400 hover:text-bps-blue p-1.5 rounded-lg hover:bg-blue-50 transition" title="Edit Tim">
-                                <i class="fa-solid fa-pen-to-square text-sm"></i>
-                            </button>
-                            {{-- Tombol Hapus --}}
-                            <button @click="hapusData = { id: {{ $tim->id }}, nama: '{{ addslashes($tim->nama_tim) }}', tahun: {{ $tim->tahun }}, jumlah: {{ $tim->jumlah_anggota ?? 0 }} }; modalHapus = true"
-                                    class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Tim">
-                                <i class="fa-solid fa-trash-can text-sm"></i>
-                            </button>
+                            @if(Auth::user()->isAdmin())
+                                {{-- Tombol Edit --}}
+                                <button @click="editData = {{ json_encode(array_merge($tim->toArray(), ['jumlah_anggota' => $tim->jumlah_anggota])) }}; modalEdit = true"
+                                        class="text-slate-400 hover:text-bps-blue p-1.5 rounded-lg hover:bg-blue-50 transition" title="Edit Tim">
+                                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                                </button>
+                                {{-- Tombol Hapus --}}
+                                <button @click="hapusData = { id: {{ $tim->id }}, nama: '{{ addslashes($tim->nama_tim) }}', tahun: {{ $tim->tahun }}, jumlah: {{ $tim->jumlah_anggota ?? 0 }} }; modalHapus = true"
+                                        class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="Hapus Tim">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                            @endif
                         </div>
                     </div>
 
@@ -199,6 +209,7 @@
     </div>
     @endunless
 
+    @if(Auth::user()->isAdmin())
     {{-- ── Modal Tambah Tim ─────────────────────────────────────────────── --}}
     <div x-show="modalTambah" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="modalTambah = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
@@ -416,6 +427,7 @@
             </form>
         </div>
     </div>
+    @endif
 
 </div>
 @endsection
