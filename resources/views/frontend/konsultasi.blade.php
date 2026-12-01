@@ -183,6 +183,173 @@
                 </div>
             @endif
 
+            <!-- 4-Tab Bar: Publikasi, Infografik, Tabel Statistik, Jawaban QnA -->
+            <div class="flex flex-wrap items-center gap-2 mb-6 pb-3 border-b border-slate-200" role="tablist" aria-label="Menu Konsultasi">
+                @php
+                    $konsultasiTabs = [
+                        'publikasi'  => ['label' => 'Publikasi',       'icon' => 'fa-book-open'],
+                        'infografik' => ['label' => 'Infografik',      'icon' => 'fa-image'],
+                        'tabel'      => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
+                        'qna'        => ['label' => 'Jawaban QnA',     'icon' => 'fa-comments'],
+                    ];
+                @endphp
+                @foreach($konsultasiTabs as $tabKey => $tabMeta)
+                    <button type="button"
+                            role="tab"
+                            data-konsultasi-tab="{{ $tabKey }}"
+                            onclick="switchKonsultasiTab('{{ $tabKey }}')"
+                            aria-selected="{{ $activeTab === $tabKey ? 'true' : 'false' }}"
+                            class="konsultasi-tab-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition-colors {{ $activeTab === $tabKey ? 'bg-[#123B63] text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-[#123B63]' }}">
+                        <i class="fa-solid {{ $tabMeta['icon'] }} text-xs" aria-hidden="true"></i>
+                        <span>{{ $tabMeta['label'] }}</span>
+                        @if($tabKey === 'qna')
+                            <span class="px-1.5 py-0.5 rounded text-[10px] tabular-nums {{ $activeTab === 'qna' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $stats['total'] }}</span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+
+            <!-- TAB 1: PUBLIKASI -->
+            <div id="tab-panel-publikasi" class="konsultasi-tab-panel {{ $activeTab === 'publikasi' ? '' : 'hidden' }} space-y-5">
+                <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#123B63]">Katalog Publikasi Resmi BPS Manggarai</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Akses langsung publikasi tahunan, statistik daerah, dan laporan sektoral.</p>
+                        </div>
+                        <a href="{{ route('publikasi') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <span>Buka Halaman Publikasi Lengkap</span>
+                            <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
+                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">Tahunan (DDA)</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Kabupaten Manggarai Dalam Angka</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Publikasi komprehensif geografi, pemerintahan, penduduk, sosial, pertanian, dan PDRB.</p>
+                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
+                                <span>Lihat di Portal BPS</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
+                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">Statistik Daerah</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Statistik Daerah Kabupaten Manggarai</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Ulasan ringkas dan analisis deskriptif indikator pembangunan strategis daerah.</p>
+                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
+                                <span>Lihat di Portal BPS</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
+                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">PDRB &amp; Ekonomi</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">PDRB Menurut Lapangan Usaha</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Data pertumbuhan ekonomi, struktur PDRB ADHB/ADHK, dan distribusi sektoral.</p>
+                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
+                                <span>Lihat di Portal BPS</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: INFOGRAFIK -->
+            <div id="tab-panel-infografik" class="konsultasi-tab-panel {{ $activeTab === 'infografik' ? '' : 'hidden' }} space-y-5">
+                <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#123B63]">Infografis Statistik Terbaru</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Ringkasan visual indikator terpilih Kabupaten Manggarai.</p>
+                        </div>
+                        <a href="https://manggaraikab.bps.go.id/id/infographic" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <span>Portal Infografis BPS</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        @forelse($infografisList as $info)
+                            <div class="rounded-xl border border-slate-200 overflow-hidden bg-[#F4F7FA]/50 flex flex-col justify-between">
+                                @if($info->image_url)
+                                    <div class="h-44 bg-[#123B63] overflow-hidden">
+                                        <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" class="w-full h-full object-cover">
+                                    </div>
+                                @else
+                                    <div class="h-44 bg-gradient-to-br {{ $info->bg_gradient ?: 'from-blue-600 to-indigo-700' }} text-white p-4 flex flex-col justify-between">
+                                        <span class="text-[10px] font-bold tracking-wider">BPS MANGGARAI</span>
+                                        <h3 class="text-sm font-extrabold leading-snug">{{ $info->judul }}</h3>
+                                        <span class="text-[10px] text-white/80">{{ $info->tahun ?: date('Y') }}</span>
+                                    </div>
+                                @endif
+                                <div class="p-4 bg-white flex items-center justify-between gap-2 border-t border-slate-100">
+                                    <span class="text-xs font-semibold text-[#123B63] line-clamp-1">{{ $info->judul }}</span>
+                                    <a href="{{ $info->link_url ?: 'https://manggaraikab.bps.go.id/id/infographic' }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#1E5B91] hover:underline shrink-0">Lihat</a>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="col-span-full py-8 text-center text-xs text-slate-500">
+                                Belum ada infografis aktif. Kunjungi <a href="https://manggaraikab.bps.go.id/id/infographic" target="_blank" rel="noopener noreferrer" class="text-[#1E5B91] font-semibold hover:underline">Portal Infografis BPS Manggarai</a>.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: TABEL STATISTIK -->
+            <div id="tab-panel-tabel" class="konsultasi-tab-panel {{ $activeTab === 'tabel' ? '' : 'hidden' }} space-y-5">
+                <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-[#123B63]">Tabel Statistik &amp; Indikator Utama</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Ringkasan indikator makro dan tautan tabel dinamis resmi BPS Kabupaten Manggarai.</p>
+                        </div>
+                        <a href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <span>Buka Tabel Dinamis BPS</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+                            <thead class="bg-[#F4F7FA] text-[#123B63] font-bold uppercase text-[10px] border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3.5 w-12 text-center">No</th>
+                                    <th class="p-3.5">Indikator Statistik</th>
+                                    <th class="p-3.5">Nilai</th>
+                                    <th class="p-3.5">Satuan / Periode</th>
+                                    <th class="p-3.5 text-center">Tautan</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @forelse($indikatorList as $idx => $ind)
+                                    <tr class="hover:bg-slate-50/70">
+                                        <td class="p-3.5 text-center text-slate-500 font-semibold">{{ $idx + 1 }}</td>
+                                        <td class="p-3.5 font-bold text-[#123B63]">{{ $ind->judul }}</td>
+                                        <td class="p-3.5 font-extrabold text-[#1E5B91] tabular-nums">{{ $ind->nilai }}</td>
+                                        <td class="p-3.5 text-slate-600">{{ trim(($ind->satuan ?? '') . ' ' . ($ind->periode ?? '')) ?: '-' }}</td>
+                                        <td class="p-3.5 text-center">
+                                            <a href="{{ $ind->link_url ?: 'https://manggaraikab.bps.go.id/id/statistics-table' }}" target="_blank" rel="noopener noreferrer" class="text-[#1E5B91] font-semibold hover:underline">Buka</a>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="p-6 text-center text-slate-500">
+                                            Data tabel statistik lengkap tersedia di <a href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer" class="text-[#1E5B91] font-semibold hover:underline">Portal Tabel Statistik BPS Manggarai</a>.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: JAWABAN QnA (STACK OVERFLOW STYLE) -->
+            <div id="tab-panel-qna" class="konsultasi-tab-panel {{ $activeTab === 'qna' ? '' : 'hidden' }}">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Left / Main Q&A Column -->
                 <div class="lg:col-span-8 space-y-4">
@@ -369,9 +536,36 @@
                     </div>
                 </aside>
             </div>
+            </div><!-- END TAB 4: JAWABAN QnA -->
         </div>
     </section>
 </main>
+
+<script>
+function switchKonsultasiTab(tabKey) {
+    document.querySelectorAll('.konsultasi-tab-panel').forEach(function (el) {
+        el.classList.add('hidden');
+    });
+    const activePanel = document.getElementById('tab-panel-' + tabKey);
+    if (activePanel) {
+        activePanel.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.konsultasi-tab-btn').forEach(function (btn) {
+        const isSelected = btn.getAttribute('data-konsultasi-tab') === tabKey;
+        btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+        if (isSelected) {
+            btn.className = 'konsultasi-tab-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-[#123B63] text-white shadow-xs';
+        } else {
+            btn.className = 'konsultasi-tab-btn inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-lg text-xs sm:text-sm font-semibold transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-[#123B63]';
+        }
+    });
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tabKey);
+    window.history.replaceState({}, '', url);
+}
+</script>
 
 <!-- Modal Ajukan Pertanyaan -->
 <div id="modal-tanya" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-tanya-title">

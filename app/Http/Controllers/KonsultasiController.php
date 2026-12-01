@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\FrontendIndikator;
+use App\Models\FrontendInfografis;
 use App\Models\KonsultasiAnswer;
 use App\Models\KonsultasiQuestion;
 use Illuminate\Http\Request;
@@ -18,6 +20,11 @@ class KonsultasiController extends Controller
 
     public function index(Request $request)
     {
+        $activeTab = $request->query('tab', 'qna');
+        if (!in_array($activeTab, ['publikasi', 'infografik', 'tabel', 'qna'], true)) {
+            $activeTab = 'qna';
+        }
+
         $search   = trim((string) $request->query('q', ''));
         $kategori = trim((string) $request->query('kategori', ''));
         $filter   = trim((string) $request->query('filter', 'terbaru'));
@@ -60,13 +67,19 @@ class KonsultasiController extends Controller
             'total_jawaban'  => KonsultasiAnswer::count(),
         ];
 
+        $infografisList = FrontendInfografis::where('is_active', true)->orderBy('urutan')->take(9)->get();
+        $indikatorList  = FrontendIndikator::where('is_active', true)->orderBy('urutan')->get();
+
         return view('frontend.konsultasi', [
-            'questions'    => $questions,
-            'stats'        => $stats,
-            'kategoriList' => self::KATEGORI_LIST,
-            'search'       => $search,
-            'kategori'     => $kategori,
-            'filter'       => $filter,
+            'activeTab'      => $activeTab,
+            'questions'      => $questions,
+            'stats'          => $stats,
+            'kategoriList'   => self::KATEGORI_LIST,
+            'infografisList' => $infografisList,
+            'indikatorList'  => $indikatorList,
+            'search'         => $search,
+            'kategori'       => $kategori,
+            'filter'         => $filter,
         ]);
     }
 
