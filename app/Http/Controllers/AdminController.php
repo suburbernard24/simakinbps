@@ -1195,7 +1195,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'judul'       => 'required|string|max:255',
-            'kategori'    => 'required|string|max:100',
+            'kategori'    => 'nullable|string|max:100',
             'badge_text'  => 'nullable|string|max:100',
             'bg_gradient' => 'nullable|string|max:100',
             'sumber'      => 'nullable|string|max:255',
@@ -1224,10 +1224,12 @@ class AdminController extends Controller
             }
         }
 
+        $kategori = strtolower($request->input('kategori') ?: 'umum');
+
         FrontendInfografis::create([
             'judul'       => $request->judul,
-            'kategori'    => strtolower($request->kategori),
-            'badge_text'  => $request->badge_text ?: strtoupper('STATISTIK ' . $request->kategori),
+            'kategori'    => $kategori,
+            'badge_text'  => $request->badge_text ?: strtoupper('STATISTIK ' . $kategori),
             'bg_gradient' => $request->bg_gradient ?: 'from-blue-600 to-indigo-700',
             'data_points' => !empty($dataPoints) ? json_encode($dataPoints) : null,
             'sumber'      => $request->sumber ?: 'BPS Kabupaten Manggarai',
@@ -1248,7 +1250,7 @@ class AdminController extends Controller
 
         $request->validate([
             'judul'       => 'required|string|max:255',
-            'kategori'    => 'required|string|max:100',
+            'kategori'    => 'nullable|string|max:100',
             'badge_text'  => 'nullable|string|max:100',
             'bg_gradient' => 'nullable|string|max:100',
             'sumber'      => 'nullable|string|max:255',
@@ -1281,7 +1283,7 @@ class AdminController extends Controller
 
         $info->update([
             'judul'       => $request->judul,
-            'kategori'    => strtolower($request->kategori),
+            'kategori'    => $request->filled('kategori') ? strtolower($request->kategori) : $info->kategori,
             'badge_text'  => $request->badge_text ?: $info->badge_text,
             'bg_gradient' => $request->bg_gradient ?: $info->bg_gradient,
             'data_points' => !empty($dataPoints) ? json_encode($dataPoints) : $info->data_points,

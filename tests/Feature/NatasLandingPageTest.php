@@ -91,7 +91,7 @@ class NatasLandingPageTest extends TestCase
         $response->assertStatus(200);
 
         // Infografis 6 Kotak
-        $response->assertSee('Infografis 6 Data Utama &amp; Terbaru', false);
+        $response->assertSee('Infografis Terbaru', false);
 
         // Kutipan / Quote
         $response->assertSee('Kutipan Inspiratif &amp; Integritas Data', false);

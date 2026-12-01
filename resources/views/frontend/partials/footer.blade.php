@@ -6,8 +6,10 @@
             <!-- Col 1: Identity (4 cols) -->
             <div class="lg:col-span-4 space-y-4">
                 <div>
-                    <a href="{{ url('/') }}" class="inline-block bg-white px-2.5 py-1.5 rounded-md hover:opacity-95 transition-opacity">
+                    <a href="{{ url('/') }}" class="inline-flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-md hover:opacity-95 transition-opacity">
                         <img src="{{ $logoNatas ?? asset('images/LogoFE_natas.webp') }}" alt="{{ $brandName ?? 'NATAS BPS MANGGARAI' }}" width="150" height="34" loading="lazy" decoding="async" class="h-8 w-auto max-w-[180px] object-contain">
+                        <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
+                        <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="28" height="34" loading="lazy" decoding="async" class="h-7 w-auto object-contain">
                     </a>
                     <p class="text-xs text-slate-300 mt-3 leading-relaxed">
                         <strong>{{ $brandName ?? 'NATAS BPS MANGGARAI' }}</strong> ({{ $brandSub ?? 'Navigasi Akses Terpadu Layanan Statistik BPS Manggarai' }}): Portal resmi penyebarluasan data statistik dan layanan publik BPS Kabupaten Manggarai.

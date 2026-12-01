@@ -513,102 +513,102 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                @forelse($infografis as $info)
-                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between">
-                    <div>
-                        @if($info->image_url)
-                        <div class="h-44 relative bg-slate-900 overflow-hidden">
-                            <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" class="w-full h-full object-cover">
-                            @if($info->badge_text)
-                            <span class="absolute top-2 right-2 bg-black/60 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">{{ $info->badge_text }}</span>
-                            @endif
-                        </div>
-                        @else
-                        <div class="h-44 bg-gradient-to-br {{ $info->bg_gradient ?: 'from-blue-600 to-indigo-700' }} text-white p-4 flex flex-col justify-between">
-                            <div class="flex items-center justify-between text-[10px]">
-                                <span class="font-bold tracking-wider">BPS MANGGARAI</span>
-                                <span class="bg-black/20 px-2 py-0.5 rounded">{{ $info->badge_text ?: strtoupper($info->kategori) }}</span>
-                            </div>
-                            <div class="text-center my-auto">
-                                <h4 class="font-extrabold text-xs uppercase leading-tight">{{ $info->judul }}</h4>
-                                @if(!empty($info->data_points_array))
-                                <div class="mt-2 bg-white/10 rounded p-1.5 text-[10px] text-left max-w-[200px] mx-auto">
-                                    @foreach(array_slice($info->data_points_array, 0, 2) as $dp)
-                                    <div class="flex justify-between"><span>{{ $dp['label'] ?? '' }}</span><span class="font-bold">{{ $dp['value'] ?? '' }}</span></div>
-                                    @endforeach
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
+                    <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
+                        <tr>
+                            <th class="p-3.5 w-14 text-center">No</th>
+                            <th class="p-3.5 min-w-[280px]">Infografis</th>
+                            <th class="p-3.5 w-36">Kategori</th>
+                            <th class="p-3.5 text-center w-24">Status</th>
+                            <th class="p-3.5 text-center w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($infografis as $idx => $info)
+                        @php
+                            $dpArr = $info->data_points_array;
+                            $dp1Label = $dpArr[0]['label'] ?? '';
+                            $dp1Val   = $dpArr[0]['value'] ?? '';
+                            $dp2Label = $dpArr[1]['label'] ?? '';
+                            $dp2Val   = $dpArr[1]['value'] ?? '';
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="p-3.5 text-center font-semibold text-slate-500">{{ $idx + 1 }}</td>
+                            <td class="p-3.5">
+                                <div class="flex items-center gap-3">
+                                    @if($info->image_url)
+                                    <div class="w-16 h-11 rounded-lg border border-slate-200 overflow-hidden bg-slate-900 shrink-0">
+                                        <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" class="w-full h-full object-cover">
+                                    </div>
+                                    @else
+                                    <div class="w-16 h-11 rounded-lg bg-gradient-to-br {{ $info->bg_gradient ?: 'from-blue-600 to-indigo-700' }} text-white p-1.5 flex items-center justify-center text-center shrink-0">
+                                        <span class="text-[8px] font-extrabold uppercase leading-tight line-clamp-2">{{ $info->judul }}</span>
+                                    </div>
+                                    @endif
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 leading-tight">{{ $info->judul }}</div>
+                                        <div class="text-[11px] text-slate-500 font-mono truncate max-w-md mt-0.5">{{ $info->link_url ?: '-' }}</div>
+                                    </div>
                                 </div>
-                                @endif
-                            </div>
-                            <div class="flex justify-between text-[9px] text-white/80 border-t border-white/20 pt-1">
-                                <span>{{ $info->sumber ?: 'BPS Manggarai' }}</span>
-                                <span>{{ $info->tahun ?: '-' }}</span>
-                            </div>
-                        </div>
-                        @endif
-
-                        <div class="p-4 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
+                            </td>
+                            <td class="p-3.5">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase bg-blue-50 text-blue-700">{{ $info->kategori }}</span>
-                                @if($info->is_active)
-                                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">Aktif</span>
-                                @else
-                                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold text-slate-400 bg-slate-100">Nonaktif</span>
+                                @if($info->badge_text)
+                                <div class="text-[10px] text-slate-400 mt-1">{{ $info->badge_text }}</div>
                                 @endif
-                            </div>
-                            <h4 class="text-xs font-bold text-slate-900 line-clamp-1">{{ $info->judul }}</h4>
-                            <p class="text-[11px] text-slate-500 font-mono truncate">Link: {{ $info->link_url ?: '-' }}</p>
-                        </div>
-                    </div>
+                            </td>
+                            <td class="p-3.5 text-center">
+                                @if($info->is_active)
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">Aktif</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-500 bg-slate-100">Nonaktif</span>
+                                @endif
+                            </td>
+                            <td class="p-3.5 text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button type="button" 
+                                        @click="infografisEditData = { 
+                                            id: '{{ $info->id }}', 
+                                            judul: '{{ addslashes($info->judul) }}', 
+                                            kategori: '{{ addslashes($info->kategori) }}', 
+                                            badge_text: '{{ addslashes($info->badge_text ?? '') }}', 
+                                            bg_gradient: '{{ addslashes($info->bg_gradient ?? 'from-blue-600 to-indigo-700') }}', 
+                                            icon: '{{ addslashes($info->icon ?? 'chart-simple') }}', 
+                                            data_point_label_1: '{{ addslashes($dp1Label) }}', 
+                                            data_point_val_1: '{{ addslashes($dp1Val) }}', 
+                                            data_point_label_2: '{{ addslashes($dp2Label) }}', 
+                                            data_point_val_2: '{{ addslashes($dp2Val) }}', 
+                                            sumber: '{{ addslashes($info->sumber ?? '') }}', 
+                                            tahun: '{{ addslashes($info->tahun ?? '') }}', 
+                                            link_url: '{{ addslashes($info->link_url ?? '') }}', 
+                                            urutan: {{ $info->urutan }}, 
+                                            is_active: {{ $info->is_active ? 1 : 0 }} 
+                                        }; modalInfografisEdit = true" 
+                                        title="Edit Infografis" 
+                                        class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
 
-                    <div class="p-4 pt-0 border-t border-slate-100 flex items-center justify-between mt-2">
-                        <span class="text-[10px] text-slate-400 font-bold">Urutan: {{ $info->urutan }}</span>
-                        <div class="flex items-center gap-1.5">
-                            @php
-                                $dpArr = $info->data_points_array;
-                                $dp1Label = $dpArr[0]['label'] ?? '';
-                                $dp1Val   = $dpArr[0]['value'] ?? '';
-                                $dp2Label = $dpArr[1]['label'] ?? '';
-                                $dp2Val   = $dpArr[1]['value'] ?? '';
-                            @endphp
-                            <button type="button" 
-                                @click="infografisEditData = { 
-                                    id: '{{ $info->id }}', 
-                                    judul: '{{ addslashes($info->judul) }}', 
-                                    kategori: '{{ addslashes($info->kategori) }}', 
-                                    badge_text: '{{ addslashes($info->badge_text ?? '') }}', 
-                                    bg_gradient: '{{ addslashes($info->bg_gradient ?? 'from-blue-600 to-indigo-700') }}', 
-                                    icon: '{{ addslashes($info->icon ?? 'chart-simple') }}', 
-                                    data_point_label_1: '{{ addslashes($dp1Label) }}', 
-                                    data_point_val_1: '{{ addslashes($dp1Val) }}', 
-                                    data_point_label_2: '{{ addslashes($dp2Label) }}', 
-                                    data_point_val_2: '{{ addslashes($dp2Val) }}', 
-                                    sumber: '{{ addslashes($info->sumber ?? '') }}', 
-                                    tahun: '{{ addslashes($info->tahun ?? '') }}', 
-                                    link_url: '{{ addslashes($info->link_url ?? '') }}', 
-                                    urutan: {{ $info->urutan }}, 
-                                    is_active: {{ $info->is_active ? 1 : 0 }} 
-                                }; modalInfografisEdit = true" 
-                                title="Edit Infografis" 
-                                class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
-                                <i class="fa-solid fa-pen-to-square text-xs"></i>
-                            </button>
-
-                            <form method="POST" action="{{ route('admin.frontend.infografis.destroy', $info->id) }}" onsubmit="return confirm('Hapus infografis {{ addslashes($info->judul) }}?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" title="Hapus Infografis" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
-                                    <i class="fa-solid fa-trash-can text-xs"></i>
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                @empty
-                <div class="col-span-full p-8 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                    Belum ada infografis. Klik "+ Tambah Infografis Baru" untuk menambahkan infografis baru.
-                </div>
-                @endforelse
+                                    <form method="POST" action="{{ route('admin.frontend.infografis.destroy', $info->id) }}" onsubmit="return confirm('Hapus infografis {{ addslashes($info->judul) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus Infografis" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-slate-400">
+                                Belum ada infografis. Klik "+ Tambah Infografis Baru" untuk menambahkan infografis baru.
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -635,62 +635,77 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                @forelse($quotes as $q)
-                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
-                    <div class="space-y-4">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-14 h-14 rounded-full border-2 border-purple-200 overflow-hidden bg-slate-100 shrink-0">
-                                <img src="{{ $q->foto_url }}" alt="{{ $q->nama }}" class="w-full h-full object-cover">
-                            </div>
-                            <div>
-                                <h4 class="text-sm font-extrabold text-slate-900 leading-tight">{{ $q->nama }}</h4>
-                                <p class="text-[11px] text-purple-700 font-bold uppercase mt-0.5">{{ $q->jabatan }}</p>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span class="text-[10px] text-slate-400 font-bold">Urutan: {{ $q->urutan }}</span>
-                                    @if($q->is_active)
-                                    <span class="px-1.5 py-0.2 rounded text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">Aktif</span>
-                                    @else
-                                    <span class="px-1.5 py-0.2 rounded text-[10px] font-bold text-slate-400 bg-slate-100">Nonaktif</span>
-                                    @endif
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
+                    <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
+                        <tr>
+                            <th class="p-3.5 w-14 text-center">No</th>
+                            <th class="p-3.5 min-w-[200px]">Tokoh &amp; Jabatan</th>
+                            <th class="p-3.5 min-w-[280px]">Kutipan</th>
+                            <th class="p-3.5 text-center w-24">Status</th>
+                            <th class="p-3.5 text-center w-24">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($quotes as $idx => $q)
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="p-3.5 text-center font-semibold text-slate-500">{{ $idx + 1 }}</td>
+                            <td class="p-3.5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full border border-slate-200 overflow-hidden bg-slate-100 shrink-0">
+                                        <img src="{{ $q->foto_url }}" alt="{{ $q->nama }}" class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 leading-tight">{{ $q->nama }}</div>
+                                        <div class="text-[11px] text-purple-700 font-semibold mt-0.5">{{ $q->jabatan }}</div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
+                            </td>
+                            <td class="p-3.5 text-slate-600 italic leading-relaxed">
+                                “{{ $q->quote }}”
+                            </td>
+                            <td class="p-3.5 text-center">
+                                @if($q->is_active)
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200">Aktif</span>
+                                @else
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold text-slate-500 bg-slate-100">Nonaktif</span>
+                                @endif
+                            </td>
+                            <td class="p-3.5 text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button type="button" 
+                                        @click="quoteEditData = { 
+                                            id: '{{ $q->id }}', 
+                                            nama: '{{ addslashes($q->nama) }}', 
+                                            jabatan: '{{ addslashes($q->jabatan ?? '') }}', 
+                                            quote: '{{ addslashes($q->quote) }}', 
+                                            urutan: {{ $q->urutan }}, 
+                                            is_active: {{ $q->is_active ? 1 : 0 }} 
+                                        }; modalQuoteEdit = true" 
+                                        title="Edit Quote" 
+                                        class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
 
-                        <blockquote class="text-xs text-slate-600 italic bg-slate-50 rounded-xl p-3 border border-slate-100 leading-relaxed">
-                            "{{ $q->quote }}"
-                        </blockquote>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-1.5 mt-4">
-                        <button type="button" 
-                            @click="quoteEditData = { 
-                                id: '{{ $q->id }}', 
-                                nama: '{{ addslashes($q->nama) }}', 
-                                jabatan: '{{ addslashes($q->jabatan ?? '') }}', 
-                                quote: '{{ addslashes($q->quote) }}', 
-                                urutan: {{ $q->urutan }}, 
-                                is_active: {{ $q->is_active ? 1 : 0 }} 
-                            }; modalQuoteEdit = true" 
-                            title="Edit Quote" 
-                            class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
-                            <i class="fa-solid fa-pen-to-square text-xs"></i>
-                        </button>
-
-                        <form method="POST" action="{{ route('admin.frontend.quotes.destroy', $q->id) }}" onsubmit="return confirm('Hapus quote dari {{ addslashes($q->nama) }}?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" title="Hapus Quote" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-                @empty
-                <div class="col-span-full p-8 text-center text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                    Belum ada quote terdaftar. Klik "+ Tambah Quote Baru" untuk menambahkan kutipan pimpinan.
-                </div>
-                @endforelse
+                                    <form method="POST" action="{{ route('admin.frontend.quotes.destroy', $q->id) }}" onsubmit="return confirm('Hapus quote dari {{ addslashes($q->nama) }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" title="Hapus Quote" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
+                                            <i class="fa-solid fa-trash-can text-xs"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="p-8 text-center text-slate-400">
+                                Belum ada quote terdaftar. Klik "+ Tambah Quote Baru" untuk menambahkan kutipan pimpinan.
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
@@ -946,24 +961,6 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Infografis *</label>
                     <input type="text" name="judul" required placeholder="Contoh: Transportasi Darat Manggarai" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 font-semibold">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori Filter *</label>
-                        <select name="kategori" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white">
-                            <option value="transportasi">Transportasi</option>
-                            <option value="ekonomi">Ekonomi & PDRB</option>
-                            <option value="pertanian">Pertanian ST2023</option>
-                            <option value="sosial">Sosial & Pendidikan</option>
-                            <option value="demografi">Demografi & Gender</option>
-                            <option value="pariwisata">Pariwisata</option>
-                            <option value="umum">Umum</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Badge Text</label>
-                        <input type="text" name="badge_text" placeholder="Contoh: STATISTIK TRANSPORTASI" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-                </div>
 
                 <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                     <span class="text-[11px] font-extrabold uppercase text-slate-700 block">Tampilan Visual Kartu (CSS Gradient)</span>
@@ -997,29 +994,6 @@
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Atau Upload Gambar Poster Infografis (Opsional)</label>
                         <input type="file" name="image" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 cursor-pointer">
                         <p class="text-[10px] text-slate-400 mt-0.5">Jika diupload, kartu akan menampilkan poster gambar ini.</p>
-                    </div>
-                </div>
-
-                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                    <span class="text-[11px] font-extrabold uppercase text-slate-700 block">Titik Data Sorotan (Highlight Data Points)</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" name="data_point_label_1" placeholder="Label 1 (contoh: Sepeda Motor)" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200">
-                        <input type="text" name="data_point_val_1" placeholder="Nilai 1 (contoh: 78,4%)" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 font-bold">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" name="data_point_label_2" placeholder="Label 2 (contoh: Mobil Penumpang)" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200">
-                        <input type="text" name="data_point_val_2" placeholder="Nilai 2 (contoh: 14,2%)" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 font-bold">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sumber Data</label>
-                        <input type="text" name="sumber" placeholder="Contoh: Kepolisian & Dishub" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tahun / Keterangan</label>
-                        <input type="text" name="tahun" placeholder="Contoh: Tahun 2024" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
                     </div>
                 </div>
 
@@ -1060,24 +1034,6 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Infografis *</label>
                     <input type="text" name="judul" required x-model="infografisEditData.judul" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 font-semibold">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori Filter *</label>
-                        <select name="kategori" required x-model="infografisEditData.kategori" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white">
-                            <option value="transportasi">Transportasi</option>
-                            <option value="ekonomi">Ekonomi & PDRB</option>
-                            <option value="pertanian">Pertanian ST2023</option>
-                            <option value="sosial">Sosial & Pendidikan</option>
-                            <option value="demografi">Demografi & Gender</option>
-                            <option value="pariwisata">Pariwisata</option>
-                            <option value="umum">Umum</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Badge Text</label>
-                        <input type="text" name="badge_text" x-model="infografisEditData.badge_text" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-                </div>
 
                 <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
                     <span class="text-[11px] font-extrabold uppercase text-slate-700 block">Tampilan Visual Kartu (CSS Gradient)</span>
@@ -1110,29 +1066,6 @@
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">Ganti Gambar Poster (Opsional)</label>
                         <input type="file" name="image" accept="image/*" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 cursor-pointer">
-                    </div>
-                </div>
-
-                <div class="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                    <span class="text-[11px] font-extrabold uppercase text-slate-700 block">Titik Data Sorotan (Highlight Data Points)</span>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" name="data_point_label_1" x-model="infografisEditData.data_point_label_1" placeholder="Label 1" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200">
-                        <input type="text" name="data_point_val_1" x-model="infografisEditData.data_point_val_1" placeholder="Nilai 1" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 font-bold">
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <input type="text" name="data_point_label_2" x-model="infografisEditData.data_point_label_2" placeholder="Label 2" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200">
-                        <input type="text" name="data_point_val_2" x-model="infografisEditData.data_point_val_2" placeholder="Nilai 2" class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 font-bold">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Sumber Data</label>
-                        <input type="text" name="sumber" x-model="infografisEditData.sumber" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tahun / Keterangan</label>
-                        <input type="text" name="tahun" x-model="infografisEditData.tahun" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
                     </div>
                 </div>
 

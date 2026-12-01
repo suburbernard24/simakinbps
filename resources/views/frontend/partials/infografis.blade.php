@@ -2,10 +2,10 @@
 <section class="reveal-on-scroll py-14 sm:py-18 bg-white border-b border-slate-200/80" data-purpose="infographics" id="infografis">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
                 <h2 class="text-2xl sm:text-3xl font-bold text-[#123B63] tracking-tight">
-                    Infografis 6 Data Utama &amp; Terbaru
+                    Infografis Terbaru
                 </h2>
                 <p class="text-slate-500 text-xs sm:text-sm mt-1">
                     Ringkasan visual data statistik pilihan Kabupaten Manggarai.
@@ -16,25 +16,6 @@
                 <span>Lihat Semua Infografis</span>
                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
             </a>
-        </div>
-
-        <!-- Categories Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-2 mb-8">
-            <button type="button" onclick="filterInfografis('semua', this)" class="info-filter-btn px-4 py-2 min-h-[38px] rounded-lg text-xs font-semibold bg-[#123B63] text-white transition-colors">
-                Semua Infografis (6)
-            </button>
-            <button type="button" onclick="filterInfografis('ekonomi', this)" class="info-filter-btn px-4 py-2 min-h-[38px] rounded-lg text-xs font-medium bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-colors">
-                Ekonomi &amp; PDRB
-            </button>
-            <button type="button" onclick="filterInfografis('sosial', this)" class="info-filter-btn px-4 py-2 min-h-[38px] rounded-lg text-xs font-medium bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-colors">
-                Sosial &amp; Kemiskinan
-            </button>
-            <button type="button" onclick="filterInfografis('pertanian', this)" class="info-filter-btn px-4 py-2 min-h-[38px] rounded-lg text-xs font-medium bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-colors">
-                Pertanian &amp; Sensus
-            </button>
-            <button type="button" onclick="filterInfografis('transportasi', this)" class="info-filter-btn px-4 py-2 min-h-[38px] rounded-lg text-xs font-medium bg-[#F4F7FA] text-slate-700 hover:bg-slate-200/70 transition-colors">
-                Transportasi &amp; Wilayah
-            </button>
         </div>
 
         @php
