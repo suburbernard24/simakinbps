@@ -640,27 +640,6 @@
                 </div>
 
                 <div>
-                    <p class="px-3 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-2">Kepegawaian &amp; Tim</p>
-                    <nav class="space-y-1">
-                        <a href="{{ route('admin.pegawai.index') }}"
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group {{ request()->routeIs('admin.pegawai.*') ? 'nav-item-active' : 'text-slate-600 dark:text-slate-300 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                            <div class="w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.pegawai.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
-                                <i class="fa-solid fa-users-gear text-xs"></i>
-                            </div>
-                            <span>Kelola Pegawai</span>
-                        </a>
-
-                        <a href="{{ route('admin.tim.index') }}"
-                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group {{ request()->routeIs('admin.tim.*') ? 'nav-item-active' : 'text-slate-600 dark:text-slate-300 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                            <div class="w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.tim.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
-                                <i class="fa-solid fa-sitemap text-xs"></i>
-                            </div>
-                            <span>Kelola Tim BPS</span>
-                        </a>
-                    </nav>
-                </div>
-
-                <div>
                     <p class="px-3 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-2">Kinerja Pegawai</p>
                     <nav class="space-y-1">
                         
@@ -872,6 +851,27 @@
                             </div>
                         </div>
                     @endif
+                </div>
+
+                <div>
+                    <p class="px-3 text-[10px] font-extrabold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-2">Kepegawaian &amp; Tim</p>
+                    <nav class="space-y-1">
+                        <a href="{{ route('admin.pegawai.index') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group {{ request()->routeIs('admin.pegawai.*') ? 'nav-item-active' : 'text-slate-600 dark:text-slate-300 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.pegawai.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
+                                <i class="fa-solid fa-users-gear text-xs"></i>
+                            </div>
+                            <span>Data Pegawai</span>
+                        </a>
+
+                        <a href="{{ route('admin.tim.index') }}"
+                           class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group {{ request()->routeIs('admin.tim.*') ? 'nav-item-active' : 'text-slate-600 dark:text-slate-300 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+                            <div class="w-7 h-7 rounded-lg flex items-center justify-center {{ request()->routeIs('admin.tim.*') ? 'text-white' : 'text-slate-400 dark:text-slate-500 group-hover:text-bps-blue' }}">
+                                <i class="fa-solid fa-sitemap text-xs"></i>
+                            </div>
+                            <span>Data Tim Kerja</span>
+                        </a>
+                    </nav>
                 </div>
             @endif
 
