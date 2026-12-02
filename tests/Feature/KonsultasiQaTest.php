@@ -23,7 +23,7 @@ class KonsultasiQaTest extends TestCase
         $response->assertSee('Jawaban QnA');
     }
 
-    public function test_visitor_can_ask_view_vote_and_answer_question(): void
+    public function test_visitor_can_ask_view_vote_and_cannot_answer_without_login(): void
     {
         $postRes = $this->post('/konsultasi', [
             'judul'            => 'Dimana mengunduh data PDRB Manggarai 2024?',
@@ -39,20 +39,35 @@ class KonsultasiQaTest extends TestCase
         $showRes = $this->get(route('konsultasi.show', $question->id));
         $showRes->assertStatus(200);
         $showRes->assertSee('Dimana mengunduh data PDRB Manggarai 2024?');
+        $showRes->assertSee('Jawaban Diberikan oleh Admin BPS');
         $this->assertEquals(1, $question->fresh()->views);
 
         $this->post(route('konsultasi.vote', $question->id), ['direction' => 'up']);
         $this->assertEquals(1, $question->fresh()->votes);
 
-        $ansRes = $this->post(route('konsultasi.answer', $question->id), [
-            'penjawab_nama' => 'Maria',
-            'isi'           => 'Silakan cek menu Publikasi -> PDRB Kabupaten Manggarai Menurut Lapangan Usaha.',
+        // Guest cannot post answers
+        $guestAnsRes = $this->post(route('konsultasi.answer', $question->id), [
+            'isi' => 'Coba jawab sebagai tamu.',
         ]);
-        $ansRes->assertRedirect(route('konsultasi.show', $question->id));
+        $guestAnsRes->assertRedirect(route('login'));
+        $this->assertEquals(0, KonsultasiAnswer::count());
+
+        // Admin can answer via admin panel
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminIndex = $this->actingAs($admin)->get(route('admin.konsultasi.index'));
+        $adminIndex->assertStatus(200);
+        $adminIndex->assertSee('Dimana mengunduh data PDRB Manggarai 2024?');
+
+        $adminAnsRes = $this->actingAs($admin)->post(route('admin.konsultasi.answer', $question->id), [
+            'isi' => 'Silakan cek menu Publikasi -> PDRB Kabupaten Manggarai Menurut Lapangan Usaha.',
+        ]);
+        $adminAnsRes->assertRedirect(route('admin.konsultasi.index'));
         $this->assertDatabaseHas('konsultasi_answers', [
             'question_id'   => $question->id,
-            'penjawab_nama' => 'Maria',
+            'penjawab_nama' => $admin->name,
+            'is_accepted'   => 1,
         ]);
+        $this->assertTrue($question->fresh()->is_resolved);
     }
 
     public function test_authenticated_staff_can_accept_best_answer(): void

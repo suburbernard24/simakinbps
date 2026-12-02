@@ -267,35 +267,45 @@
                     </div>
                 @empty
                     <div class="bg-white rounded-xl border border-slate-200/80 p-6 text-center text-xs text-slate-500">
-                        Belum ada jawaban untuk pertanyaan ini. Silakan tulis jawaban Anda di bawah ini.
+                        Belum ada jawaban resmi dari Admin BPS Manggarai untuk pertanyaan ini.
                     </div>
                 @endforelse
             </div>
 
-            <!-- Answer Form -->
+            <!-- Answer Form (Admin / Petugas BPS Only) -->
             <div class="bg-white rounded-xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-4">
-                <h3 class="text-base font-bold text-[#123B63]">Tulis Jawaban Anda</h3>
+                @auth
+                    <div class="flex items-center justify-between gap-3">
+                        <h3 class="text-base font-bold text-[#123B63]">Tulis Jawaban Resmi Admin</h3>
+                        <span class="px-2.5 py-1 rounded-md bg-[#F4F7FA] text-[#123B63] text-[11px] font-semibold">
+                            Masuk sebagai: {{ auth()->user()->name }}
+                        </span>
+                    </div>
 
-                <form method="POST" action="{{ route('konsultasi.answer', $question->id) }}" class="space-y-4">
-                    @csrf
-                    @guest
+                    <form method="POST" action="{{ route('konsultasi.answer', $question->id) }}" class="space-y-4">
+                        @csrf
                         <div>
-                            <label for="jawab-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Anda <span class="text-rose-600">*</span></label>
-                            <input type="text" id="jawab-nama" name="penjawab_nama" required value="{{ old('penjawab_nama') }}" placeholder="Masukkan nama Anda" class="w-full sm:max-w-sm text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                            <label for="jawab-isi" class="block text-xs font-semibold text-slate-700 mb-1">Jawaban <span class="text-rose-600">*</span></label>
+                            <textarea id="jawab-isi" name="isi" rows="5" required placeholder="Tuliskan penjelasan, referensi tabel/publikasi, atau langkah solusi secara jelas..." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">{{ old('isi') }}</textarea>
                         </div>
-                    @endguest
 
-                    <div>
-                        <label for="jawab-isi" class="block text-xs font-semibold text-slate-700 mb-1">Jawaban <span class="text-rose-600">*</span></label>
-                        <textarea id="jawab-isi" name="isi" rows="5" required placeholder="Tuliskan penjelasan, referensi tabel/publikasi, atau langkah solusi secara jelas..." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">{{ old('isi') }}</textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs sm:text-sm font-semibold transition-colors">
+                                Kirim Jawaban Resmi
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-[#123B63]">Jawaban Diberikan oleh Admin BPS</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Pertanyaan Anda akan ditinjau dan dijawab langsung oleh Admin / Petugas PST BPS Kabupaten Manggarai.</p>
+                        </div>
+                        <a href="{{ route('login') }}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <span>Masuk sebagai Admin</span>
+                        </a>
                     </div>
-
-                    <div class="flex justify-end">
-                        <button type="submit" class="px-5 py-2.5 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs sm:text-sm font-semibold transition-colors">
-                            Kirim Jawaban
-                        </button>
-                    </div>
-                </form>
+                @endauth
             </div>
         </div>
     </section>

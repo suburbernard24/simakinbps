@@ -336,23 +336,9 @@
                                     ];
                                 @endphp
                                 @foreach($tabs as $key => $label)
-                                    <a href="{{ route('konsultasi.index', ['filter' => $key, 'kategori' => $kategori, 'q' => $search]) }}"
+                                    <a href="{{ route('konsultasi.index', ['filter' => $key, 'q' => $search]) }}"
                                        class="px-3 py-1.5 rounded-md font-medium transition-colors {{ $filter === $key ? 'bg-[#123B63] text-white' : 'text-slate-600 hover:bg-[#F4F7FA] hover:text-[#123B63]' }}">
                                         {{ $label }}
-                                    </a>
-                                @endforeach
-                            </div>
-
-                            <!-- Category Filter -->
-                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <a href="{{ route('konsultasi.index', ['filter' => $filter, 'q' => $search]) }}"
-                                   class="px-2.5 py-1 rounded-md border transition-colors {{ $kategori === '' ? 'border-[#1E5B91] bg-sky-50 text-[#123B63] font-semibold' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                                    Semua Topik
-                                </a>
-                                @foreach($kategoriList as $kat)
-                                    <a href="{{ route('konsultasi.index', ['filter' => $filter, 'kategori' => $kat, 'q' => $search]) }}"
-                                       class="px-2.5 py-1 rounded-md border transition-colors {{ $kategori === $kat ? 'border-[#1E5B91] bg-sky-50 text-[#123B63] font-semibold' : 'border-slate-200 text-slate-600 hover:bg-slate-50' }}">
-                                        {{ $kat }}
                                     </a>
                                 @endforeach
                             </div>

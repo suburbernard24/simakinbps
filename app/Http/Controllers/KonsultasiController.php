@@ -111,25 +111,82 @@ class KonsultasiController extends Controller
     {
         $question = KonsultasiQuestion::findOrFail($id);
 
-        $rules = [
+        $validated = $request->validate([
             'isi' => 'required|string|max:5000',
-        ];
-        if (!auth()->check()) {
-            $rules['penjawab_nama'] = 'required|string|max:120';
+        ]);
+
+        $answer = KonsultasiAnswer::create([
+            'question_id'   => $question->id,
+            'user_id'       => auth()->id(),
+            'penjawab_nama' => auth()->user()->name,
+            'penjawab_role' => 'Admin / Petugas BPS Manggarai',
+            'isi'           => $validated['isi'],
+            'is_accepted'   => !$question->is_resolved,
+        ]);
+
+        if (!$question->is_resolved) {
+            $question->update(['is_resolved' => true]);
         }
 
-        $validated = $request->validate($rules);
+        return redirect()->route('konsultasi.show', $question->id)
+            ->with('success', 'Jawaban resmi berhasil dipublikasikan.');
+    }
+
+    public function adminIndex(Request $request)
+    {
+        $status = $request->query('status', 'all');
+        $query  = KonsultasiQuestion::with('answers')->orderBy('is_resolved')->orderByDesc('created_at');
+
+        if ($status === 'pending') {
+            $query->where('is_resolved', false);
+        } elseif ($status === 'resolved') {
+            $query->where('is_resolved', true);
+        }
+
+        $questions = $query->paginate(15)->withQueryString();
+
+        return view('admin.konsultasi.index', [
+            'questions' => $questions,
+            'status'    => $status,
+            'stats'     => [
+                'total'    => KonsultasiQuestion::count(),
+                'pending'  => KonsultasiQuestion::where('is_resolved', false)->count(),
+                'resolved' => KonsultasiQuestion::where('is_resolved', true)->count(),
+            ],
+        ]);
+    }
+
+    public function adminAnswer(Request $request, $id)
+    {
+        $question  = KonsultasiQuestion::findOrFail($id);
+        $validated = $request->validate([
+            'isi' => 'required|string|max:5000',
+        ]);
+
+        KonsultasiAnswer::where('question_id', $question->id)->update(['is_accepted' => false]);
 
         KonsultasiAnswer::create([
             'question_id'   => $question->id,
             'user_id'       => auth()->id(),
-            'penjawab_nama' => auth()->check() ? auth()->user()->name : $validated['penjawab_nama'],
-            'penjawab_role' => auth()->check() ? 'Petugas BPS Manggarai' : 'Pengunjung',
+            'penjawab_nama' => auth()->user()->name,
+            'penjawab_role' => 'Admin / Petugas BPS Manggarai',
             'isi'           => $validated['isi'],
+            'is_accepted'   => true,
         ]);
 
-        return redirect()->route('konsultasi.show', $question->id)
-            ->with('success', 'Jawaban Anda berhasil dikirim.');
+        $question->update(['is_resolved' => true]);
+
+        return redirect()->route('admin.konsultasi.index')
+            ->with('success', "Pertanyaan \"{$question->judul}\" berhasil dijawab.");
+    }
+
+    public function adminDestroy($id)
+    {
+        $question = KonsultasiQuestion::findOrFail($id);
+        $question->delete();
+
+        return redirect()->route('admin.konsultasi.index')
+            ->with('success', 'Pertanyaan berhasil dihapus.');
     }
 
     public function voteQuestion(Request $request, $id)

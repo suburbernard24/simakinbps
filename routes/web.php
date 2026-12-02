@@ -49,7 +49,10 @@ Route::prefix('konsultasi')->name('konsultasi.')->group(function () {
     Route::get('/', [KonsultasiController::class, 'index'])->name('index');
     Route::post('/', [KonsultasiController::class, 'storeQuestion'])->name('store');
     Route::get('/{id}', [KonsultasiController::class, 'show'])->whereNumber('id')->name('show');
-    Route::post('/{id}/jawab', [KonsultasiController::class, 'storeAnswer'])->whereNumber('id')->name('answer');
+    Route::post('/{id}/jawab', [KonsultasiController::class, 'storeAnswer'])
+        ->middleware('auth')
+        ->whereNumber('id')
+        ->name('answer');
     Route::post('/{id}/vote', [KonsultasiController::class, 'voteQuestion'])->whereNumber('id')->name('vote');
     Route::post('/jawaban/{id}/vote', [KonsultasiController::class, 'voteAnswer'])->whereNumber('id')->name('answer.vote');
     Route::post('/jawaban/{id}/terima', [KonsultasiController::class, 'acceptAnswer'])
@@ -133,6 +136,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/antrian', [AntrianController::class, 'adminIndex'])->name('antrian.index');
         Route::post('/antrian/{id}/panggil', [AntrianController::class, 'panggil'])->name('antrian.panggil');
         Route::post('/antrian/{id}/selesai', [AntrianController::class, 'selesai'])->name('antrian.selesai');
+
+        // Konsultasi Q&A Admin
+        Route::get('/konsultasi', [KonsultasiController::class, 'adminIndex'])->name('konsultasi.index');
+        Route::post('/konsultasi/{id}/jawab', [KonsultasiController::class, 'adminAnswer'])->whereNumber('id')->name('konsultasi.answer');
+        Route::delete('/konsultasi/{id}', [KonsultasiController::class, 'adminDestroy'])->whereNumber('id')->name('konsultasi.destroy');
 
         // Galeri Foto Frontend
         Route::post('/frontend/galeri', [AdminController::class, 'galeriStore'])->name('frontend.galeri.store');
