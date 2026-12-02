@@ -8,7 +8,7 @@
 
     <!-- Breadcrumb / Back -->
     <div class="flex items-center gap-3 bg-white p-4 rounded-2xl shadow-glass border border-slate-200/60">
-        <a href="{{ route('alokasi.input') }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-bps-faint hover:text-bps-blue text-slate-500 flex items-center justify-center transition-colors">
+        <a href="{{ route('alokasi.tim') }}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-bps-faint hover:text-bps-blue text-slate-500 flex items-center justify-center transition-colors">
             <i class="fa-solid fa-arrow-left text-sm"></i>
         </a>
         <div>
@@ -149,7 +149,7 @@
 
             <!-- Actions -->
             <div class="flex justify-end gap-3 pt-2 border-t border-slate-100">
-                <a href="{{ route('alokasi.input') }}" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
+                <a href="{{ route('alokasi.tim') }}" class="px-5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors">
                     Batal
                 </a>
                 <button type="submit" class="px-6 py-2.5 bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold rounded-xl shadow-md shadow-bps-blue/30 transition-all hover:-translate-y-0.5 flex items-center gap-2">

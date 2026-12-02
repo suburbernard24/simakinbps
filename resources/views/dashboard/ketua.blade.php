@@ -39,9 +39,9 @@
 
     <!-- Quick Action Banner (Khusus Ketua Tim) -->
     <div class="flex flex-wrap items-center gap-3">
-        <a href="{{ route('alokasi.input') }}" class="px-5 py-2.5 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-md shadow-bps-blue/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
+        <a href="{{ route('alokasi.tim') }}" class="px-5 py-2.5 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-md shadow-bps-blue/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
             <i class="fa-solid fa-circle-plus"></i>
-            <span>Input Alokasi Tugas Tim</span>
+            <span>Kelola Alokasi Kinerja</span>
         </a>
         <a href="{{ route('ckp.nilai') }}" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
             <i class="fa-solid fa-clipboard-check"></i>
@@ -51,9 +51,9 @@
             <i class="fa-solid fa-pen-to-square text-bps-blue"></i>
             <span>CKP Saya (Realisasi Mandiri)</span>
         </a>
-        <a href="{{ route('alokasi.tim') }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
+        <a href="{{ route('alokasi.pegawai') }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-users text-indigo-600"></i>
-            <span>Monitoring Tim Saya</span>
+            <span>Rekap Kinerja</span>
         </a>
     </div>
 

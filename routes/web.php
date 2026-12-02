@@ -209,9 +209,8 @@ Route::middleware('auth')->group(function () {
     // =========================================================================
     Route::prefix('alokasi')->name('alokasi.')->middleware('role:non-admin')->group(function () {
         
-        // Input Alokasi: HANYA KETUA TIM
+        // Kelola Alokasi Kinerja: HANYA KETUA TIM (Tambah, Edit, Hapus, Import Excel)
         Route::middleware('role:ketua_tim')->group(function () {
-            Route::get('/input', [AlokasiController::class, 'input'])->name('input');
             Route::post('/input', [AlokasiController::class, 'store'])->name('store');
             Route::get('/{id}/edit', [AlokasiController::class, 'edit'])->name('edit');
             Route::post('/{id}/update', [AlokasiController::class, 'update'])->name('update');
@@ -221,7 +220,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/import-excel', [AlokasiController::class, 'importExcel'])->name('import');
         });
 
-        // Read & Monitoring (Ketua Tim, Kepala BPS, Pegawai)
+        // Alokasi Kinerja & Rekap Kinerja (Ketua Tim, Kepala BPS, Pegawai)
         Route::get('/tim', [AlokasiController::class, 'tim'])->name('tim');
         Route::get('/pegawai', [AlokasiController::class, 'pegawai'])->name('pegawai');
         Route::get('/kalender', [AlokasiController::class, 'kalender'])->name('kalender');

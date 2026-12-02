@@ -71,12 +71,10 @@ class DashboardController extends Controller
         $globalChartLabels = [];
         $globalChartPekerjaan = [];
         $globalChartKinerja = [];
-        $globalChartCkps = [];
         foreach ($globalRekapPegawai as $rp) {
             $globalChartLabels[] = $rp['pegawai']->name;
             $globalChartPekerjaan[] = $rp['total_pekerjaan'];
             $globalChartKinerja[] = $rp['skor_kinerja'];
-            $globalChartCkps[] = $rp['nilai_ckp'];
         }
 
         // 2. DASHBOARD KEPALA BPS
@@ -160,8 +158,7 @@ class DashboardController extends Controller
                 'calendarEvents',
                 'globalChartLabels',
                 'globalChartPekerjaan',
-                'globalChartKinerja',
-                'globalChartCkps'
+                'globalChartKinerja'
             ));
         }
 
@@ -246,8 +243,7 @@ class DashboardController extends Controller
                 'calendarEvents',
                 'globalChartLabels',
                 'globalChartPekerjaan',
-                'globalChartKinerja',
-                'globalChartCkps'
+                'globalChartKinerja'
             ));
         }
 
@@ -271,8 +267,7 @@ class DashboardController extends Controller
             'calendarEvents',
             'globalChartLabels',
             'globalChartPekerjaan',
-            'globalChartKinerja',
-            'globalChartCkps'
+            'globalChartKinerja'
         ));
     }
 }

@@ -690,24 +690,16 @@
                             </button>
 
                             <div x-show="alokasiOpen" x-transition.origin.top class="pl-10 pr-2 space-y-1 py-1">
-                                @if(Auth::user()->isKetuaTim())
-                                <a href="{{ route('alokasi.input') }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('alokasi.input', 'alokasi.edit') ? 'nav-item-active' : 'text-slate-500 dark:text-slate-400 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                                    <i class="fa-solid fa-circle-plus text-[10px]"></i>
-                                    <span>Input Alokasi</span>
-                                </a>
-                                @endif
-
                                 <a href="{{ route('alokasi.tim') }}"
-                                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('alokasi.tim') ? 'nav-item-active' : 'text-slate-500 dark:text-slate-400 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                                    <i class="fa-solid fa-users text-[10px]"></i>
-                                    <span>Alokasi Tim Saya</span>
+                                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('alokasi.tim', 'alokasi.edit') ? 'nav-item-active' : 'text-slate-500 dark:text-slate-400 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
+                                    <i class="fa-solid fa-list-check text-[10px]"></i>
+                                    <span>Alokasi Kinerja</span>
                                 </a>
 
                                 <a href="{{ route('alokasi.pegawai') }}"
                                    class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-colors {{ request()->routeIs('alokasi.pegawai') ? 'nav-item-active' : 'text-slate-500 dark:text-slate-400 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-                                    <i class="fa-solid fa-user-tag text-[10px]"></i>
-                                    <span>Alokasi Pegawai</span>
+                                    <i class="fa-solid fa-chart-simple text-[10px]"></i>
+                                    <span>Rekap Kinerja</span>
                                 </a>
                             </div>
                         </div>
