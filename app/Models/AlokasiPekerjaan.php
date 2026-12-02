@@ -163,6 +163,19 @@ class AlokasiPekerjaan extends Model
         return round(($this->estimasi_waktu / $jamAktif) * 100, 2);
     }
 
+    /**
+     * Hitung Persentase Kuantitas CKP:
+     * MIN((Realisasi / Target) * 100, 100), aman terhadap target <= 0.
+     */
+    public static function hitungPersentaseKuantitas(float $realisasi, float $target): float
+    {
+        if ($target <= 0) {
+            return 0.0;
+        }
+
+        return min(round(($realisasi / $target) * 100, 2), 100.0);
+    }
+
     protected static function booted()
     {
         static::saving(function ($task) {
@@ -174,12 +187,11 @@ class AlokasiPekerjaan extends Model
                 $task->bulan = Carbon::parse($task->tanggal_mulai)->month;
             }
 
-            // Hitung Persentase Kuantitas (a)
-            if ($task->target_kuantitas > 0) {
-                $task->persentase_kuantitas = round(($task->realisasi_kuantitas / $task->target_kuantitas) * 100, 2);
-            } else {
-                $task->persentase_kuantitas = 0;
-            }
+            // Hitung Persentase Kuantitas (a) maksimal 100%
+            $task->persentase_kuantitas = static::hitungPersentaseKuantitas(
+                (float) ($task->realisasi_kuantitas ?? 0),
+                (float) ($task->target_kuantitas ?? 0)
+            );
 
             // Hitung CKP jika Kualitas (b) sudah diisi
             if ($task->kualitas > 0) {
