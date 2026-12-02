@@ -13,72 +13,8 @@ use Illuminate\Http\Request;
 class AlokasiController extends Controller
 {
     // =========================================================================
-    // H. INPUT ALOKASI PEKERJAAN — Khusus Ketua Tim
+    // H. SIMPAN, EDIT, HAPUS ALOKASI PEKERJAAN — Khusus Ketua Tim
     // =========================================================================
-
-    public function input(Request $request)
-    {
-        $user = auth()->user();
-        $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $bulanInput  = $request->input('bulan', Carbon::now()->month);
-        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? null : (int) $bulanInput;
-        $pegawaiId   = $request->filled('pegawai_id') ? $request->pegawai_id : null;
-        $selectedAsalTim = $request->input('asal_tim');
-
-        // Hanya pekerjaan yang dialokasikan oleh Ketua Tim ini
-        $alokasiQuery = AlokasiPekerjaan::with(['pegawai', 'tim'])
-            ->where('created_by', $user->id)
-            ->where('jenis_pekerjaan', 'utama')
-            ->where(function ($q) use ($currentYear, $currentMonth) {
-                if ($currentMonth) {
-                    $q->where(function ($sq) use ($currentYear, $currentMonth) {
-                        $sq->where('tahun', $currentYear)->where('bulan', $currentMonth);
-                    })->orWhere(function ($sq) use ($currentYear, $currentMonth) {
-                        $sq->whereNull('tahun')
-                           ->whereYear('tanggal_mulai', $currentYear)
-                           ->whereMonth('tanggal_mulai', $currentMonth);
-                    });
-                } else {
-                    $q->where(function ($sq) use ($currentYear) {
-                        $sq->where('tahun', $currentYear);
-                    })->orWhere(function ($sq) use ($currentYear) {
-                        $sq->whereNull('tahun')
-                           ->whereYear('tanggal_mulai', $currentYear);
-                    });
-                }
-            });
-
-        if ($pegawaiId) {
-            $alokasiQuery->where('pegawai_id', $pegawaiId);
-        }
-
-        if ($selectedAsalTim) {
-            $alokasiQuery->where('asal_tim', $selectedAsalTim);
-        }
-
-        $alokasi = $alokasiQuery->latest()->get();
-
-        // Pegawai yang boleh ditugaskan:
-        // Ketua Tim dapat mengalokasikan ke dirinya sendiri DAN semua Anggota Tim aktif
-        // (role = 'pegawai') dari tim manapun. Ketua Tim lain & Kepala BPS tidak termasuk.
-        $pegawais = User::with('tim')->where('is_active', true)
-            ->where(function ($q) use ($user) {
-                $q->where('id', $user->id)                // diri sendiri
-                  ->orWhere('role', 'pegawai');            // semua anggota tim
-            })
-            ->orderBy('name')
-            ->get();
-
-        $timSaya = $user->tim;
-        $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
-        if ($daftarTim->isEmpty()) {
-            $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
-        }
-        $daftarTahun = $this->getDaftarTahun();
-        $daftarBulan = $this->getDaftarBulan();
-
-        return view('alokasi.input', compact('alokasi', 'pegawais', 'timSaya', 'daftarTim', 'currentYear', 'currentMonth', 'pegawaiId', 'selectedAsalTim', 'daftarTahun', 'daftarBulan'));
-    }
 
     public function store(Request $request)
     {
@@ -116,7 +52,7 @@ class AlokasiController extends Controller
 
         AlokasiPekerjaan::create($validated);
 
-        return redirect()->route('alokasi.input', ['tahun' => $validated['tahun'], 'bulan' => $validated['bulan']])
+        return redirect()->route('alokasi.tim', ['tahun' => $validated['tahun'], 'bulan' => $validated['bulan']])
                          ->with('success', "Alokasi pekerjaan utama '{$validated['nama_kegiatan']}' berhasil ditugaskan.");
     }
 
@@ -166,7 +102,7 @@ class AlokasiController extends Controller
 
         $item->update($validated);
 
-        return redirect()->route('alokasi.input', ['tahun' => $validated['tahun'], 'bulan' => $validated['bulan']])
+        return redirect()->route('alokasi.tim', ['tahun' => $validated['tahun'], 'bulan' => $validated['bulan']])
                          ->with('success', 'Alokasi pekerjaan berhasil diperbarui.');
     }
 
@@ -179,7 +115,7 @@ class AlokasiController extends Controller
         $bulan = $item->bulan;
         $item->delete();
 
-        return redirect()->route('alokasi.input', ['tahun' => $tahun, 'bulan' => $bulan])
+        return redirect()->route('alokasi.tim', ['tahun' => $tahun, 'bulan' => $bulan])
                          ->with('success', 'Alokasi pekerjaan berhasil dihapus.');
     }
 
@@ -402,7 +338,7 @@ class AlokasiController extends Controller
         }
 
         $sessionKey = $imported > 0 ? 'success' : 'error';
-        return redirect()->route('alokasi.input')->with($sessionKey, $message);
+        return redirect()->route('alokasi.tim')->with($sessionKey, $message);
     }
 
     // =========================================================================
@@ -496,6 +432,19 @@ class AlokasiController extends Controller
 
         $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin'])->orderBy('name')->get();
 
+        // Pegawai yang boleh ditugaskan oleh Ketua Tim pada modal Tambah Alokasi
+        $pegawais = collect();
+        if ($user->isKetuaTim()) {
+            $pegawais = User::with('tim')->where('is_active', true)
+                ->where(function ($q) use ($user) {
+                    $q->where('id', $user->id)
+                      ->orWhere('role', 'pegawai');
+                })
+                ->orderBy('name')
+                ->get();
+        }
+        $timSaya = $user->tim;
+
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
@@ -503,6 +452,8 @@ class AlokasiController extends Controller
             'alokasi',
             'daftarTim',
             'daftarPegawai',
+            'pegawais',
+            'timSaya',
             'selectedAsalTim',
             'currentYear',
             'currentMonth',

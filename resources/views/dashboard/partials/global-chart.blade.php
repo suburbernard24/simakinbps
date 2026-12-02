@@ -5,17 +5,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>
                 <h3 class="text-base font-black text-slate-900 dark:text-white">
-                    Visualisasi Alokasi &amp; Capaian Kinerja Pegawai
+                    Visualisasi Alokasi &amp; Skor Kinerja Pegawai
                 </h3>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Perbandingan beban alokasi pekerjaan, persentase skor kinerja, dan nilai capaian CKP pegawai
+                Perbandingan total pekerjaan dan persentase skor kinerja pegawai
             </p>
         </div>
         <div class="flex items-center gap-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-900/30 text-bps-blue dark:text-blue-300 border border-blue-100 dark:border-blue-800">
                 <i class="fa-solid fa-chart-column text-[10px]"></i>
-                <span>Multi-Metrik</span>
+                <span>Distribusi &amp; Skor</span>
             </span>
         </div>
     </div>
@@ -53,14 +53,6 @@
                             label: 'Skor Kinerja (%)',
                             data: {!! json_encode($globalChartKinerja ?? []) !!},
                             backgroundColor: '#6366F1',
-                            borderRadius: 6,
-                            barPercentage: 0.75,
-                            categoryPercentage: 0.8,
-                        },
-                        {
-                            label: 'Nilai CKP',
-                            data: {!! json_encode($globalChartCkps ?? []) !!},
-                            backgroundColor: '#F59E0B',
                             borderRadius: 6,
                             barPercentage: 0.75,
                             categoryPercentage: 0.8,

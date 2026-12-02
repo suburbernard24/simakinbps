@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Alokasi Pekerjaan Pegawai')
-@section('page_title', 'Alokasi Pekerjaan Pegawai')
+@section('title', 'Rekap Kinerja')
+@section('page_title', 'Rekap Kinerja')
 
 @section('content')
 <div class="space-y-6" x-data="{
@@ -18,21 +18,47 @@
             return `${parts[2]} ${mStr} ${parts[0]}`;
         }
         return clean;
-    },
-    formatRentang(mulai, selesai) {
-        if (!mulai && !selesai) return '-';
-        const fMulai = this.formatTanggal(mulai);
-        const fSelesai = this.formatTanggal(selesai);
-        if (!selesai || fMulai === fSelesai) return fMulai;
-        return `${fMulai} s/d ${fSelesai}`;
     }
 }">
 
-    <!-- Header & Filter -->
+    <!-- 1. Card Panduan Formula Skor Kinerja (Paling Atas) -->
+    <div class="p-5 rounded-3xl bg-gradient-to-r from-blue-50 via-indigo-50 to-slate-50 border border-indigo-200/70 shadow-sm">
+        <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-2xl bg-bps-blue text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                <i class="fa-solid fa-square-root-variable text-sm"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
+                    <span>Panduan Formula: Skor Kinerja &amp; Beban Kerja Pegawai</span>
+                    <span class="px-2 py-0.5 rounded-full bg-bps-blue text-white text-[10px] font-bold">Formula</span>
+                </h4>
+                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+                    Setiap skor kinerja dan beban kerja dihitung secara otomatis dari akumulasi estimasi waktu seluruh pekerjaan pegawai pada periode terpilih.
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3 rounded-2xl bg-white/80 border border-indigo-100 shadow-xs">
+                        <p class="text-[10px] font-extrabold uppercase text-indigo-600 tracking-wider mb-1.5">📊 Skor Kinerja Pegawai</p>
+                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+                            (Total Jam Estimasi / Jam Kerja Aktif) × 100%
+                        </code>
+                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Persentase beban estimasi jam kerja terhadap total jam kerja aktif periode berjalan</p>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
+                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">⚖️ Fokus Distribusi Beban Kerja</p>
+                        <p class="text-xs text-slate-700 leading-relaxed">
+                            Digunakan untuk membandingkan total pekerjaan, total estimasi jam pengerjaan, serta selisih skor kinerja antarpegawai dalam tim atau periode tertentu.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Card Filter Rekap Kinerja -->
     <div class="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <h2 class="text-lg font-black text-slate-900">Rekapitulasi Alokasi Pekerjaan per Pegawai</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pemantauan beban estimasi waktu (jam), target realisasi kuantitas, dan capaian CKP bulanan tiap pegawai</p>
+            <h2 class="text-lg font-black text-slate-900">Rekap Kinerja Pegawai</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Perbandingan jumlah pekerjaan, estimasi waktu pengerjaan (jam), dan skor kinerja antarpegawai</p>
         </div>
 
         <!-- Filter Periode & Tim -->
@@ -72,46 +98,12 @@
         </form>
     </div>
 
-    <!-- Kotak Penjelasan Formula Skor Kinerja & CKP -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-indigo-200/70 shadow-sm">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-bps-blue text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-square-root-variable text-sm"></i>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Panduan Formula: Skor Kinerja & Nilai CKP</span>
-                    <span class="px-2 py-0.5 rounded-full bg-bps-blue text-white text-[10px] font-bold">Formula</span>
-                </h4>
-                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Setiap metrik kinerja dihitung secara otomatis dari data alokasi dan realisasi. Berikut adalah rumus yang digunakan sistem.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/80 border border-indigo-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-indigo-600 tracking-wider mb-1.5">📊 Skor Kinerja Pegawai</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            (Total Jam Estimasi / Jam Kerja Aktif) × 100%
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Persentase beban jam kerja terhadap jam kerja aktif bulanan</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-purple-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-purple-700 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            CKP = (% Kuantitas + % Kualitas) / 2
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata kuantitas (a) dan kualitas (b)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Table Ringkasan Pegawai (Sesuai Spesifikasi Bagian J) -->
+    <!-- 3. Card Pegawai & Metrik Kerja + Tabel Rekap Kinerja Pegawai -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         <div class="p-6 border-b border-slate-100 flex items-center justify-between">
             <div>
-                <h3 class="text-base font-extrabold text-slate-900">Daftar Pegawai & Metrik Kinerja</h3>
-                <p class="text-xs text-slate-500">Klik baris pegawai atau tombol "Lihat Detail" untuk memeriksa rincian pekerjaan</p>
+                <h3 class="text-base font-extrabold text-slate-900">Daftar Pegawai &amp; Metrik Kinerja</h3>
+                <p class="text-xs text-slate-500">Klik baris pegawai atau tombol "Detail" untuk memeriksa rincian pekerjaan dan estimasi waktu</p>
             </div>
             <span class="text-xs font-bold text-slate-400">Total: {{ count($rekapPegawai) }} Pegawai</span>
         </div>
@@ -125,11 +117,8 @@
                         <th class="py-3.5 px-4 text-center">Jumlah Pekerjaan</th>
                         <th class="py-3.5 px-4 text-center">Pekerjaan Utama</th>
                         <th class="py-3.5 px-4 text-center">Pekerjaan Tambahan</th>
-                        <th class="py-3.5 px-4 text-center">Total Target</th>
-                        <th class="py-3.5 px-4 text-center">Total Realisasi</th>
                         <th class="py-3.5 px-4 text-center">Total Estimasi Waktu</th>
                         <th class="py-3.5 px-4 text-center">Skor Kinerja</th>
-                        <th class="py-3.5 px-4 text-center">Nilai CKP</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -161,8 +150,6 @@
                                     {{ $data['jumlah_tambahan'] }}
                                 </span>
                             </td>
-                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">{{ $data['total_target'] }}</td>
-                            <td class="py-3.5 px-4 text-center font-bold text-emerald-600">{{ $data['total_realisasi'] }}</td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-700">{{ $data['total_estimasi_jam'] }} Jam</td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-2.5 py-1 rounded-xl text-xs font-black
@@ -171,9 +158,6 @@
                                     @else bg-amber-50 text-amber-700 border border-amber-200 @endif">
                                     {{ $data['skor_kinerja'] }}%
                                 </span>
-                            </td>
-                            <td class="py-3.5 px-4 text-center font-black text-slate-800">
-                                {{ $data['nilai_ckp'] }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <button type="button" 
@@ -186,7 +170,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="py-8 text-center text-slate-400">Belum ada pegawai yang sesuai filter.</td>
+                            <td colspan="8" class="py-8 text-center text-slate-400">Belum ada pegawai yang sesuai filter.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -194,7 +178,7 @@
         </div>
     </div>
 
-    <!-- Modal Detail Pekerjaan Pegawai (Sesuai Spesifikasi Bagian J) -->
+    <!-- 4. Modal Detail Pekerjaan Pegawai -->
     <div x-show="modalDetail" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div @click.outside="modalDetail = false" class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 max-h-[90vh] overflow-y-auto">
             
@@ -206,35 +190,31 @@
                          class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20">
                     <div>
                         <h3 class="text-base font-black text-slate-900" x-text="selectedPegawai?.pegawai?.name"></h3>
-                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.pegawai?.tim?.nama_tim || 'Lintas Tim') + ' • Periode: ' + '{{ $daftarBulan[$currentMonth] }} {{ $currentYear }}'"></p>
+                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.pegawai?.tim?.nama_tim || 'Lintas Tim') + ' • Periode: ' + '{{ $currentMonth ? ($daftarBulan[$currentMonth] ?? $currentMonth) : 'Semua Bulan' }} {{ $currentYear }}'"></p>
                     </div>
                 </div>
                 <button @click="modalDetail = false" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
             <!-- Mini Summary Pegawai Terpilih -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Total Pekerjaan</span>
+                    <p class="text-lg font-black text-slate-900" x-text="(selectedPegawai?.total_pekerjaan || 0) + ' Kegiatan'"></p>
+                </div>
                 <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
                     <span class="text-[10px] font-extrabold text-slate-400 uppercase">Total Jam</span>
-                    <p class="text-lg font-black text-slate-800" x-text="selectedPegawai?.total_estimasi_jam + ' Jam'"></p>
+                    <p class="text-lg font-black text-slate-800" x-text="(selectedPegawai?.total_estimasi_jam || 0) + ' Jam'"></p>
                 </div>
                 <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
                     <span class="text-[10px] font-extrabold text-slate-400 uppercase">Skor Kinerja</span>
-                    <p class="text-lg font-black text-bps-blue" x-text="selectedPegawai?.skor_kinerja + '%'"></p>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Rata Kuantitas</span>
-                    <p class="text-lg font-black text-emerald-600" x-text="selectedPegawai?.avg_kuantitas + '%'"></p>
-                </div>
-                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Nilai CKP</span>
-                    <p class="text-lg font-black text-amber-500" x-text="selectedPegawai?.nilai_ckp"></p>
+                    <p class="text-lg font-black text-bps-blue" x-text="(selectedPegawai?.skor_kinerja || 0) + '%'"></p>
                 </div>
             </div>
 
-            <!-- Detail List Pekerjaan (Sesuai Kolom Bagian J) -->
+            <!-- Detail List Pekerjaan -->
             <div class="space-y-3">
-                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Seluruh Pekerjaan (Utama & Tambahan):</h4>
+                <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Seluruh Pekerjaan (Utama &amp; Tambahan):</h4>
                 
                 <div class="overflow-x-auto border border-slate-100 rounded-2xl">
                     <table class="w-full text-left text-xs text-slate-600">
@@ -242,14 +222,12 @@
                             <tr>
                                 <th class="p-3">Nama Kegiatan</th>
                                 <th class="p-3 text-center">Jenis</th>
-                                <th class="p-3 text-center">Satuan</th>
-                                <th class="p-3 text-center">Target</th>
-                                <th class="p-3 text-center">Realisasi</th>
-                                <th class="p-3 text-center">Kuantitas</th>
-                                <th class="p-3 text-center">Kualitas</th>
-                                <th class="p-3 text-center">Estimasi Jam</th>
-                                <th class="p-3">Tanggal</th>
-                                <th class="p-3 text-center">Nilai CKP</th>
+                                <th class="p-3">Tim Penugasan</th>
+                                <th class="p-3">Pegawai</th>
+                                <th class="p-3 text-center">Estimasi Waktu</th>
+                                <th class="p-3">Tanggal Mulai</th>
+                                <th class="p-3">Tanggal Selesai</th>
+                                <th class="p-3 text-center">Skor Kinerja</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -261,19 +239,15 @@
                                               :class="item.jenis_pekerjaan === 'utama' ? 'bg-blue-50 text-bps-blue' : 'bg-purple-50 text-purple-700'"
                                               x-text="item.jenis_pekerjaan"></span>
                                     </td>
-                                    <td class="p-3 text-center font-medium" x-text="item.satuan"></td>
-                                    <td class="p-3 text-center font-bold text-slate-800" x-text="item.target_kuantitas"></td>
-                                    <td class="p-3 text-center font-bold text-emerald-600" x-text="item.realisasi_kuantitas"></td>
-                                    <td class="p-3 text-center font-bold" x-text="item.persentase_kuantitas"></td>
-                                    <td class="p-3 text-center font-bold text-amber-600" x-text="item.kualitas > 0 ? item.kualitas : '-'"></td>
+                                    <td class="p-3 font-medium text-slate-700" x-text="item.asal_tim || selectedPegawai?.pegawai?.tim?.nama_tim || '-'"></td>
+                                    <td class="p-3 font-medium text-slate-700" x-text="selectedPegawai?.pegawai?.name || '-'"></td>
                                     <td class="p-3 text-center font-bold text-slate-700" x-text="item.estimasi_waktu + ' Jam'"></td>
-                                    <td class="p-3 text-slate-600 text-[11px] font-medium whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5">
-                                            <i class="fa-regular fa-calendar text-[10px] text-slate-400"></i>
-                                            <span x-text="formatRentang(item.tanggal_mulai, item.tanggal_selesai)"></span>
-                                        </div>
+                                    <td class="p-3 text-slate-600 text-[11px] font-medium whitespace-nowrap" x-text="formatTanggal(item.tanggal_mulai)"></td>
+                                    <td class="p-3 text-slate-600 text-[11px] font-medium whitespace-nowrap" x-text="formatTanggal(item.tanggal_selesai)"></td>
+                                    <td class="p-3 text-center">
+                                        <span class="px-2 py-0.5 rounded-lg text-xs font-bold text-bps-blue bg-blue-50 border border-blue-100"
+                                              x-text="(item.skor_kinerja ?? 0) + '%'"></span>
                                     </td>
-                                    <td class="p-3 text-center font-black text-amber-600" x-text="(item.nilai_ckp && Number(item.nilai_ckp) > 0) ? item.nilai_ckp : (item.kualitas > 0 ? (((Number(item.persentase_kuantitas) || 0) + (Number(item.kualitas) || 0)) / 2).toFixed(1) : '-')"></td>
                                 </tr>
                             </template>
                         </tbody>
