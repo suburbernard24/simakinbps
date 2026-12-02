@@ -72,7 +72,7 @@
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold font-mono uppercase bg-bps-faint text-bps-blue">
                         {{ $tpl->kode_template }} &bull; {{ $tpl->jenisSurat->nama }}
                     </span>
-                    <button type="button" @click="openEdit({{ json_encode($tpl) }})" 
+                    <button type="button" @click="openEdit({{ json_encode($tpl) }})"
                             class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="Edit Template">
                         <i class="fa-solid fa-pen text-xs"></i>
                     </button>
@@ -99,7 +99,7 @@
 
     <!-- MODAL: Tambah -->
     <div x-show="createModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl" @click.outside="createModal = false">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Tambah Template Baru</h3>
             <form method="POST" action="{{ route('surat.master.template.store') }}" class="space-y-3">
                 @csrf
@@ -135,7 +135,7 @@
 
     <!-- MODAL: Edit -->
     <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl" @click.outside="editModal = false">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Edit Template Dokumen</h3>
             <form :action="'{{ url('surat/master/template') }}/' + editId" method="POST" class="space-y-3">
                 @csrf

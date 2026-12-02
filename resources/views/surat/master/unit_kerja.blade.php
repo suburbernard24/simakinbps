@@ -70,7 +70,7 @@
                         </td>
                         <td class="p-3.5 text-center">
                             <div class="flex items-center justify-center gap-1.5">
-                                <button type="button" @click="openEdit({{ json_encode($uk) }})" 
+                                <button type="button" @click="openEdit({{ json_encode($uk) }})"
                                         class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="Edit">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
@@ -98,23 +98,23 @@
 
     <!-- MODAL: Tambah -->
     <div x-show="createModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="createModal = false">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Tambah Unit Kerja / Fungsi Baru</h3>
             <form method="POST" action="{{ route('surat.master.unit_kerja.store') }}" class="space-y-3">
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Singkat <span class="text-red-500">*</span></label>
-                    <input type="text" name="kode" required placeholder="Contoh: SOSIAL, TU, PRODUKSI" 
+                    <input type="text" name="kode" required placeholder="Contoh: SOSIAL, TU, PRODUKSI"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200 uppercase font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Unit / Fungsi <span class="text-red-500">*</span></label>
-                    <input type="text" name="nama" required placeholder="Contoh: Fungsi Statistik Sosial" 
+                    <input type="text" name="nama" required placeholder="Contoh: Fungsi Statistik Sosial"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Keterangan</label>
-                    <textarea name="keterangan" rows="2" placeholder="Deskripsi tugas dan fungsi..." 
+                    <textarea name="keterangan" rows="2" placeholder="Deskripsi tugas dan fungsi..."
                               class="w-full p-2.5 text-xs rounded-xl border border-slate-200"></textarea>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -127,7 +127,7 @@
 
     <!-- MODAL: Edit -->
     <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="editModal = false">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Edit Unit Kerja / Fungsi</h3>
             <form :action="'{{ url('surat/master/unit-kerja') }}/' + editId" method="POST" class="space-y-3">
                 @csrf

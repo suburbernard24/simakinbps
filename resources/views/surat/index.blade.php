@@ -18,7 +18,7 @@
 
         <div class="flex items-center gap-3">
             @if(Auth::user()->canCreateSurat())
-            <button @click="showImportModal = true" 
+            <button @click="showImportModal = true"
                     type="button"
                     class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-transform active:scale-95 cursor-pointer">
                 <i class="fa-solid fa-file-excel text-sm"></i>
@@ -27,7 +27,7 @@
             @endif
 
             @if(Auth::user()->canCreateSurat())
-            <a href="{{ route('surat.create') }}" 
+            <a href="{{ route('surat.create') }}"
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-dark text-white font-bold text-xs shadow-md shadow-bps-blue/20 transition-transform active:scale-95">
                 <i class="fa-solid fa-plus-circle text-sm"></i>
                 <span>Buat Surat Baru</span>
@@ -38,15 +38,15 @@
 
     <!-- Status Tabs (PRD 21.2) -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs font-bold border-b border-slate-200">
-        <a href="{{ route('surat.index', ['scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}" 
+        <a href="{{ route('surat.index', ['scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}"
            class="px-4 py-2 rounded-t-xl transition border-b-2 {{ empty($status) || $status === 'all' ? 'border-bps-blue text-bps-blue bg-bps-faint' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
             Semua
         </a>
-        <a href="{{ route('surat.index', ['status' => 'draft', 'scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}" 
+        <a href="{{ route('surat.index', ['status' => 'draft', 'scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}"
            class="px-4 py-2 rounded-t-xl transition border-b-2 {{ $status === 'draft' ? 'border-bps-blue text-bps-blue bg-bps-faint' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
             Draft
         </a>
-        <a href="{{ route('surat.index', ['status' => 'selesai', 'scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}" 
+        <a href="{{ route('surat.index', ['status' => 'selesai', 'scope' => $scope, 'jenis' => $jenis, 'q' => $q]) }}"
            class="px-4 py-2 rounded-t-xl transition border-b-2 {{ $status === 'selesai' ? 'border-bps-blue text-bps-blue bg-bps-faint' : 'border-transparent text-slate-500 hover:text-slate-800' }}">
             Selesai (Dinomori)
         </a>
@@ -61,12 +61,12 @@
             <!-- Search -->
             <div class="relative flex-1 min-w-55">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="{{ $q }}" placeholder="Cari nomor surat, perihal, atau pemohon..." 
+                <input type="text" name="q" value="{{ $q }}" placeholder="Cari nomor surat, perihal, atau pemohon..."
                        class="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
             </div>
 
             <!-- Filter Jenis -->
-            <select name="jenis" onchange="this.form.submit()" 
+            <select name="jenis" onchange="this.form.submit()"
                     class="py-2 px-3 rounded-xl border border-slate-200 text-xs text-slate-700 focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
                 <option value="">-- Semua Jenis Surat --</option>
                 @foreach($jenisSurats as $js)
@@ -86,11 +86,11 @@
         <!-- Scope switch for admin/approver -->
         @if(Auth::user()->isApprover())
         <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-xl text-xs font-semibold">
-            <a href="{{ route('surat.index', ['scope' => 'all', 'status' => $status, 'jenis' => $jenis, 'q' => $q]) }}" 
+            <a href="{{ route('surat.index', ['scope' => 'all', 'status' => $status, 'jenis' => $jenis, 'q' => $q]) }}"
                class="px-3 py-1.5 rounded-lg transition {{ $scope !== 'mine' ? 'bg-white text-bps-blue shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900' }}">
                 Semua Satker
             </a>
-            <a href="{{ route('surat.index', ['scope' => 'mine', 'status' => $status, 'jenis' => $jenis, 'q' => $q]) }}" 
+            <a href="{{ route('surat.index', ['scope' => 'mine', 'status' => $status, 'jenis' => $jenis, 'q' => $q]) }}"
                class="px-3 py-1.5 rounded-lg transition {{ $scope === 'mine' ? 'bg-white text-bps-blue shadow-sm font-bold' : 'text-slate-600 hover:text-slate-900' }}">
                 Surat Saya
             </a>
@@ -167,17 +167,17 @@
                         <td class="py-3.5 px-4">
                             <div class="flex items-center justify-center gap-1.5">
                                 <!-- Detail -->
-                                <a href="{{ route('surat.show', $item->id) }}" 
-                                   title="Lihat Detail & Riwayat" 
+                                <a href="{{ route('surat.show', $item->id) }}"
+                                   title="Lihat Detail & Riwayat"
                                    class="p-2 rounded-lg bg-slate-100 hover:bg-bps-blue hover:text-white text-slate-600 transition">
                                     <i class="fa-solid fa-eye text-xs"></i>
                                 </a>
 
                                 <!-- Cetak / PDF -->
                                 @if($item->isSelesai() || $item->nomor_surat || !$item->isDraft())
-                                <a href="{{ route('surat.cetak', $item->id) }}" 
+                                <a href="{{ route('surat.cetak', $item->id) }}"
                                    target="_blank"
-                                   title="Cetak Naskah Dinas Resmi (PDF)" 
+                                   title="Cetak Naskah Dinas Resmi (PDF)"
                                    class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 transition">
                                     <i class="fa-solid fa-print text-xs"></i>
                                 </a>
@@ -185,8 +185,8 @@
 
                                 <!-- Edit jika draft atau dikembalikan -->
                                 @if(($item->canEdit() && $item->user_id === Auth::id()) || Auth::user()->isAdmin())
-                                <a href="{{ route('surat.edit', $item->id) }}" 
-                                   title="Edit Surat" 
+                                <a href="{{ route('surat.edit', $item->id) }}"
+                                   title="Edit Surat"
                                    class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-700 transition">
                                     <i class="fa-solid fa-pen text-xs"></i>
                                 </a>
@@ -228,12 +228,12 @@
     </div>
 
     <!-- Modal Upload / Import Surat via Excel -->
-    <div x-show="showImportModal" 
-         x-cloak 
+    <div x-show="showImportModal"
+         x-cloak
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
          @keydown.escape.window="showImportModal = false">
-        <div @click.away="showImportModal = false" 
-             x-transition 
+        <div
+             x-transition
              class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
@@ -260,17 +260,17 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <a href="{{ route('surat.template_excel', ['jenis' => 'BA']) }}" 
+                    <a href="{{ route('surat.template_excel', ['jenis' => 'BA']) }}"
                        class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[11px] shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-download"></i>
                         <span>Template Berita Acara (BA)</span>
                     </a>
-                    <a href="{{ route('surat.template_excel', ['jenis' => 'ST']) }}" 
+                    <a href="{{ route('surat.template_excel', ['jenis' => 'ST']) }}"
                        class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11px] shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-download"></i>
                         <span>Template Surat Tugas (ST)</span>
                     </a>
-                    <a href="{{ route('surat.template_excel', ['jenis' => 'B']) }}" 
+                    <a href="{{ route('surat.template_excel', ['jenis' => 'B']) }}"
                        class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold text-[11px] shadow-sm transition inline-flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-download"></i>
                         <span>Template Surat Keluar (B)</span>
@@ -282,7 +282,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Jenis Surat <span class="text-red-500">*</span></label>
-                    <select name="jenis_surat_id" required 
+                    <select name="jenis_surat_id" required
                             x-model="selectedJenisId"
                             @change="selectedJenisKode = $event.target.options[$event.target.selectedIndex].dataset.kode || 'ST'"
                             class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:ring-2 focus:ring-emerald-500 mb-3">

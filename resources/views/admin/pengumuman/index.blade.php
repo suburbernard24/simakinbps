@@ -155,7 +155,7 @@
     {{-- ==================== MODAL FORM (Create / Edit) ==================== --}}
     <div x-show="modalOpen" style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalOpen = false" x-show="modalOpen" x-transition.duration.200ms
+        <div x-show="modalOpen" x-transition.duration.200ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <h3 class="font-bold text-slate-800 text-sm" x-text="isEdit ? 'Edit Pengumuman' : 'Tambah Pengumuman'"></h3>
@@ -245,7 +245,7 @@
     {{-- ==================== MODAL: KONFIRMASI HAPUS ==================== --}}
     <div x-show="deleteModal" style="display:none;"
          class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="deleteModal = false" x-show="deleteModal" x-transition.duration.200ms
+        <div x-show="deleteModal" x-transition.duration.200ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div class="p-6 text-center">
                 <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">

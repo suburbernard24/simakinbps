@@ -4,7 +4,7 @@
 @section('page_title', 'Manajemen Tampilan Halaman Depan')
 
 @section('content')
-<div class="space-y-6" x-data="{ 
+<div class="space-y-6" x-data="{
     activeTab: '{{ request('tab', 'hero') }}',
     // Modals state
     modalIndikatorAdd: false,
@@ -341,21 +341,21 @@
                             </td>
                             <td class="p-3 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button" 
-                                        @click="indikatorEditData = { 
-                                            id: '{{ $ind->id }}', 
-                                            judul: '{{ addslashes($ind->judul) }}', 
-                                            sub_judul: '{{ addslashes($ind->sub_judul ?? '') }}', 
-                                            nilai: '{{ addslashes($ind->nilai) }}', 
-                                            periode: '{{ addslashes($ind->periode ?? '') }}', 
-                                            deskripsi: '{{ addslashes($ind->deskripsi ?? '') }}', 
-                                            badge_text: '{{ addslashes($ind->badge_text ?? 'Tabel Dinamis') }}', 
-                                            link_tabel: '{{ addslashes($ind->link_tabel ?? '#datapokok') }}', 
-                                            icon: '{{ addslashes($ind->icon ?? '') }}', 
-                                            urutan: {{ $ind->urutan }}, 
-                                            is_active: {{ $ind->is_active ? 1 : 0 }} 
-                                        }; modalIndikatorEdit = true" 
-                                        title="Edit Indikator" 
+                                    <button type="button"
+                                        @click="indikatorEditData = {
+                                            id: '{{ $ind->id }}',
+                                            judul: '{{ addslashes($ind->judul) }}',
+                                            sub_judul: '{{ addslashes($ind->sub_judul ?? '') }}',
+                                            nilai: '{{ addslashes($ind->nilai) }}',
+                                            periode: '{{ addslashes($ind->periode ?? '') }}',
+                                            deskripsi: '{{ addslashes($ind->deskripsi ?? '') }}',
+                                            badge_text: '{{ addslashes($ind->badge_text ?? 'Tabel Dinamis') }}',
+                                            link_tabel: '{{ addslashes($ind->link_tabel ?? '#datapokok') }}',
+                                            icon: '{{ addslashes($ind->icon ?? '') }}',
+                                            urutan: {{ $ind->urutan }},
+                                            is_active: {{ $ind->is_active ? 1 : 0 }}
+                                        }; modalIndikatorEdit = true"
+                                        title="Edit Indikator"
                                         class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </button>
@@ -457,25 +457,25 @@
                             </td>
                             <td class="p-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button" 
-                                        @click="infografisEditData = { 
-                                            id: '{{ $info->id }}', 
-                                            judul: '{{ addslashes($info->judul) }}', 
-                                            kategori: '{{ addslashes($info->kategori) }}', 
-                                            badge_text: '{{ addslashes($info->badge_text ?? '') }}', 
-                                            bg_gradient: '{{ addslashes($info->bg_gradient ?? 'from-blue-600 to-indigo-700') }}', 
-                                            icon: '{{ addslashes($info->icon ?? 'chart-simple') }}', 
-                                            data_point_label_1: '{{ addslashes($dp1Label) }}', 
-                                            data_point_val_1: '{{ addslashes($dp1Val) }}', 
-                                            data_point_label_2: '{{ addslashes($dp2Label) }}', 
-                                            data_point_val_2: '{{ addslashes($dp2Val) }}', 
-                                            sumber: '{{ addslashes($info->sumber ?? '') }}', 
-                                            tahun: '{{ addslashes($info->tahun ?? '') }}', 
-                                            link_url: '{{ addslashes($info->link_url ?? '') }}', 
-                                            urutan: {{ $info->urutan }}, 
-                                            is_active: {{ $info->is_active ? 1 : 0 }} 
-                                        }; modalInfografisEdit = true" 
-                                        title="Edit Infografis" 
+                                    <button type="button"
+                                        @click="infografisEditData = {
+                                            id: '{{ $info->id }}',
+                                            judul: '{{ addslashes($info->judul) }}',
+                                            kategori: '{{ addslashes($info->kategori) }}',
+                                            badge_text: '{{ addslashes($info->badge_text ?? '') }}',
+                                            bg_gradient: '{{ addslashes($info->bg_gradient ?? 'from-blue-600 to-indigo-700') }}',
+                                            icon: '{{ addslashes($info->icon ?? 'chart-simple') }}',
+                                            data_point_label_1: '{{ addslashes($dp1Label) }}',
+                                            data_point_val_1: '{{ addslashes($dp1Val) }}',
+                                            data_point_label_2: '{{ addslashes($dp2Label) }}',
+                                            data_point_val_2: '{{ addslashes($dp2Val) }}',
+                                            sumber: '{{ addslashes($info->sumber ?? '') }}',
+                                            tahun: '{{ addslashes($info->tahun ?? '') }}',
+                                            link_url: '{{ addslashes($info->link_url ?? '') }}',
+                                            urutan: {{ $info->urutan }},
+                                            is_active: {{ $info->is_active ? 1 : 0 }}
+                                        }; modalInfografisEdit = true"
+                                        title="Edit Infografis"
                                         class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </button>
@@ -563,16 +563,16 @@
                             </td>
                             <td class="p-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button" 
-                                        @click="quoteEditData = { 
-                                            id: '{{ $q->id }}', 
-                                            nama: '{{ addslashes($q->nama) }}', 
-                                            jabatan: '{{ addslashes($q->jabatan ?? '') }}', 
-                                            quote: '{{ addslashes($q->quote) }}', 
-                                            urutan: {{ $q->urutan }}, 
-                                            is_active: {{ $q->is_active ? 1 : 0 }} 
-                                        }; modalQuoteEdit = true" 
-                                        title="Edit Quote" 
+                                    <button type="button"
+                                        @click="quoteEditData = {
+                                            id: '{{ $q->id }}',
+                                            nama: '{{ addslashes($q->nama) }}',
+                                            jabatan: '{{ addslashes($q->jabatan ?? '') }}',
+                                            quote: '{{ addslashes($q->quote) }}',
+                                            urutan: {{ $q->urutan }},
+                                            is_active: {{ $q->is_active ? 1 : 0 }}
+                                        }; modalQuoteEdit = true"
+                                        title="Edit Quote"
                                         class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
                                         <i class="fa-solid fa-pen-to-square text-xs"></i>
                                     </button>
@@ -606,7 +606,7 @@
     ========================================================================= --}}
     {{-- Modal Tambah Indikator --}}
     <div x-show="modalIndikatorAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalIndikatorAdd = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Tambah Indikator Carousel Baru</h3>
                 <button type="button" @click="modalIndikatorAdd = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -671,7 +671,7 @@
 
     {{-- Modal Edit Indikator --}}
     <div x-show="modalIndikatorEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalIndikatorEdit = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Indikator Carousel</h3>
                 <button type="button" @click="modalIndikatorEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -740,7 +740,7 @@
     ========================================================================= --}}
     {{-- Modal Tambah Infografis --}}
     <div x-show="modalInfografisAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalInfografisAdd = false">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Tambah Infografis Baru</h3>
                 <button type="button" @click="modalInfografisAdd = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -813,7 +813,7 @@
 
     {{-- Modal Edit Infografis --}}
     <div x-show="modalInfografisEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalInfografisEdit = false">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Infografis</h3>
                 <button type="button" @click="modalInfografisEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -889,7 +889,7 @@
     ========================================================================= --}}
     {{-- Modal Tambah Quote --}}
     <div x-show="modalQuoteAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalQuoteAdd = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Tambah Quotes Baru</h3>
                 <button type="button" @click="modalQuoteAdd = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -932,7 +932,7 @@
 
     {{-- Modal Edit Quote --}}
     <div x-show="modalQuoteEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalQuoteEdit = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Quotes</h3>
                 <button type="button" @click="modalQuoteEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -979,7 +979,7 @@
     ========================================================================= --}}
     {{-- Modal Tambah Kegiatan --}}
     <div x-show="modalKegiatanAdd" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalKegiatanAdd = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Tambah Kegiatan / Berita Baru</h3>
                 <button type="button" @click="modalKegiatanAdd = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -1051,7 +1051,7 @@
 
     {{-- Modal Edit Kegiatan --}}
     <div x-show="modalKegiatanEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalKegiatanEdit = false">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Berita & Kegiatan</h3>
                 <button type="button" @click="modalKegiatanEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>

@@ -1,11 +1,11 @@
 {{-- Modal Interaktif: Detail Penilaian Kinerja Mitra (Sobat BPS Standard) --}}
-<div x-show="modalPenilaianOpen" 
-     x-cloak 
-     style="display: none;" 
+<div x-show="modalPenilaianOpen"
+     x-cloak
+     style="display: none;"
      class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    
-    <div @click.away="modalPenilaianOpen = false" 
-         x-show="modalPenilaianOpen" 
+
+    <div
+         x-show="modalPenilaianOpen"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"
@@ -13,7 +13,7 @@
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
          class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-lg overflow-hidden flex flex-col">
-        
+
         {{-- Header Modal --}}
         <div class="p-6 border-b border-slate-100 dark:border-slate-800 bg-gradient-to-r from-amber-500/10 via-blue-500/5 to-transparent flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -59,10 +59,10 @@
                 <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
                     Beri Bintang Penilaian <span class="text-rose-500">*</span>
                 </label>
-                
+
                 <div class="flex items-center justify-center gap-2">
                     <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
-                        <button type="button" 
+                        <button type="button"
                                 @click="penilaianTarget.bintang = star"
                                 @mouseenter="hoverBintang = star"
                                 @mouseleave="hoverBintang = 0"
@@ -74,7 +74,7 @@
                 </div>
 
                 {{-- Keterangan Skala Nilai --}}
-                <div class="text-xs font-bold transition-all" 
+                <div class="text-xs font-bold transition-all"
                      :class="penilaianTarget.bintang > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'">
                     <span x-show="penilaianTarget.bintang === 1">★ (1 / 5) — Sangat Kurang</span>
                     <span x-show="penilaianTarget.bintang === 2">★★ (2 / 5) — Kurang</span>
@@ -92,21 +92,21 @@
                     <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
                         Komentar Penilaian <span class="text-rose-500">*</span>
                     </label>
-                    <span class="text-[10px] font-semibold" 
+                    <span class="text-[10px] font-semibold"
                           :class="(penilaianTarget.komentar.length >= 20) ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'">
                         <span x-text="penilaianTarget.komentar.length"></span> / 20 karakter
                     </span>
                 </div>
-                
-                <textarea name="komentar" 
+
+                <textarea name="komentar"
                           x-model="penilaianTarget.komentar"
-                          rows="3" 
+                          rows="3"
                           placeholder="Tuliskan ulasan kinerja mitra terkait ketepatan waktu, kualitas data pencacahan, dan sikap kerja (minimal 20 karakter)..."
                           required
                           class="w-full px-3.5 py-2.5 rounded-xl border bg-slate-50 dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:ring-2 focus:ring-bps-blue outline-none transition"
                           :class="(penilaianTarget.komentar.length > 0 && penilaianTarget.komentar.length < 20) ? 'border-rose-400 dark:border-rose-600' : 'border-slate-200 dark:border-slate-700'"></textarea>
 
-                <p x-show="penilaianTarget.komentar.length > 0 && penilaianTarget.komentar.length < 20" 
+                <p x-show="penilaianTarget.komentar.length > 0 && penilaianTarget.komentar.length < 20"
                    class="text-[11px] text-rose-500 font-medium">
                     <i class="fa-solid fa-circle-exclamation mr-1"></i>Komentar masih kurang <span x-text="20 - penilaianTarget.komentar.length"></span> karakter lagi.
                 </p>
@@ -114,12 +114,12 @@
 
             {{-- Tombol Aksi --}}
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
-                <button type="button" 
-                        @click="modalPenilaianOpen = false" 
+                <button type="button"
+                        @click="modalPenilaianOpen = false"
                         class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 transition">
                     Batal
                 </button>
-                <button type="submit" 
+                <button type="submit"
                         :disabled="!penilaianTarget.bintang || penilaianTarget.komentar.length < 20"
                         class="px-5 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-md shadow-bps-blue/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
                     <i class="fa-solid fa-floppy-disk"></i>

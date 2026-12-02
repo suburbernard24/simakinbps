@@ -106,7 +106,7 @@
     <!-- Filter Bar (Sesuai Spesifikasi Bagian I) -->
     <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
         <form method="GET" action="{{ route('alokasi.tim') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            
+
             <!-- Bulan -->
             <div>
                 <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Bulan</label>
@@ -272,7 +272,7 @@
     {{-- ==================== MODAL: PILIH METODE TAMBAH ==================== --}}
     <div x-show="pilihMetodeModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="pilihMetodeModal = false"
+        <div
              x-show="pilihMetodeModal" x-transition.duration.300ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-bps-blue/5 to-transparent">
@@ -322,7 +322,7 @@
 
     {{-- ==================== MODAL: TAMBAH SATU ALOKASI ==================== --}}
     <div x-show="modalOpen" style="display: none;" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalOpen = false" x-show="modalOpen" x-transition.duration.300ms class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <div x-show="modalOpen" x-transition.duration.300ms class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <h3 class="font-bold text-slate-800">Tambah Alokasi Pekerjaan — Satu Anggota</h3>
                 <button @click="modalOpen = false" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
@@ -445,7 +445,7 @@
 
     {{-- ==================== MODAL: IMPORT EXCEL (BANYAK ANGGOTA) ==================== --}}
     <div x-show="importModal" x-cloak style="display:none;" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="importModal = false" x-show="importModal" x-transition.duration.300ms
+        <div x-show="importModal" x-transition.duration.300ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
             <div class="p-5 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-emerald-50 to-transparent">
                 <div class="flex items-center gap-3">
@@ -512,7 +512,7 @@
 
     {{-- ==================== MODAL: KONFIRMASI HAPUS ==================== --}}
     <div x-show="deleteModal" style="display: none;" class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="deleteModal = false" x-show="deleteModal" x-transition.duration.200ms class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+        <div x-show="deleteModal" x-transition.duration.200ms class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div class="p-6 text-center">
                 <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-triangle-exclamation text-red-500 text-xl"></i>

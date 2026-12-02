@@ -75,7 +75,7 @@
     html.dark .fc-day-today {
         background-color: rgba(30, 58, 138, 0.2) !important;
     }
-    html.dark .fc-theme-standard td, 
+    html.dark .fc-theme-standard td,
     html.dark .fc-theme-standard th {
         border-color: #334155 !important;
     }
@@ -83,8 +83,8 @@
 @endpush
 
 @section('content')
-<div class="space-y-6" x-data="{ 
-    modalOpen: false, 
+<div class="space-y-6" x-data="{
+    modalOpen: false,
     modalDateOpen: false,
     selectedDateTitle: '',
     selectedDateStr: '',
@@ -128,8 +128,8 @@
 
     <!-- Modal Daftar Pegawai Bekerja pada Tanggal (Saat Tanggal Diklik) -->
     <div x-show="modalDateOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalDateOpen = false" class="bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-700 space-y-5 max-h-[90vh] flex flex-col">
-            
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-700 space-y-5 max-h-[90vh] flex flex-col">
+
             <!-- Modal Header -->
             <div class="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-700 shrink-0">
                 <div class="flex items-center gap-3">
@@ -159,7 +159,7 @@
                     <div class="space-y-3">
                         <template x-for="(emp, empIdx) in dateEmployees" :key="empIdx">
                             <div class="p-4 rounded-2xl bg-slate-50/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3 transition hover:border-bps-blue/40">
-                                
+
                                 <!-- Baris Profil Pegawai -->
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-3 min-w-0">
@@ -177,7 +177,7 @@
                                     <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tugas / Kegiatan Aktif:</p>
                                     <div class="space-y-1.5">
                                         <template x-for="(task, taskIdx) in emp.tasks" :key="taskIdx">
-                                            <div @click="detail = task; modalDateOpen = false; modalOpen = true" 
+                                            <div @click="detail = task; modalDateOpen = false; modalOpen = true"
                                                  class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 hover:border-bps-blue hover:shadow-xs transition cursor-pointer group">
                                                 <div class="flex items-center gap-2 min-w-0">
                                                     <span class="px-2 py-0.5 rounded text-[9px] font-extrabold uppercase shrink-0"
@@ -224,8 +224,8 @@
 
     <!-- Modal Detail Tugas / Pekerjaan -->
     <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalOpen = false" class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-700 space-y-5">
-            
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 dark:border-slate-700 space-y-5">
+
             <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
                 <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider"
                       :class="detail.jenis_pekerjaan === 'utama' ? 'bg-blue-50 dark:bg-blue-900/30 text-bps-blue border border-blue-200 dark:border-blue-800' : 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800'"
@@ -298,7 +298,7 @@
                 $pegawaiJabatan = $item->pegawai ? ($item->pegawai->jabatan ?? 'Pegawai BPS') : 'Pegawai BPS';
                 $pegawaiAvatar = $item->pegawai ? $item->pegawai->avatar_url : 'https://ui-avatars.com/api/?name='.urlencode($pegawaiName).'&background=1565C0&color=ffffff&bold=true';
                 $timName = $item->asal_tim ?: ($item->tim ? $item->tim->nama_tim : ($item->pegawai && $item->pegawai->tim ? $item->pegawai->tim->nama_tim : '-'));
-                
+
                 return [
                     'id' => $item->id,
                     'nama_kegiatan' => $item->nama_kegiatan,

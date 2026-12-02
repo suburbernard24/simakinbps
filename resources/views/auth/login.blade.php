@@ -94,10 +94,10 @@
                         <span class="checkbox-custom"></span>
                         <span class="checkbox-text">Ingat saya</span>
                     </label>
-                    <button 
-                        type="button" 
-                        @click="showForgotModal = true" 
-                        class="forgot-link" 
+                    <button
+                        type="button"
+                        @click="showForgotModal = true"
+                        class="forgot-link"
                         style="background: none; border: none; padding: 0; font-family: inherit; font-size: 12px; cursor: pointer;"
                     >
                         Lupa password?
@@ -141,8 +141,8 @@
     </div><!-- /login-right -->
 
     <!-- MODAL POP UP LUPA PASSWORD -->
-    <div 
-        x-show="showForgotModal" 
+    <div
+        x-show="showForgotModal"
         x-cloak
         style="position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px;"
         x-transition:enter="transition ease-out duration-300"
@@ -151,9 +151,8 @@
         x-transition:leave="transition ease-in duration-200"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        @click.self="showForgotModal = false"
     >
-        <div 
+        <div
             x-show="showForgotModal"
             x-transition:enter="transition ease-out duration-300"
             x-transition:enter-start="opacity-0 transform scale-95 -translate-y-2"
@@ -165,8 +164,8 @@
             @click.stop
         >
             <!-- Close Button -->
-            <button 
-                type="button" 
+            <button
+                type="button"
                 @click="showForgotModal = false"
                 style="position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; border-radius: 10px; border: none; background: #F1F5F9; color: #64748B; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;"
                 onmouseover="this.style.background='#E2E8F0'; this.style.color='#0F172A'"
@@ -215,8 +214,8 @@
             </div>
 
             <!-- Action Button -->
-            <button 
-                type="button" 
+            <button
+                type="button"
                 @click="showForgotModal = false"
                 style="width: 100%; padding: 12px 20px; background: var(--bps-blue, #1565C0); color: #ffffff; border: none; border-radius: 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(21, 101, 192, 0.3); display: flex; align-items: center; justify-content: center; gap: 8px;"
                 onmouseover="this.style.background='var(--bps-blue-dark, #0D47A1)'"
