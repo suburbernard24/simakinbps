@@ -280,11 +280,10 @@
                                                     'tim' => $p->tim ? $p->tim->nama_tim : 'Belum ada tim',
                                                     'pendidikan_terakhir' => $p->pendidikan_terakhir ?: 'Belum diisi',
                                                     'keterangan_kendaraan' => $p->keterangan_kendaraan ?: 'Belum diisi',
-                                                    'nomor_rekening' => Auth::user()->isAdmin() ? ($p->nomor_rekening ?: 'Belum diisi') : ($p->nomor_rekening ? $p->nomor_rekening_masked : 'Belum diisi'),
+                                                    'nomor_rekening' => $p->nomor_rekening ?: 'Belum diisi',
                                                     'nama_rekening' => $p->nama_rekening ?: 'Belum diisi',
                                                     'nama_bank' => $p->nama_bank ?: 'Belum diisi',
                                                     'avatar_url' => $p->avatar_url,
-                                                    'is_admin' => Auth::user()->isAdmin(),
                                                 ]) }})"
                                                 class="p-1.5 rounded-lg text-slate-400 hover:text-bps-blue hover:bg-blue-50 transition shrink-0 cursor-pointer"
                                                 title="Lihat Detail Lengkap Rekening & Data Pelengkap">
@@ -675,7 +674,7 @@
                         <div class="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-200">
                             <span class="font-mono text-sm font-black text-slate-900 tracking-wider select-all" x-text="detailData.nomor_rekening"></span>
                             <button type="button"
-                                    x-show="detailData.is_admin && detailData.nomor_rekening && detailData.nomor_rekening !== 'Belum diisi'"
+                                    x-show="detailData.nomor_rekening && detailData.nomor_rekening !== 'Belum diisi'"
                                     @click="navigator.clipboard.writeText(detailData.nomor_rekening); copied = true; setTimeout(() => copied = false, 2000)"
                                     class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-bps-blue hover:text-white text-[11px] font-bold text-slate-700 transition flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid" :class="copied ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
