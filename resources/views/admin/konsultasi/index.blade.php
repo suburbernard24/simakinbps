@@ -138,7 +138,7 @@
 
     <!-- Modal Jawab Pertanyaan -->
     <div x-show="modalJawab" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4" @click.outside="modalJawab = false">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Jawab Pertanyaan Konsultasi</h3>
                 <button type="button" @click="modalJawab = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-base"></i></button>

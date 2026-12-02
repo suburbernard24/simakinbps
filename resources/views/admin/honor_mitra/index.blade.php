@@ -343,7 +343,7 @@
                                required
                                placeholder="Ketik atau pilih kegiatan, contoh: Survei Sosial Ekonomi Nasional (Susenas)"
                                class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold text-sm">
-                        
+
                         <datalist id="daftar_kegiatan_list">
                             @foreach($saranKegiatan as $sk)
                                 <option value="{{ $sk }}"></option>
@@ -515,7 +515,7 @@
 
     {{-- Backdrop --}}
     <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
-         @click="showRiwayat = false"
+
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0"
          x-transition:enter-end="opacity-100"

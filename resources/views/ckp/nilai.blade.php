@@ -4,7 +4,7 @@
 @section('page_title', 'Penilaian Pekerjaan Pegawai')
 
 @section('content')
-<div class="space-y-8" x-data="{ 
+<div class="space-y-8" x-data="{
     modalNilai: false,
     nilaiData: { id: '', nama: '', pegawai: '', target: 0, realisasi: 0, persentase: 0, kualitas: 90, catatan: '', jenis: '' },
     get previewCkp() {
@@ -323,7 +323,7 @@
 
     <!-- ==================== MODAL: INPUT PENILAIAN KUALITAS ==================== -->
     <div x-show="modalNilai" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalNilai = false" class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 max-h-[92vh] overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Penilaian Kualitas Pekerjaan</h3>

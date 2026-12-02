@@ -160,7 +160,7 @@
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <button type="button" 
+                                <button type="button"
                                         @click.stop="selectedPegawai = {{ json_encode($data) }}; modalDetail = true"
                                         class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-bold text-xs bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white dark:bg-slate-800 dark:hover:bg-blue-600 dark:text-blue-400 dark:hover:text-white border border-blue-200/80 hover:border-blue-600 transition-all duration-200 shadow-xs hover:shadow-md hover:scale-105 active:scale-95 cursor-pointer group">
                                     <span>Detail</span>
@@ -180,12 +180,12 @@
 
     <!-- 4. Modal Detail Pekerjaan Pegawai -->
     <div x-show="modalDetail" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalDetail = false" class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 max-h-[90vh] overflow-y-auto">
-            
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 max-h-[90vh] overflow-y-auto">
+
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <img :src="selectedPegawai?.pegawai?.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedPegawai?.pegawai?.name || 'User') + '&background=1565C0&color=ffffff&bold=true')" 
-                         :alt="selectedPegawai?.pegawai?.name" 
+                    <img :src="selectedPegawai?.pegawai?.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedPegawai?.pegawai?.name || 'User') + '&background=1565C0&color=ffffff&bold=true')"
+                         :alt="selectedPegawai?.pegawai?.name"
                          x-on:error="$event.target.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedPegawai?.pegawai?.name || 'User') + '&background=1565C0&color=ffffff&bold=true'"
                          class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20">
                     <div>
@@ -215,7 +215,7 @@
             <!-- Detail List Pekerjaan -->
             <div class="space-y-3">
                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Seluruh Pekerjaan (Utama &amp; Tambahan):</h4>
-                
+
                 <div class="overflow-x-auto border border-slate-100 rounded-2xl">
                     <table class="w-full text-left text-xs text-slate-600">
                         <thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500">

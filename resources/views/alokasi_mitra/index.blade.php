@@ -57,10 +57,10 @@
 
     {{-- Filter Bar --}}
     <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800">
-        
+
         <form method="GET" action="{{ route('kinerja-mitra.alokasi.index') }}" class="flex flex-wrap items-center gap-3">
             <div>
-                <select name="bulan" onchange="this.form.submit()" 
+                <select name="bulan" onchange="this.form.submit()"
                         class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
                     @foreach($daftarBulan as $num => $nama)
                         <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
@@ -69,7 +69,7 @@
             </div>
 
             <div>
-                <select name="tahun" onchange="this.form.submit()" 
+                <select name="tahun" onchange="this.form.submit()"
                         class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
                     @foreach($daftarTahun as $th)
                         <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
@@ -78,7 +78,7 @@
             </div>
 
             <div>
-                <select name="mitra_id" onchange="this.form.submit()" 
+                <select name="mitra_id" onchange="this.form.submit()"
                         class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-bps-blue outline-none max-w-[200px]">
                     <option value="">Semua Mitra</option>
                     @foreach($mitras as $m)
@@ -116,7 +116,7 @@
                     <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors table-row"
                         data-search="{{ strtolower($item->nama_kegiatan . ' ' . $item->kegiatan . ' ' . ($item->mitra->nama ?? '')) }}">
                         <td class="px-4 py-4 text-center font-bold text-slate-400">{{ $idx + 1 }}</td>
-                        
+
                         {{-- Mitra --}}
                         <td class="px-4 py-4">
                             <div class="flex items-center gap-2.5">
@@ -189,7 +189,7 @@
                                    class="w-7 h-7 rounded-lg bg-bps-faint dark:bg-slate-800 hover:bg-bps-blue hover:text-white text-bps-blue dark:text-blue-400 flex items-center justify-center transition-colors" title="Edit">
                                     <i class="fa-solid fa-pen text-[10px]"></i>
                                 </a>
-                                <button type="button" 
+                                <button type="button"
                                         @click="deleteModal = true; deleteId = {{ $item->id }}; deleteNama = '{{ addslashes($item->nama_kegiatan) }} ({{ addslashes($item->mitra->nama ?? 'Mitra') }})'"
                                         class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/30 hover:bg-red-500 hover:text-white text-red-500 flex items-center justify-center transition-colors cursor-pointer" title="Hapus">
                                     <i class="fa-solid fa-trash text-[10px]"></i>
@@ -223,10 +223,10 @@
     {{-- ==================== MODAL: PILIH METODE TAMBAH ==================== --}}
     <div x-show="pilihMetodeModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="pilihMetodeModal = false"
+        <div
              x-show="pilihMetodeModal" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-md overflow-hidden">
-            
+
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-transparent">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-bps-faint dark:bg-slate-800 text-bps-blue dark:text-blue-400 flex items-center justify-center">
@@ -273,11 +273,11 @@
     </div>
 
     {{-- ==================== MODAL: FORM 1 ORANG MITRA ==================== --}}
-    <div x-show="modalOpen" x-cloak style="display: none;" 
+    <div x-show="modalOpen" x-cloak style="display: none;"
          class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div @click.away="modalOpen = false" x-show="modalOpen" x-transition.duration.200ms 
+        <div x-show="modalOpen" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-7xl overflow-hidden flex flex-col max-h-[95vh]">
-            
+
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-bps-blue dark:text-blue-300 flex items-center justify-center">
@@ -288,7 +288,7 @@
                 <button @click="modalOpen = false" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <form method="POST" action="{{ route('kinerja-mitra.alokasi.store') }}" 
+            <form method="POST" action="{{ route('kinerja-mitra.alokasi.store') }}"
                   x-ref="formAlokasi"
                   class="flex flex-col flex-1 overflow-hidden"
                   x-data="{
@@ -434,10 +434,10 @@
 
                     {{-- ==================== KARTU STATUS & SISA HONOR MITRA ==================== --}}
                     <div x-show="selectedMitraId" class="p-3.5 rounded-2xl border transition-all duration-200"
-                         :class="isMelebihiBatas() 
-                             ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60' 
+                         :class="isMelebihiBatas()
+                             ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60'
                              : 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/50'">
-                        
+
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b"
                              :class="isMelebihiBatas() ? 'border-rose-100 dark:border-rose-900/40' : 'border-emerald-100 dark:border-emerald-900/30'">
                             <div class="flex items-center gap-2">
@@ -472,11 +472,11 @@
 
                             {{-- Status Sisa / Melebihi --}}
                             <div class="p-2.5 rounded-xl border shadow-2xs"
-                                 :class="isMelebihiBatas() 
-                                     ? 'bg-rose-100/90 dark:bg-rose-950/70 border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300' 
+                                 :class="isMelebihiBatas()
+                                     ? 'bg-rose-100/90 dark:bg-rose-950/70 border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300'
                                      : 'bg-emerald-100/90 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-900 text-emerald-700 dark:text-emerald-300'">
                                 <span class="text-[10px] font-bold block uppercase" x-text="isMelebihiBatas() ? 'Melebihi Batas' : 'Sisa Setelah Ini'"></span>
-                                <span class="font-black text-sm mt-0.5 block" 
+                                <span class="font-black text-sm mt-0.5 block"
                                       x-text="isMelebihiBatas() ? '+ ' + formatRp(getKelebihanHonor()) : formatRp(getSisaHonor() - totalHonor())"></span>
                             </div>
                         </div>
@@ -609,7 +609,7 @@
                     </div>
                     <div class="flex gap-3">
                         <button type="button" @click="modalOpen = false" class="px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300">Batal</button>
-                        <button type="button" @click="handleFormSubmit()" 
+                        <button type="button" @click="handleFormSubmit()"
                                 class="px-5 py-2 bg-bps-blue hover:bg-bps-dark text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-2 cursor-pointer transition">
                             <i class="fa-solid fa-floppy-disk"></i>
                             Simpan Alokasi
@@ -620,10 +620,10 @@
                 {{-- ==================== POP UP NOTIFIKASI MELEWATI BATAS ==================== --}}
                 <div x-show="popOverLimitModal" x-cloak style="display: none;"
                      class="fixed inset-0 z-[80] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div @click.away="popOverLimitModal = false"
+                    <div
                          x-show="popOverLimitModal" x-transition.duration.200ms
                          class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden text-center p-6 space-y-5">
-                        
+
                         {{-- Ikon Pop Up --}}
                         <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl mx-auto shadow-inner">
                             <i class="fa-solid fa-triangle-exclamation"></i>
@@ -687,11 +687,11 @@
     </div>
 
     {{-- ==================== MODAL: IMPORT EXCEL (BANYAK MITRA) ==================== --}}
-    <div x-show="importModal" x-cloak style="display:none;" 
+    <div x-show="importModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="importModal = false" x-show="importModal" x-transition.duration.200ms
+        <div x-show="importModal" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-lg overflow-hidden">
-            
+
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-gradient-to-r from-emerald-500/10 to-transparent">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
@@ -752,9 +752,9 @@
     </div>
 
     {{-- ==================== MODAL: KONFIRMASI HAPUS ==================== --}}
-    <div x-show="deleteModal" x-cloak style="display: none;" 
+    <div x-show="deleteModal" x-cloak style="display: none;"
          class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="deleteModal = false" x-show="deleteModal" x-transition.duration.200ms 
+        <div x-show="deleteModal" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-sm overflow-hidden text-center p-6 space-y-4">
             <div class="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl mx-auto">
                 <i class="fa-solid fa-trash-can"></i>

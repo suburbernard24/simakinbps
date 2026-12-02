@@ -90,7 +90,7 @@
                     @forelse($mitras as $idx => $m)
                     <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
                         <td class="px-4 py-4 text-center font-bold text-slate-400">{{ $mitras->firstItem() + $idx }}</td>
-                        
+
                         <td class="px-4 py-4">
                             <div class="flex items-center gap-3">
                                 <img src="{{ $m->foto_url }}" alt="{{ $m->nama }}" class="w-10 h-10 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-slate-700">
@@ -122,7 +122,7 @@
                         <td class="px-4 py-4 text-center">
                             <form method="POST" action="{{ route('kinerja-mitra.master_mitra.toggle', $m->id) }}" class="inline">
                                 @csrf
-                                <button type="submit" 
+                                <button type="submit"
                                         class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition cursor-pointer {{ $m->is_active ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-slate-100 text-slate-500 border-slate-300 hover:bg-slate-200' }}">
                                     {{ $m->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </button>
@@ -131,18 +131,18 @@
 
                         <td class="px-4 py-4 text-center">
                             <div class="flex items-center justify-center gap-1.5">
-                                <a href="{{ route('kinerja-mitra.mitra.show', $m->id) }}" 
+                                <a href="{{ route('kinerja-mitra.mitra.show', $m->id) }}"
                                    class="w-7 h-7 rounded-lg bg-blue-50 dark:bg-slate-800 hover:bg-bps-blue hover:text-white text-bps-blue dark:text-blue-400 flex items-center justify-center transition" title="Lihat Histori">
                                     <i class="fa-solid fa-eye text-[10px]"></i>
                                 </a>
 
-                                <button type="button" 
+                                <button type="button"
                                         @click="bukaModalEdit({{ json_encode($m) }})"
                                         class="w-7 h-7 rounded-lg bg-bps-faint dark:bg-slate-800 hover:bg-bps-blue hover:text-white text-bps-blue dark:text-blue-400 flex items-center justify-center transition cursor-pointer" title="Edit">
                                     <i class="fa-solid fa-pen text-[10px]"></i>
                                 </button>
 
-                                <button type="button" 
+                                <button type="button"
                                         @click="modalHapus = true; hapusId = {{ $m->id }}; hapusNama = '{{ addslashes($m->nama) }}'"
                                         class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/30 hover:bg-red-500 hover:text-white text-red-500 flex items-center justify-center transition cursor-pointer" title="Hapus">
                                     <i class="fa-solid fa-trash text-[10px]"></i>
@@ -171,9 +171,9 @@
     </div>
 
     {{-- MODAL TAMBAH MITRA --}}
-    <div x-show="modalTambah" x-cloak style="display: none;" 
+    <div x-show="modalTambah" x-cloak style="display: none;"
          class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalTambah = false" x-show="modalTambah" x-transition.duration.200ms
+        <div x-show="modalTambah" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm">Tambah Mitra Statistik Baru</h3>
@@ -191,7 +191,7 @@
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Nama Lengkap Mitra <span class="text-rose-500">*</span></label>
-                            <input type="text" name="nama" value="{{ old('nama') }}" required 
+                            <input type="text" name="nama" value="{{ old('nama') }}" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
@@ -215,7 +215,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-bold mb-1">Posisi Default</label>
-                            <input type="text" name="posisi_default" value="{{ old('posisi_default', 'Petugas Pencacah Lapangan (PCL)') }}" 
+                            <input type="text" name="posisi_default" value="{{ old('posisi_default', 'Petugas Pencacah Lapangan (PCL)') }}"
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                         <div>
@@ -228,12 +228,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-bold mb-1">Provinsi <span class="text-rose-500">*</span></label>
-                            <input type="text" name="provinsi" value="{{ old('provinsi', 'Nusa Tenggara Timur') }}" required 
+                            <input type="text" name="provinsi" value="{{ old('provinsi', 'Nusa Tenggara Timur') }}" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Kabupaten/Kota <span class="text-rose-500">*</span></label>
-                            <input type="text" name="kabupaten" value="{{ old('kabupaten', 'Kabupaten Manggarai') }}" required 
+                            <input type="text" name="kabupaten" value="{{ old('kabupaten', 'Kabupaten Manggarai') }}" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
@@ -263,11 +263,11 @@
                 </div>
 
                 <div class="p-5 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2 bg-slate-50/50 dark:bg-slate-800/40">
-                    <button type="button" @click="modalTambah = false" 
+                    <button type="button" @click="modalTambah = false"
                             class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-100 transition">
                         Batal
                     </button>
-                    <button type="submit" 
+                    <button type="submit"
                             class="px-5 py-2 rounded-xl bg-bps-blue text-white font-bold hover:bg-bps-dark transition shadow-md shadow-bps-blue/20">
                         Simpan Data Mitra
                     </button>
@@ -277,9 +277,9 @@
     </div>
 
     {{-- MODAL EDIT MITRA --}}
-    <div x-show="modalEdit" x-cloak style="display: none;" 
+    <div x-show="modalEdit" x-cloak style="display: none;"
          class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalEdit = false" x-show="modalEdit" x-transition.duration.200ms
+        <div x-show="modalEdit" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm">Edit Data Mitra Statistik</h3>
@@ -292,12 +292,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-bold mb-1">Sobat-ID Mitra <span class="text-rose-500">*</span></label>
-                            <input type="text" name="sobat_id" x-model="editData.sobat_id" required 
+                            <input type="text" name="sobat_id" x-model="editData.sobat_id" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue font-mono font-bold">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Nama Lengkap Mitra <span class="text-rose-500">*</span></label>
-                            <input type="text" name="nama" x-model="editData.nama" required 
+                            <input type="text" name="nama" x-model="editData.nama" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
@@ -321,12 +321,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-bold mb-1">Posisi Default</label>
-                            <input type="text" name="posisi_default" x-model="editData.posisi_default" 
+                            <input type="text" name="posisi_default" x-model="editData.posisi_default"
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Nomor Telepon / WA</label>
-                            <input type="text" name="telepon" x-model="editData.telepon" 
+                            <input type="text" name="telepon" x-model="editData.telepon"
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
@@ -334,12 +334,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block font-bold mb-1">Provinsi <span class="text-rose-500">*</span></label>
-                            <input type="text" name="provinsi" x-model="editData.provinsi" required 
+                            <input type="text" name="provinsi" x-model="editData.provinsi" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Kabupaten/Kota <span class="text-rose-500">*</span></label>
-                            <input type="text" name="kabupaten" x-model="editData.kabupaten" required 
+                            <input type="text" name="kabupaten" x-model="editData.kabupaten" required
                                    class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                         </div>
                     </div>
@@ -351,7 +351,7 @@
 
                     <div>
                         <label class="block font-bold mb-1">Email Mitra</label>
-                        <input type="email" name="email" x-model="editData.email" 
+                        <input type="email" name="email" x-model="editData.email"
                                class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-bps-blue">
                     </div>
 
@@ -369,11 +369,11 @@
                 </div>
 
                 <div class="p-5 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2 bg-slate-50/50 dark:bg-slate-800/40">
-                    <button type="button" @click="modalEdit = false" 
+                    <button type="button" @click="modalEdit = false"
                             class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-100 transition">
                         Batal
                     </button>
-                    <button type="submit" 
+                    <button type="submit"
                             class="px-5 py-2 rounded-xl bg-bps-blue text-white font-bold hover:bg-bps-dark transition shadow-md shadow-bps-blue/20">
                         Perbarui Data Mitra
                     </button>
@@ -383,9 +383,9 @@
     </div>
 
     {{-- MODAL IMPORT EXCEL --}}
-    <div x-show="modalImport" x-cloak style="display: none;" 
+    <div x-show="modalImport" x-cloak style="display: none;"
          class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalImport = false" x-show="modalImport" x-transition.duration.200ms
+        <div x-show="modalImport" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-lg overflow-hidden flex flex-col">
             <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
                 <h3 class="font-bold text-slate-900 dark:text-white text-sm">Import Mitra dari Berkas Excel</h3>
@@ -412,7 +412,7 @@
                         <p class="font-bold text-slate-800 dark:text-slate-200 mb-1">Unggah Berkas Excel</p>
                         <form method="POST" action="{{ route('kinerja-mitra.master_mitra.import') }}" enctype="multipart/form-data" class="space-y-3">
                             @csrf
-                            <input type="file" name="file_excel" accept=".xlsx,.xls" required 
+                            <input type="file" name="file_excel" accept=".xlsx,.xls" required
                                    class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-bps-faint file:text-bps-blue border border-slate-200 dark:border-slate-700 rounded-xl py-1.5 bg-white dark:bg-slate-900">
                             <div class="flex justify-end gap-2 pt-1">
                                 <button type="button" @click="modalImport = false" class="px-4 py-2 bg-white dark:bg-slate-800 border rounded-xl font-bold">Batal</button>
@@ -426,9 +426,9 @@
     </div>
 
     {{-- MODAL HAPUS MITRA --}}
-    <div x-show="modalHapus" x-cloak style="display: none;" 
+    <div x-show="modalHapus" x-cloak style="display: none;"
          class="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="modalHapus = false" x-show="modalHapus" x-transition.duration.200ms
+        <div x-show="modalHapus" x-transition.duration.200ms
              class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200/80 dark:border-slate-800 w-full max-w-sm overflow-hidden text-center p-6 space-y-4">
             <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto">
                 <i class="fa-solid fa-trash-can"></i>

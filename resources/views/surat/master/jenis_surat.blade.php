@@ -73,7 +73,7 @@
                             @endif
                         </td>
                         <td class="p-3.5 text-center">
-                            <button type="button" @click="openEdit({{ json_encode($js) }})" 
+                            <button type="button" @click="openEdit({{ json_encode($js) }})"
                                     class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50" title="Edit">
                                 <i class="fa-solid fa-pen text-xs"></i>
                             </button>
@@ -91,29 +91,29 @@
 
     <!-- MODAL: Tambah -->
     <div x-show="createModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="createModal = false">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Tambah Jenis Surat Baru</h3>
             <form method="POST" action="{{ route('surat.master.jenis_surat.store') }}" class="space-y-3">
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Surat (Singkat) <span class="text-red-500">*</span></label>
-                    <input type="text" name="kode" required placeholder="Contoh: ST, SK, B, BA, UND" 
+                    <input type="text" name="kode" required placeholder="Contoh: ST, SK, B, BA, UND"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200 uppercase font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Jenis Surat <span class="text-red-500">*</span></label>
-                    <input type="text" name="nama" required placeholder="Contoh: Surat Tugas, Surat Keputusan" 
+                    <input type="text" name="nama" required placeholder="Contoh: Surat Tugas, Surat Keputusan"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pola Format Nomor Otomatis <span class="text-red-500">*</span></label>
-                    <input type="text" name="format_nomor" required value="B-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}" 
+                    <input type="text" name="format_nomor" required value="B-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200 font-mono">
                     <p class="text-[10px] text-slate-400 mt-1">Variabel tersedia: {kode}, {nomor_urut}, {kode_satker}, {kode_klasifikasi}, {tahun}</p>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Klasifikasi Default</label>
-                    <input type="text" name="kode_klasifikasi_default" required value="VS.330" 
+                    <input type="text" name="kode_klasifikasi_default" required value="VS.330"
                            class="w-full p-2.5 text-xs rounded-xl border border-slate-200 font-mono">
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
@@ -126,7 +126,7 @@
 
     <!-- MODAL: Edit -->
     <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="editModal = false">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
             <h3 class="font-bold text-sm text-slate-900">Edit Jenis Surat</h3>
             <form :action="'{{ url('surat/master/jenis-surat') }}/' + editId" method="POST" class="space-y-3">
                 @csrf

@@ -81,8 +81,8 @@
 
             <!-- Dropdown Pilihan Tambah Pegawai (Satu Pegawai atau Excel Banyak Pegawai) -->
             <div class="relative" @click.outside="openDropdown = false">
-                <button @click="openDropdown = !openDropdown" 
-                        type="button" 
+                <button @click="openDropdown = !openDropdown"
+                        type="button"
                         id="btn-tambah-pegawai"
                         class="px-4 py-2.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer">
                     <i class="fa-solid fa-user-plus"></i>
@@ -91,7 +91,7 @@
                 </button>
 
                 <!-- Dropdown Menu -->
-                <div x-show="openDropdown" 
+                <div x-show="openDropdown"
                      x-cloak
                      x-transition:enter="transition ease-out duration-150"
                      x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
@@ -100,9 +100,9 @@
                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                      x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
                      class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 z-50">
-                    
+
                     <!-- Pilihan 1: Satu Pegawai (Seperti Biasa) -->
-                    <a href="{{ route('admin.pegawai.create') }}" 
+                    <a href="{{ route('admin.pegawai.create') }}"
                        @click="openDropdown = false"
                        class="flex items-center gap-3 p-3 rounded-xl hover:bg-bps-faint/60 transition group text-left">
                         <div class="w-10 h-10 rounded-xl bg-bps-faint text-bps-blue flex items-center justify-center flex-shrink-0 group-hover:bg-bps-blue group-hover:text-white transition">
@@ -117,7 +117,7 @@
                     <div class="my-1 border-t border-slate-100"></div>
 
                     <!-- Pilihan 2: Excel (Banyak Pegawai Sekaligus) -->
-                    <button type="button" 
+                    <button type="button"
                             @click="openDropdown = false; importModal = true"
                             class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-emerald-50 transition group text-left cursor-pointer">
                         <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
@@ -323,7 +323,7 @@
                                     <a href="{{ route('admin.pegawai.edit', $p->id) }}" class="p-2 rounded-lg text-slate-500 hover:text-bps-blue hover:bg-bps-faint transition" title="Edit Pegawai">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>
-                                    
+
                                     @if($p->id !== auth()->id())
                                         <form method="POST" action="{{ route('admin.pegawai.toggle', $p->id) }}"
                                               x-ref="toggleForm{{ $p->id }}"
@@ -337,9 +337,9 @@
                                             </button>
                                         </form>
 
-                                        <button type="button" 
-                                            @click="confirmDelete({{ $p->id }}, '{{ addslashes($p->name) }}', '{{ addslashes($p->username) }}', '{{ addslashes($p->role_display) }}')" 
-                                            class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition" 
+                                        <button type="button"
+                                            @click="confirmDelete({{ $p->id }}, '{{ addslashes($p->name) }}', '{{ addslashes($p->username) }}', '{{ addslashes($p->role_display) }}')"
+                                            class="p-2 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 transition"
                                             title="Hapus Pegawai">
                                             <i class="fa-solid fa-trash-can"></i>
                                         </button>
@@ -375,7 +375,7 @@
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95">
-        <div @click.outside="toggleModal = false" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
 
             {{-- Icon --}}
             <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mx-auto shadow-inner"
@@ -420,7 +420,7 @@
 
     <!-- Modal Konfirmasi Hapus User -->
     <div x-show="deleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="deleteModal = false" class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
             <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mx-auto shadow-inner">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
@@ -464,7 +464,7 @@
     {{-- ==================== MODAL: PILIH METODE TAMBAH PEGAWAI ==================== --}}
     <div x-show="pilihMetodeModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="pilihMetodeModal = false"
+        <div
              x-show="pilihMetodeModal" x-transition.duration.300ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
 
@@ -517,7 +517,7 @@
     {{-- ==================== MODAL: IMPORT EXCEL PEGAWAI ==================== --}}
     <div x-show="importModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div @click.away="importModal = false"
+        <div
              x-show="importModal" x-transition.duration.300ms
              class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
 
@@ -599,7 +599,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="detailPelengkapModal = false"
+        <div
              x-show="detailPelengkapModal"
              x-transition:enter="transition ease-out duration-200"
              x-transition:enter-start="opacity-0 scale-95"
@@ -608,7 +608,7 @@
              x-transition:leave-start="opacity-100 scale-100"
              x-transition:leave-end="opacity-0 scale-95"
              class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-100 space-y-5">
-            
+
             {{-- Header Modal --}}
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">

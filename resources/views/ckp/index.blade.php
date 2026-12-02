@@ -4,8 +4,8 @@
 @section('page_title', 'CKP Saya')
 
 @section('content')
-<div class="space-y-8" x-data="{ 
-    modalTambah: false, 
+<div class="space-y-8" x-data="{
+    modalTambah: false,
     modalEditRealisasi: false,
     editData: { id: '', nama: '', target: 0, realisasi: 0, satuan: '', keterangan: '', link: '' }
 }">
@@ -23,8 +23,8 @@
                 Capaian Kinerja Pegawai (CKP)
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
-                Kelola realisasi capaian bulanan. 
-                <strong class="text-bps-blue">Pekerjaan Utama</strong> dialokasikan oleh Ketua Tim, sedangkan 
+                Kelola realisasi capaian bulanan.
+                <strong class="text-bps-blue">Pekerjaan Utama</strong> dialokasikan oleh Ketua Tim, sedangkan
                 <strong class="text-purple-700">Pekerjaan Tambahan</strong> diinput mandiri melalui menu ini.
             </p>
         </div>
@@ -76,7 +76,7 @@
 
     <!-- SUMMARY METRICS CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        
+
         <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
             <span class="text-[10px] font-extrabold uppercase text-slate-400">Total Target</span>
             <p class="text-2xl font-black text-slate-900 mt-2">{{ $totalTarget }}</p>
@@ -237,7 +237,7 @@
                                     satuan: '{{ $item->satuan }}',
                                     keterangan: '{{ addslashes($item->catatan_realisasi ?? '') }}',
                                     link: '{{ addslashes($item->link_bukti ?? '') }}'
-                                }; modalEditRealisasi = true" 
+                                }; modalEditRealisasi = true"
                                 class="px-3 py-1.5 rounded-xl bg-bps-faint text-bps-blue font-bold text-xs hover:bg-bps-blue hover:text-white transition">
                                     <i class="fa-solid fa-pen-to-square mr-1"></i> Isi Realisasi
                                 </button>
@@ -320,11 +320,11 @@
                                         satuan: '{{ $tmb->satuan }}',
                                         keterangan: '{{ addslashes($tmb->catatan_realisasi ?? $tmb->keterangan ?? '') }}',
                                         link: '{{ addslashes($tmb->link_bukti ?? '') }}'
-                                    }; modalEditRealisasi = true" 
+                                    }; modalEditRealisasi = true"
                                     class="p-1.5 rounded-lg text-bps-blue hover:bg-bps-faint transition" title="Isi Realisasi">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </button>
-                                    
+
                                     <form method="POST" action="{{ route('ckp.hapus_tambahan', $tmb->id) }}" onsubmit="return confirm('Hapus pekerjaan tambahan ini?')" class="inline">
                                         @csrf
                                         @method('DELETE')
@@ -349,7 +349,7 @@
 
     <!-- ==================== MODAL: ISI REALISASI ==================== -->
     <div x-show="modalEditRealisasi" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalEditRealisasi = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Lengkapi Realisasi Pekerjaan</h3>
@@ -391,7 +391,7 @@
 
     <!-- ==================== MODAL: TAMBAH PEKERJAAN TAMBAHAN ==================== -->
     <div x-show="modalTambah" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div @click.outside="modalTambah = false" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Tambah Pekerjaan Tambahan Mandiri</h3>
