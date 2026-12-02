@@ -209,61 +209,101 @@
                 </div>
             @endif
 
-            <div id="wbs-form-card" class="{{ $errors->any() ? '' : 'hidden' }} bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-                <div class="px-6 sm:px-8 py-5 bg-[#123B63] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h2 id="wbs-form-heading" class="text-lg font-bold">Form Pengaduan Layanan</h2>
-                        <p class="text-xs text-slate-300 mt-0.5">Identitas pelapor dijaga kerahasiaannya. Anda juga dapat mengirim laporan secara anonim.</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <div class="inline-flex rounded-lg bg-white/10 p-1 text-xs">
-                            <button type="button" id="wbs-tab-pengaduan" onclick="pilihJenisWbs('pengaduan', false)" class="px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors">
-                                Pengaduan
-                            </button>
-                            <button type="button" id="wbs-tab-aspirasi" onclick="pilihJenisWbs('aspirasi', false)" class="px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors">
-                                Aspirasi
-                            </button>
-                        </div>
-                        <button type="button" onclick="tutupFormWbs()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Tutup form">
-                            <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
-                        </button>
-                    </div>
+            <div id="wbs-form-card" class="{{ $errors->any() ? '' : 'hidden' }} bg-[#F3F4F6] rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-10 relative">
+                <button type="button" onclick="tutupFormWbs()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-white hover:bg-slate-200 text-slate-600 flex items-center justify-center border border-slate-200 transition-colors" aria-label="Tutup form">
+                    <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                </button>
+
+                <div class="text-center mb-8">
+                    <h2 id="wbs-form-heading" class="text-xl sm:text-2xl font-extrabold text-slate-900 uppercase tracking-wide">PENGADUAN</h2>
+                    <div class="w-8 h-1 bg-[#3B82F6] mx-auto mt-2 rounded-full"></div>
                 </div>
 
-                <form method="POST" action="{{ route('pengaduan.store') }}" class="p-6 sm:p-8 space-y-4">
+                <form method="POST" action="{{ route('pengaduan.store') }}" class="space-y-4">
                     @csrf
                     <input type="hidden" name="jenis" id="wbs-jenis-input" value="{{ old('jenis', 'pengaduan') }}">
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="wbs-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Pelapor (Opsional)</label>
-                            <input type="text" id="wbs-nama" name="nama" value="{{ old('nama') }}" placeholder="Nama lengkap Anda" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
-                        </div>
-                        <div>
-                            <label for="wbs-kontak" class="block text-xs font-semibold text-slate-700 mb-1">Email / No. WhatsApp (Opsional)</label>
-                            <input type="text" id="wbs-kontak" name="kontak" value="{{ old('kontak') }}" placeholder="Untuk tindak lanjut laporan" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                    <!-- Nama Pelapor -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-nama" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">Nama Pelapor</label>
+                        <div class="sm:col-span-9">
+                            <input type="text" id="wbs-nama" name="nama" value="{{ old('nama') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
                         </div>
                     </div>
 
-                    <div>
-                        <label for="wbs-judul" class="block text-xs font-semibold text-slate-700 mb-1">Perihal / Judul Laporan <span class="text-rose-600">*</span></label>
-                        <input type="text" id="wbs-judul" name="judul" required value="{{ old('judul') }}" placeholder="Ringkasan singkat pengaduan atau aspirasi Anda" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
-                    </div>
-
-                    <div>
-                        <label for="wbs-isi" class="block text-xs font-semibold text-slate-700 mb-1">Uraian Pengaduan / Aspirasi <span class="text-rose-600">*</span></label>
-                        <textarea id="wbs-isi" name="isi" rows="4" required placeholder="Jelaskan kronologi kejadian, pihak terkait, waktu, atau masukan perbaikan layanan..." class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">{{ old('isi') }}</textarea>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-                        <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
-                            <input type="checkbox" name="is_anonim" value="1" @checked(old('is_anonim')) class="w-4 h-4 rounded text-[#1E5B91] border-slate-300">
-                            <span>Kirim secara anonim (rahasiakan nama &amp; kontak saya)</span>
+                    <!-- Email Pelapor -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-start">
+                        <label for="wbs-email" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700 sm:pt-2">
+                            Email Pelapor<br><span class="italic text-slate-500">(Opsional)</span>
                         </label>
+                        <div class="sm:col-span-9 space-y-2.5">
+                            <input type="email" id="wbs-email" name="email" value="{{ old('email') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                <input type="checkbox" name="kirim_email" value="1" @checked(old('kirim_email')) class="w-3.5 h-3.5 rounded text-[#1E5B91] border-slate-400">
+                                <span>Kirim tiket dan tindak lanjut ke email saya</span>
+                            </label>
+                        </div>
+                    </div>
 
-                        <button type="submit" id="wbs-submit-btn" class="px-6 py-2.5 min-h-[42px] rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs sm:text-sm font-semibold transition-colors">
-                            Kirim Pengaduan
-                        </button>
+                    <!-- No. Telepon -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-telepon" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">No. Telepon</label>
+                        <div class="sm:col-span-9">
+                            <input type="text" id="wbs-telepon" name="no_telepon" value="{{ old('no_telepon') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                    </div>
+
+                    <!-- Alamat Pelapor -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-alamat" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">Alamat Pelapor</label>
+                        <div class="sm:col-span-9">
+                            <input type="text" id="wbs-alamat" name="alamat_pelapor" value="{{ old('alamat_pelapor') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                    </div>
+
+                    <!-- Materi Pengaduan (Khusus Pengaduan) -->
+                    <div id="wbs-row-materi" class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-materi" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">Materi<br class="hidden sm:inline"> Pengaduan</label>
+                        <div class="sm:col-span-9">
+                            <select id="wbs-materi" name="materi_pengaduan" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                                <option value="">--Pilih--</option>
+                                @foreach($materiList as $materi)
+                                    <option value="{{ $materi }}" @selected(old('materi_pengaduan') === $materi)>{{ $materi }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Tanggal Kejadian (Khusus Pengaduan) -->
+                    <div id="wbs-row-tanggal" class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-tanggal" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">Tanggal<br class="hidden sm:inline"> Kejadian</label>
+                        <div class="sm:col-span-9">
+                            <input type="date" id="wbs-tanggal" name="tanggal_kejadian" value="{{ old('tanggal_kejadian') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                    </div>
+
+                    <!-- Terlapor (Khusus Pengaduan) -->
+                    <div id="wbs-row-terlapor" class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-center">
+                        <label for="wbs-terlapor" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700">Terlapor</label>
+                        <div class="sm:col-span-9">
+                            <input type="text" id="wbs-terlapor" name="terlapor" value="{{ old('terlapor') }}" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                        </div>
+                    </div>
+
+                    <!-- Kronologis Kejadian / Uraian Aspirasi -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-start">
+                        <label id="wbs-isi-label" for="wbs-isi" class="sm:col-span-3 sm:text-right text-xs font-medium text-slate-700 sm:pt-2">Kronologis<br class="hidden sm:inline"> Kejadian</label>
+                        <div class="sm:col-span-9">
+                            <textarea id="wbs-isi" name="isi" rows="4" required class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-md border border-slate-300 bg-white focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">{{ old('isi') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 pt-2">
+                        <div class="sm:col-start-4 sm:col-span-9">
+                            <button type="submit" id="wbs-submit-btn" class="px-6 py-2.5 rounded-md bg-[#0B9E0B] hover:bg-[#088008] text-white text-xs sm:text-sm font-semibold transition-colors">
+                                Kirim Pengaduan
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -362,22 +402,28 @@ function pilihJenisWbs(jenis, scrollToForm = true) {
     const input = document.getElementById('wbs-jenis-input');
     const heading = document.getElementById('wbs-form-heading');
     const submitBtn = document.getElementById('wbs-submit-btn');
-    const tabPengaduan = document.getElementById('wbs-tab-pengaduan');
-    const tabAspirasi = document.getElementById('wbs-tab-aspirasi');
+    const isiLabel = document.getElementById('wbs-isi-label');
+    const rowMateri = document.getElementById('wbs-row-materi');
+    const rowTanggal = document.getElementById('wbs-row-tanggal');
+    const rowTerlapor = document.getElementById('wbs-row-terlapor');
 
     if (card) card.classList.remove('hidden');
     if (input) input.value = jenis;
 
     if (jenis === 'aspirasi') {
-        if (heading) heading.textContent = 'Form Aspirasi & Saran Layanan';
+        if (heading) heading.textContent = 'ASPIRASI';
         if (submitBtn) submitBtn.textContent = 'Kirim Aspirasi';
-        if (tabAspirasi) tabAspirasi.className = 'px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors';
-        if (tabPengaduan) tabPengaduan.className = 'px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors';
+        if (isiLabel) isiLabel.innerHTML = 'Uraian<br class="hidden sm:inline"> Aspirasi / Saran';
+        if (rowMateri) rowMateri.classList.add('hidden');
+        if (rowTanggal) rowTanggal.classList.add('hidden');
+        if (rowTerlapor) rowTerlapor.classList.add('hidden');
     } else {
-        if (heading) heading.textContent = 'Form Pengaduan Layanan';
+        if (heading) heading.textContent = 'PENGADUAN';
         if (submitBtn) submitBtn.textContent = 'Kirim Pengaduan';
-        if (tabPengaduan) tabPengaduan.className = 'px-3.5 py-1.5 rounded-md font-semibold bg-white text-[#123B63] transition-colors';
-        if (tabAspirasi) tabAspirasi.className = 'px-3.5 py-1.5 rounded-md font-semibold text-white/80 hover:text-white transition-colors';
+        if (isiLabel) isiLabel.innerHTML = 'Kronologis<br class="hidden sm:inline"> Kejadian';
+        if (rowMateri) rowMateri.classList.remove('hidden');
+        if (rowTanggal) rowTanggal.classList.remove('hidden');
+        if (rowTerlapor) rowTerlapor.classList.remove('hidden');
     }
 
     if (scrollToForm && card) {

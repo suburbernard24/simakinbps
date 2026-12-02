@@ -31,8 +31,7 @@
                 <div>
                     <!-- Catalog Header Band -->
                     <div class="p-5 bg-[#123B63] text-white">
-                        <div class="flex items-center justify-between text-[11px] text-slate-300 mb-3">
-                            <span class="font-semibold text-[#9BBBD9]">Edisi Resmi 2024</span>
+                        <div class="flex items-center justify-end text-[11px] text-slate-300 mb-3">
                             <span class="tabular-nums">Katalog 1102001.5310</span>
                         </div>
                         <h2 class="font-bold text-base leading-snug text-white">
@@ -45,7 +44,6 @@
                     <div class="p-5">
                         <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
                             <span class="font-medium text-slate-600">28 Feb 2024</span>
-                            <span class="text-[11px] text-slate-600 bg-[#F4F7FA] border border-slate-200 px-2 py-0.5 rounded">PDF, 14.8 MB</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Memuat data komprehensif geografi, iklim, pemerintahan, kependudukan, ketenagakerjaan, pertanian, dan perekonomian Kabupaten Manggarai.
@@ -79,9 +77,6 @@
                     <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/02/28/dda-manggarai-2024.html" target="_blank" rel="noopener noreferrer">
                         <span>Unduh PDF</span>
                     </a>
-                    <a class="py-2.5 px-3 min-h-[40px] rounded-md bg-white hover:bg-[#F4F7FA] border border-slate-300 text-slate-700 text-xs font-semibold transition-colors flex items-center" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
-                        <span>Tabel Dinamis</span>
-                    </a>
                 </div>
             </article>
 
@@ -90,8 +85,7 @@
                 <div>
                     <!-- Catalog Header Band -->
                     <div class="p-5 bg-[#123B63] text-white">
-                        <div class="flex items-center justify-between text-[11px] text-slate-300 mb-3">
-                            <span class="font-semibold text-[#9BBBD9]">Statda 2024</span>
+                        <div class="flex items-center justify-end text-[11px] text-slate-300 mb-3">
                             <span class="tabular-nums">Katalog 1101002.5310</span>
                         </div>
                         <h2 class="font-bold text-base leading-snug text-white">
@@ -104,7 +98,6 @@
                     <div class="p-5">
                         <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
                             <span class="font-medium text-slate-600">26 Sep 2024</span>
-                            <span class="text-[11px] text-slate-600 bg-[#F4F7FA] border border-slate-200 px-2 py-0.5 rounded">PDF, 8.2 MB</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Ulasan deskriptif populer dan indikator terpilih yang membedah dinamika pembangunan daerah secara ringkas dan informatif.
@@ -138,9 +131,6 @@
                     <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/09/26/statistik-daerah-kabupaten-manggarai-2024.html" target="_blank" rel="noopener noreferrer">
                         <span>Unduh PDF</span>
                     </a>
-                    <a class="py-2.5 px-3 min-h-[40px] rounded-md bg-white hover:bg-[#F4F7FA] border border-slate-300 text-slate-700 text-xs font-semibold transition-colors flex items-center" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
-                        <span>Tabel Dinamis</span>
-                    </a>
                 </div>
             </article>
 
@@ -149,8 +139,7 @@
                 <div>
                     <!-- Catalog Header Band -->
                     <div class="p-5 bg-[#123B63] text-white">
-                        <div class="flex items-center justify-between text-[11px] text-slate-300 mb-3">
-                            <span class="font-semibold text-[#9BBBD9]">PDRB 2019-2023</span>
+                        <div class="flex items-center justify-end text-[11px] text-slate-300 mb-3">
                             <span class="tabular-nums">Katalog 9302001.5310</span>
                         </div>
                         <h2 class="font-bold text-base leading-snug text-white">
@@ -163,7 +152,6 @@
                     <div class="p-5">
                         <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
                             <span class="font-medium text-slate-600">05 Apr 2024</span>
-                            <span class="text-[11px] text-slate-600 bg-[#F4F7FA] border border-slate-200 px-2 py-0.5 rounded">PDF, 5.4 MB</span>
                         </div>
                         <p class="text-xs text-slate-600 leading-relaxed">
                             Menyajikan tabel-tabel PDRB ADHB dan ADHK 2010 beserta laju pertumbuhan sektor primer, sekunder, dan tersier di Manggarai.
@@ -196,9 +184,6 @@
                 <div class="p-5 pt-0 flex items-center gap-2">
                     <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/04/05/pdrb-manggarai-2019-2023.html" target="_blank" rel="noopener noreferrer">
                         <span>Unduh PDF</span>
-                    </a>
-                    <a class="py-2.5 px-3 min-h-[40px] rounded-md bg-white hover:bg-[#F4F7FA] border border-slate-300 text-slate-700 text-xs font-semibold transition-colors flex items-center" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
-                        <span>Tabel Dinamis</span>
                     </a>
                 </div>
             </article>
