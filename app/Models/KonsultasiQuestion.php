@@ -17,12 +17,14 @@ class KonsultasiQuestion extends Model
         'votes',
         'views',
         'is_resolved',
+        'is_published',
     ];
 
     protected $casts = [
-        'votes'       => 'integer',
-        'views'       => 'integer',
-        'is_resolved' => 'boolean',
+        'votes'        => 'integer',
+        'views'        => 'integer',
+        'is_resolved'  => 'boolean',
+        'is_published' => 'boolean',
     ];
 
     public function answers(): HasMany

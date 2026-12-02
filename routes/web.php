@@ -140,6 +140,7 @@ Route::middleware('auth')->group(function () {
         // Konsultasi Q&A Admin
         Route::get('/konsultasi', [KonsultasiController::class, 'adminIndex'])->name('konsultasi.index');
         Route::post('/konsultasi/{id}/jawab', [KonsultasiController::class, 'adminAnswer'])->whereNumber('id')->name('konsultasi.answer');
+        Route::post('/konsultasi/{id}/toggle-publish', [KonsultasiController::class, 'adminTogglePublish'])->whereNumber('id')->name('konsultasi.toggle_publish');
         Route::delete('/konsultasi/{id}', [KonsultasiController::class, 'adminDestroy'])->whereNumber('id')->name('konsultasi.destroy');
 
         // Galeri Foto Frontend

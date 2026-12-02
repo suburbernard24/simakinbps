@@ -40,10 +40,8 @@ class KonsultasiQaTest extends TestCase
         $showRes->assertStatus(200);
         $showRes->assertSee('Dimana mengunduh data PDRB Manggarai 2024?');
         $showRes->assertSee('Jawaban Diberikan oleh Admin BPS');
+        $showRes->assertDontSee('Vote naik');
         $this->assertEquals(1, $question->fresh()->views);
-
-        $this->post(route('konsultasi.vote', $question->id), ['direction' => 'up']);
-        $this->assertEquals(1, $question->fresh()->votes);
 
         // Guest cannot post answers
         $guestAnsRes = $this->post(route('konsultasi.answer', $question->id), [
@@ -98,5 +96,21 @@ class KonsultasiQaTest extends TestCase
 
         $this->assertTrue($answer->fresh()->is_accepted);
         $this->assertTrue($question->fresh()->is_resolved);
+
+        // Admin can hide and show question on public forum
+        $toggleHide = $this->actingAs($staff)->post(route('admin.konsultasi.toggle_publish', $question->id));
+        $toggleHide->assertRedirect(route('admin.konsultasi.index'));
+        $this->assertFalse($question->fresh()->is_published);
+
+        auth()->logout();
+        session()->forget('success');
+        $hiddenList = $this->get('/konsultasi');
+        $hiddenList->assertDontSee('Bagaimana prosedur rekomendasi kegiatan statistik?');
+        $hiddenList->assertSee('Belum ada pertanyaan ditemukan');
+        $this->get(route('konsultasi.show', $question->id))->assertStatus(404);
+
+        $this->actingAs($staff)->post(route('admin.konsultasi.toggle_publish', $question->id));
+        $this->assertTrue($question->fresh()->is_published);
+        $this->get('/konsultasi')->assertSee('Bagaimana prosedur rekomendasi kegiatan statistik?');
     }
 }

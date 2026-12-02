@@ -51,7 +51,8 @@
                         <th class="p-4 min-w-[280px]">Pertanyaan</th>
                         <th class="p-4">Penanya</th>
                         <th class="p-4 text-center">Status</th>
-                        <th class="p-4 text-center w-44">Aksi</th>
+                        <th class="p-4 text-center">Tampil di FE</th>
+                        <th class="p-4 text-center w-56">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -87,7 +88,21 @@
                                 @endif
                             </td>
                             <td class="p-4 text-center">
+                                @if($q->is_published)
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Ditampilkan</span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500 border border-slate-200">Disembunyikan</span>
+                                @endif
+                            </td>
+                            <td class="p-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
+                                    <form method="POST" action="{{ route('admin.konsultasi.toggle_publish', $q->id) }}">
+                                        @csrf
+                                        <button type="submit" title="{{ $q->is_published ? 'Sembunyikan dari publik' : 'Tampilkan ke publik' }}"
+                                            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition {{ $q->is_published ? 'bg-slate-100 hover:bg-slate-200 text-slate-700' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700' }}">
+                                            {{ $q->is_published ? 'Sembunyikan' : 'Tampilkan' }}
+                                        </button>
+                                    </form>
                                     <button type="button"
                                         @click="selectedId = {{ $q->id }}; selectedJudul = '{{ addslashes($q->judul) }}'; selectedIsi = `{{ str_replace(['`', '$'], ['\`', '\$'], $q->isi) }}`; modalJawab = true"
                                         class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition">
@@ -105,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="p-8 text-center text-slate-400">
+                            <td colspan="6" class="p-8 text-center text-slate-400">
                                 Belum ada pertanyaan konsultasi masuk.
                             </td>
                         </tr>

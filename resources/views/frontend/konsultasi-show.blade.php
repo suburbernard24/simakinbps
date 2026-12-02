@@ -157,28 +157,9 @@
                     </div>
                 </div>
 
-                <div class="flex gap-5 items-start">
-                    <!-- Stack Overflow Vote Column -->
-                    <div class="flex flex-col items-center gap-1 shrink-0 pt-1">
-                        <form method="POST" action="{{ route('konsultasi.vote', $question->id) }}">
-                            @csrf
-                            <input type="hidden" name="direction" value="up">
-                            <button type="submit" title="Vote naik" class="w-9 h-9 rounded-full border border-slate-200 hover:border-[#1E5B91] hover:bg-sky-50 text-slate-600 hover:text-[#1E5B91] flex items-center justify-center transition-colors">
-                                <i class="fa-solid fa-caret-up text-base" aria-hidden="true"></i>
-                            </button>
-                        </form>
-                        <span class="text-base font-extrabold text-[#123B63] tabular-nums py-0.5">{{ $question->votes }}</span>
-                        <form method="POST" action="{{ route('konsultasi.vote', $question->id) }}">
-                            @csrf
-                            <input type="hidden" name="direction" value="down">
-                            <button type="submit" title="Vote turun" class="w-9 h-9 rounded-full border border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors">
-                                <i class="fa-solid fa-caret-down text-base" aria-hidden="true"></i>
-                            </button>
-                        </form>
-                    </div>
-
+                <div class="space-y-5">
                     <!-- Question Body -->
-                    <div class="min-w-0 flex-1 space-y-5">
+                    <div class="space-y-5">
                         <div class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $question->isi }}</div>
 
                         <div class="flex justify-end">
@@ -201,34 +182,9 @@
                 </h2>
 
                 @forelse($question->answers as $ans)
-                    <div class="bg-white rounded-xl border {{ $ans->is_accepted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200/80' }} p-6 shadow-xs flex gap-5 items-start">
-                        <!-- Answer Vote & Accepted Column -->
-                        <div class="flex flex-col items-center gap-1 shrink-0">
-                            <form method="POST" action="{{ route('konsultasi.answer.vote', $ans->id) }}">
-                                @csrf
-                                <input type="hidden" name="direction" value="up">
-                                <button type="submit" title="Vote naik" class="w-8 h-8 rounded-full border border-slate-200 hover:border-[#1E5B91] hover:bg-sky-50 text-slate-600 hover:text-[#1E5B91] flex items-center justify-center transition-colors">
-                                    <i class="fa-solid fa-caret-up" aria-hidden="true"></i>
-                                </button>
-                            </form>
-                            <span class="text-sm font-extrabold text-[#123B63] tabular-nums">{{ $ans->votes }}</span>
-                            <form method="POST" action="{{ route('konsultasi.answer.vote', $ans->id) }}">
-                                @csrf
-                                <input type="hidden" name="direction" value="down">
-                                <button type="submit" title="Vote turun" class="w-8 h-8 rounded-full border border-slate-200 hover:border-slate-400 hover:bg-slate-50 text-slate-500 flex items-center justify-center transition-colors">
-                                    <i class="fa-solid fa-caret-down" aria-hidden="true"></i>
-                                </button>
-                            </form>
-
-                            @if($ans->is_accepted)
-                                <div class="mt-2 w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center" title="Jawaban Terbaik">
-                                    <i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
-                                </div>
-                            @endif
-                        </div>
-
+                    <div class="bg-white rounded-xl border {{ $ans->is_accepted ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-200/80' }} p-6 shadow-xs">
                         <!-- Answer Body -->
-                        <div class="min-w-0 flex-1 space-y-4">
+                        <div class="space-y-4">
                             @if($ans->is_accepted)
                                 <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
                                     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>

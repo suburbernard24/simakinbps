@@ -28,7 +28,9 @@ class KonsultasiController extends Controller
         $kategori = trim((string) $request->query('kategori', ''));
         $filter   = trim((string) $request->query('filter', 'terbaru'));
 
-        $query = KonsultasiQuestion::with('answers')->withCount('answers');
+        $query = KonsultasiQuestion::with('answers')
+            ->withCount('answers')
+            ->where('is_published', true);
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
@@ -44,7 +46,7 @@ class KonsultasiController extends Controller
 
         switch ($filter) {
             case 'populer':
-                $query->orderByDesc('votes')->orderByDesc('views')->orderByDesc('created_at');
+                $query->orderByDesc('views')->orderByDesc('created_at');
                 break;
             case 'terjawab':
                 $query->where('is_resolved', true)->orderByDesc('created_at');
@@ -60,10 +62,10 @@ class KonsultasiController extends Controller
         $questions = $query->paginate(10)->withQueryString();
 
         $stats = [
-            'total'          => KonsultasiQuestion::count(),
-            'terjawab'       => KonsultasiQuestion::where('is_resolved', true)->count(),
-            'belum_terjawab' => KonsultasiQuestion::where('is_resolved', false)->count(),
-            'total_jawaban'  => KonsultasiAnswer::count(),
+            'total'          => KonsultasiQuestion::where('is_published', true)->count(),
+            'terjawab'       => KonsultasiQuestion::where('is_published', true)->where('is_resolved', true)->count(),
+            'belum_terjawab' => KonsultasiQuestion::where('is_published', true)->where('is_resolved', false)->count(),
+            'total_jawaban'  => KonsultasiAnswer::whereHas('question', fn ($q) => $q->where('is_published', true))->count(),
         ];
 
         $indikatorList  = FrontendIndikator::where('is_active', true)->orderBy('urutan')->get();
@@ -83,6 +85,9 @@ class KonsultasiController extends Controller
     public function show($id)
     {
         $question = KonsultasiQuestion::with('answers')->findOrFail($id);
+        if (!$question->is_published && !auth()->check()) {
+            abort(404);
+        }
         $question->increment('views');
 
         return view('frontend.konsultasi-show', [
@@ -178,6 +183,17 @@ class KonsultasiController extends Controller
 
         return redirect()->route('admin.konsultasi.index')
             ->with('success', "Pertanyaan \"{$question->judul}\" berhasil dijawab.");
+    }
+
+    public function adminTogglePublish($id)
+    {
+        $question = KonsultasiQuestion::findOrFail($id);
+        $question->update(['is_published' => !$question->is_published]);
+
+        $statusLabel = $question->is_published ? 'ditampilkan di forum publik' : 'disembunyikan dari forum publik';
+
+        return redirect()->route('admin.konsultasi.index')
+            ->with('success', "Pertanyaan \"{$question->judul}\" sekarang {$statusLabel}.");
     }
 
     public function adminDestroy($id)

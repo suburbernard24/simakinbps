@@ -351,11 +351,6 @@
                             <article class="p-5 hover:bg-slate-50/70 transition-colors flex flex-col sm:flex-row gap-4 sm:gap-5">
                                 <!-- Left Stats Column -->
                                 <div class="flex sm:flex-col items-center sm:items-end justify-start gap-3 sm:gap-1.5 shrink-0 sm:w-24 text-xs">
-                                    <div class="text-slate-700 font-semibold tabular-nums">
-                                        <span>{{ $q->votes }}</span>
-                                        <span class="text-slate-500 font-normal">vote</span>
-                                    </div>
-
                                     <div class="px-2 py-0.5 rounded-md font-semibold tabular-nums text-[11px] {{ $q->is_resolved ? 'bg-emerald-600 text-white' : ($q->answers_count > 0 ? 'border border-emerald-500 text-emerald-700 bg-emerald-50' : 'border border-slate-200 text-slate-500 bg-slate-50') }}">
                                         @if($q->is_resolved)
                                             <i class="fa-solid fa-check mr-0.5 text-[10px]" aria-hidden="true"></i>
