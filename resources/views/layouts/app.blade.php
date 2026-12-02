@@ -542,17 +542,9 @@
                                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'pengumuman' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                                     <i class="fa-solid fa-bullhorn text-[10px] mr-1.5 text-amber-500"></i> Pengumuman Ticker
                                 </a>
-                                <a href="{{ route('admin.frontend.index', ['tab' => 'data']) }}" 
-                                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'data' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
-                                    <i class="fa-solid fa-chart-pie text-[10px] mr-1.5 text-emerald-500"></i> 8 Data Pokok
-                                </a>
                                 <a href="{{ route('admin.frontend.index', ['tab' => 'indikator']) }}" 
                                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'indikator' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                                     <i class="fa-solid fa-chart-line text-[10px] mr-1.5 text-blue-600"></i> Indikator Carousel
-                                </a>
-                                <a href="{{ route('admin.frontend.index', ['tab' => 'publikasi']) }}" 
-                                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'publikasi' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
-                                    <i class="fa-solid fa-book-bookmark text-[10px] mr-1.5 text-cyan-500"></i> Publikasi & WebAPI
                                 </a>
                                 <a href="{{ route('admin.frontend.index', ['tab' => 'infografis']) }}" 
                                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'infografis' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
@@ -561,10 +553,6 @@
                                 <a href="{{ route('admin.frontend.index', ['tab' => 'quotes']) }}" 
                                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'quotes' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
                                     <i class="fa-solid fa-quote-left text-[10px] mr-1.5 text-purple-500"></i> Quotes of the Day
-                                </a>
-                                <a href="{{ route('admin.frontend.index', ['tab' => 'kegiatan']) }}" 
-                                   class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'kegiatan' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">
-                                    <i class="fa-solid fa-calendar-check text-[10px] mr-1.5 text-orange-500"></i> Berita & Kegiatan
                                 </a>
                                 <a href="{{ route('admin.frontend.index', ['tab' => 'pst']) }}" 
                                    class="block px-3 py-1.5 rounded-lg text-xs font-semibold transition {{ request()->get('tab') === 'pst' ? 'bg-blue-100/70 text-bps-blue dark:bg-blue-900/40 dark:text-blue-300' : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200' }}">

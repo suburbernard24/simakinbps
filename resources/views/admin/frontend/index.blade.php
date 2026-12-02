@@ -50,17 +50,9 @@
             <i class="fa-solid fa-bullhorn text-sm"></i>
             <span>3. Pengumuman Ticker</span>
         </button>
-        <button type="button" @click="activeTab = 'data'" :class="activeTab === 'data' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
-            <i class="fa-solid fa-chart-pie text-sm"></i>
-            <span>4. 8 Data Pokok</span>
-        </button>
         <button type="button" @click="activeTab = 'indikator'" :class="activeTab === 'indikator' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
             <i class="fa-solid fa-chart-line text-sm"></i>
             <span>5. Indikator Carousel</span>
-        </button>
-        <button type="button" @click="activeTab = 'publikasi'" :class="activeTab === 'publikasi' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
-            <i class="fa-solid fa-book-bookmark text-sm"></i>
-            <span>6. Publikasi & WebAPI</span>
         </button>
         <button type="button" @click="activeTab = 'infografis'" :class="activeTab === 'infografis' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
             <i class="fa-solid fa-image text-sm"></i>
@@ -69,10 +61,6 @@
         <button type="button" @click="activeTab = 'quotes'" :class="activeTab === 'quotes' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
             <i class="fa-solid fa-quote-left text-sm"></i>
             <span>8. Quotes of the Day</span>
-        </button>
-        <button type="button" @click="activeTab = 'kegiatan'" :class="activeTab === 'kegiatan' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
-            <i class="fa-solid fa-calendar-check text-sm"></i>
-            <span>9. Berita & Kegiatan</span>
         </button>
         <button type="button" @click="activeTab = 'pst'" :class="activeTab === 'pst' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 shrink-0">
             <i class="fa-solid fa-headset text-sm"></i>
@@ -163,104 +151,6 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Teks Pengumuman Ticker</label>
                     <textarea name="ticker_text" rows="3"
                         class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none leading-relaxed">{{ $settings['ticker_text']['value'] ?? '' }}</textarea>
-                </div>
-            </div>
-        </div>
-
-        {{-- SUB MENU 4: 8 DATA POKOK --}}
-        <div x-show="activeTab === 'data'" class="space-y-6">
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
-                <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                        <i class="fa-solid fa-chart-pie text-base"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">8 Data Pokok & Indikator Strategis Manggarai</h3>
-                        <p class="text-xs text-slate-500">Sesuaikan angka, persentase, dan periode 8 indikator kunci yang ditampilkan pada grid beranda</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">1. Pertumbuhan Ekonomi Daerah</span>
-                        <input type="text" name="data_ekonomi_val" value="{{ $settings['data_ekonomi_val']['value'] ?? '5,02%' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_ekonomi_sub" value="{{ $settings['data_ekonomi_sub']['value'] ?? 'Laju PDRB ADHK Tahun 2023' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">2. Indeks Pembangunan Manusia (IPM)</span>
-                        <input type="text" name="data_ipm_val" value="{{ $settings['data_ipm_val']['value'] ?? '67,03' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_ipm_sub" value="{{ $settings['data_ipm_sub']['value'] ?? 'Metode Baru IPM 2023 (Kategori Sedang)' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">3. Angka Kemiskinan</span>
-                        <input type="text" name="data_kemiskinan_val" value="{{ $settings['data_kemiskinan_val']['value'] ?? '19,84%' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_kemiskinan_sub" value="{{ $settings['data_kemiskinan_sub']['value'] ?? 'Persentase Penduduk Miskin 2023' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">4. Tingkat Pengangguran Terbuka (TPT)</span>
-                        <input type="text" name="data_tpt_val" value="{{ $settings['data_tpt_val']['value'] ?? '2,48%' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_tpt_sub" value="{{ $settings['data_tpt_sub']['value'] ?? 'Keadaan Sakernas Agustus 2023' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">5. Jumlah Penduduk Manggarai</span>
-                        <input type="text" name="data_penduduk_val" value="{{ $settings['data_penduduk_val']['value'] ?? '325.419' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_penduduk_sub" value="{{ $settings['data_penduduk_sub']['value'] ?? 'Jiwa (Hasil Proyeksi SP2020)' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">6. Luas Wilayah Kabupaten</span>
-                        <input type="text" name="data_luas_val" value="{{ $settings['data_luas_val']['value'] ?? '1.669,92' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_luas_sub" value="{{ $settings['data_luas_sub']['value'] ?? 'Kilometer Persegi (12 Kecamatan)' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">7. Pengeluaran Per Kapita</span>
-                        <input type="text" name="data_pengeluaran_val" value="{{ $settings['data_pengeluaran_val']['value'] ?? 'Rp 8.924.000' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_pengeluaran_sub" value="{{ $settings['data_pengeluaran_sub']['value'] ?? 'Disesuaikan per Tahun (2023)' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-
-                    <div class="p-4 rounded-2xl border border-slate-200 space-y-3 bg-slate-50/50">
-                        <span class="text-xs font-bold text-slate-900 uppercase">8. Usaha Pertanian Perorangan (ST2023)</span>
-                        <input type="text" name="data_tani_val" value="{{ $settings['data_tani_val']['value'] ?? '54.210' }}" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-200">
-                        <input type="text" name="data_tani_sub" value="{{ $settings['data_tani_sub']['value'] ?? 'Rumah Tangga Usaha Pertanian' }}" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- SUB MENU 6: PUBLIKASI & WEBAPI BPS --}}
-        <div x-show="activeTab === 'publikasi'" class="space-y-6">
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
-                <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div class="w-10 h-10 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center">
-                        <i class="fa-solid fa-book-bookmark text-base"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Koleksi Publikasi & Integrasi WebAPI BPS</h3>
-                        <p class="text-xs text-slate-500">Konfigurasi API Key WebAPI BPS Resmi (webapi.bps.go.id) dan kode domain wilayah</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Kode Domain Wilayah BPS</label>
-                        <input type="text" name="bps_domain" value="{{ $settings['bps_domain']['value'] ?? '5310' }}"
-                            placeholder="5310"
-                            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none font-mono">
-                        <p class="text-[11px] text-slate-400 mt-1">Default <code>5310</code> untuk BPS Kabupaten Manggarai.</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">BPS WebAPI Key (App Key)</label>
-                        <input type="password" name="bps_api_key" value="{{ $settings['bps_api_key']['value'] ?? '' }}"
-                            placeholder="Masukkan WebAPI Key dari webapi.bps.go.id"
-                            class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none font-mono">
-                        <p class="text-[11px] text-slate-400 mt-1">Dapatkan di portal resmi WebAPI BPS untuk menyinkronkan rilis publikasi otomatis.</p>
-                    </div>
                 </div>
             </div>
         </div>
@@ -702,106 +592,6 @@
                             <td colspan="5" class="p-8 text-center text-slate-400">
                                 Belum ada quote terdaftar. Klik "+ Tambah Quote Baru" untuk menambahkan kutipan pimpinan.
                             </td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-
-    {{-- =========================================================================
-         SUB MENU 9: BERITA & KEGIATAN BPS (DEDICATED CRUD)
-    ========================================================================= --}}
-    <div x-show="activeTab === 'kegiatan'" class="space-y-6">
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-slate-100 gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
-                        <i class="fa-solid fa-calendar-check text-base"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-extrabold text-slate-900">Kelola Berita & Kegiatan Statistik</h3>
-                        <p class="text-xs text-slate-500">Publikasikan dokumentasi sensus, survei, pelatihan, dan kegiatan BPS di section Kegiatan Beranda</p>
-                    </div>
-                </div>
-                <button type="button" @click="modalKegiatanAdd = true" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition flex items-center gap-2 shadow-sm shadow-teal-500/20">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>+ Tambah Kegiatan Baru</span>
-                </button>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
-                    <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
-                        <tr>
-                            <th class="p-3 text-center w-14">Urutan</th>
-                            <th class="p-3 w-40">Kategori & Badge</th>
-                            <th class="p-3 min-w-[220px]">Judul & Tanggal</th>
-                            <th class="p-3 min-w-[240px]">Ringkasan Deskripsi</th>
-                            <th class="p-3 text-center w-24">Status</th>
-                            <th class="p-3 text-center w-28">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($kegiatans as $keg)
-                        <tr class="hover:bg-slate-50/70 transition">
-                            <td class="p-3 text-center font-bold text-slate-400">{{ $keg->urutan }}</td>
-                            <td class="p-3">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200 uppercase">{{ $keg->kategori }}</span>
-                                <div class="text-[10px] text-slate-400 mt-0.5">Warna: {{ $keg->badge_color }}</div>
-                            </td>
-                            <td class="p-3">
-                                <div class="font-bold text-slate-900 text-xs leading-snug">{{ $keg->judul }}</div>
-                                <div class="text-[10px] text-blue-600 mt-0.5">{{ $keg->tanggal_display ?: $keg->created_at->format('d M Y') }}</div>
-                            </td>
-                            <td class="p-3">
-                                <p class="text-[11px] text-slate-500 line-clamp-2 leading-relaxed">{{ $keg->deskripsi }}</p>
-                                @if($keg->link_url)
-                                <div class="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[200px]">Link: {{ $keg->link_url }}</div>
-                                @endif
-                            </td>
-                            <td class="p-3 text-center">
-                                @if($keg->is_active)
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>
-                                @else
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Nonaktif</span>
-                                @endif
-                            </td>
-                            <td class="p-3 text-center">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button"
-                                        @click="kegiatanEditData = {
-                                            id: '{{ $keg->id }}',
-                                            judul: '{{ addslashes($keg->judul) }}',
-                                            kategori: '{{ addslashes($keg->kategori) }}',
-                                            tanggal_display: '{{ addslashes($keg->tanggal_display ?? '') }}',
-                                            deskripsi: '{{ addslashes($keg->deskripsi) }}',
-                                            badge_color: '{{ addslashes($keg->badge_color ?? 'blue') }}',
-                                            icon: '{{ addslashes($keg->icon ?? 'newspaper') }}',
-                                            link_url: '{{ addslashes($keg->link_url ?? '') }}',
-                                            urutan: {{ $keg->urutan }},
-                                            is_active: {{ $keg->is_active ? 1 : 0 }}
-                                        }; modalKegiatanEdit = true"
-                                        title="Edit Kegiatan"
-                                        class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition">
-                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
-                                    </button>
-
-                                    <form method="POST" action="{{ route('admin.frontend.kegiatan.destroy', $keg->id) }}" onsubmit="return confirm('Hapus kegiatan {{ addslashes($keg->judul) }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" title="Hapus Kegiatan" class="w-7 h-7 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition">
-                                            <i class="fa-solid fa-trash-can text-xs"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="6" class="p-6 text-center text-slate-400">Belum ada kegiatan/berita. Klik tombol "+ Tambah Kegiatan Baru" untuk menambahkan.</td>
                         </tr>
                         @endforelse
                     </tbody>
