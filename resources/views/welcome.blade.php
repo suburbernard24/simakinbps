@@ -311,12 +311,19 @@
                     {{ $brandName }} · {{ $brandSub }}
                 </p>
 
+                @php
+                    $taglineParts = explode(',', $brandTagline, 2);
+                @endphp
                 <h1 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold text-white tracking-tight leading-[1.15]">
-                    Satu Ruang,<br class="hidden sm:inline"> <span class="text-[#7CB0DE]">Beragam Layanan Statistik.</span>
+                    @if(count($taglineParts) === 2)
+                        {{ trim($taglineParts[0]) }},<br class="hidden sm:inline"> <span class="text-[#7CB0DE]">{{ trim($taglineParts[1]) }}</span>
+                    @else
+                        {{ $brandTagline }}
+                    @endif
                 </h1>
 
                 <p class="mt-4 text-sm sm:text-base text-slate-200 max-w-xl leading-relaxed">
-                    Portal resmi Pelayanan Statistik Terpadu (PST), indikator strategis, dan konsultasi data BPS Kabupaten Manggarai.
+                    {{ $brandDesc }}
                 </p>
 
                 <div class="mt-7 flex flex-wrap items-center gap-3">

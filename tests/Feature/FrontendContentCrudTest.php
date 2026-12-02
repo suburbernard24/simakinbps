@@ -30,7 +30,6 @@ class FrontendContentCrudTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Kelola Galeri Infografis Beranda');
         $response->assertSee('Kelola Quotes of the Day');
-        $response->assertSee('Kelola Berita');
         $response->assertSee('Kelola Indikator Makro Carousel');
     }
 

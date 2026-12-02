@@ -448,39 +448,6 @@
 
                 <!-- Right Sidebar -->
                 <aside class="lg:col-span-4 space-y-5">
-                    <!-- Stats Card -->
-                    <div class="bg-white rounded-xl border border-slate-200/80 p-5 space-y-4 shadow-xs">
-                        <h3 class="text-sm font-bold text-[#123B63] pb-3 border-b border-slate-100">Statistik Forum</h3>
-                        <div class="grid grid-cols-2 gap-3 text-center">
-                            <div class="p-3 rounded-lg bg-[#F4F7FA]">
-                                <div class="text-xl font-extrabold text-[#123B63] tabular-nums">{{ $stats['total'] }}</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">Pertanyaan</div>
-                            </div>
-                            <div class="p-3 rounded-lg bg-emerald-50">
-                                <div class="text-xl font-extrabold text-emerald-700 tabular-nums">{{ $stats['terjawab'] }}</div>
-                                <div class="text-[11px] text-emerald-700 mt-0.5">Terjawab</div>
-                            </div>
-                            <div class="p-3 rounded-lg bg-amber-50">
-                                <div class="text-xl font-extrabold text-amber-700 tabular-nums">{{ $stats['belum_terjawab'] }}</div>
-                                <div class="text-[11px] text-amber-700 mt-0.5">Menunggu</div>
-                            </div>
-                            <div class="p-3 rounded-lg bg-sky-50">
-                                <div class="text-xl font-extrabold text-[#1E5B91] tabular-nums">{{ $stats['total_jawaban'] }}</div>
-                                <div class="text-[11px] text-[#1E5B91] mt-0.5">Total Jawaban</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Guidelines Card -->
-                    <div class="bg-white rounded-xl border border-slate-200/80 p-5 space-y-3 shadow-xs">
-                        <h3 class="text-sm font-bold text-[#123B63]">Panduan Bertanya</h3>
-                        <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside leading-relaxed">
-                            <li>Tuliskan judul pertanyaan yang spesifik dan jelas.</li>
-                            <li>Sertakan tahun data, wilayah, atau variabel yang dibutuhkan.</li>
-                            <li>Pilih kategori topik agar petugas PST lebih cepat merespons.</li>
-                        </ul>
-                    </div>
-
                     <!-- Direct PST Card -->
                     <div class="bg-[#123B63] text-white rounded-xl p-5 space-y-3">
                         <h3 class="text-sm font-bold">Butuh Konsultasi Langsung?</h3>
