@@ -43,10 +43,10 @@ class FrontendSetting extends Model
     {
         return [
             ['label' => 'Katalog Publikasi', 'url' => '/publikasi', 'target' => '_self', 'is_active' => true],
-            ['label' => 'Pengaduan dan Aspirasi', 'url' => '/pengaduan', 'target' => '_self', 'is_active' => true],
-            ['label' => 'Antrian', 'url' => '/antrian', 'target' => '_self', 'is_active' => true],
             ['label' => 'Konsultasi Statistik', 'url' => '/konsultasi', 'target' => '_self', 'is_active' => true],
+            ['label' => 'Pengaduan dan Aspirasi', 'url' => '/pengaduan', 'target' => '_self', 'is_active' => true],
             ['label' => 'SKM', 'url' => '/#buku-tamu', 'target' => '_self', 'is_active' => true],
+            ['label' => 'Antrian', 'url' => '/antrian', 'target' => '_self', 'is_active' => true],
         ];
     }
 
