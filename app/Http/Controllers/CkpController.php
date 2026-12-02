@@ -465,8 +465,6 @@ class CkpController extends Controller
 
     public function laporan(Request $request)
     {
-        $user = Auth::user();
-
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
         $bulanInput  = $request->input('bulan', Carbon::now()->month);
         $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? 'all' : (int) $bulanInput;
@@ -480,68 +478,40 @@ class CkpController extends Controller
             $timId = null;
         }
 
-        // Bangun daftar pegawai sesuai cakupan kewenangan role
-        if ($user->isPegawai()) {
-            // Anggota Tim hanya dapat melihat rekapan CKP miliknya sendiri
-            $daftarPegawai = User::with('tim')->where('id', $user->id)->get();
-            $daftarTim = $user->tim ? collect([$user->tim]) : collect();
-            $selectedUserId = $user->id;
-        } elseif ($user->isKetuaTim()) {
-            // Ketua Tim melihat anggota tim yang menjadi tanggung jawabnya + dirinya sendiri
-            $ketuaTimId = Team::where('ketua_id', $user->id)->where('tahun', $currentYear)->value('id')
-                ?? TeamMembership::where('user_id', $user->id)->where('tahun', $currentYear)->where('role_dalam_tim', 'ketua')->value('team_id')
-                ?? $user->tim_id;
+        // Bangun daftar seluruh pegawai aktif (non-admin & non-kepala_bps)
+        $daftarPegawai = User::with('tim')
+            ->where('is_active', true)
+            ->whereNotIn('role', ['admin', 'kepala_bps'])
+            ->orderBy('name')
+            ->get()
+            ->unique('id')
+            ->values();
 
-            $daftarTim = $ketuaTimId ? $daftarTim->where('id', $ketuaTimId)->values() : collect();
-            if ($timId && $ketuaTimId && $timId !== $ketuaTimId) {
-                $timId = $ketuaTimId;
-            }
-
-            $pegawaiQuery = User::with('tim')->where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps']);
-            if ($ketuaTimId) {
-                $memberUserIds = TeamMembership::where('team_id', $ketuaTimId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
-                $pegawaiQuery->where(function ($q) use ($memberUserIds, $ketuaTimId, $user) {
-                    $q->where('id', $user->id);
-                    if (!empty($memberUserIds)) {
-                        $q->orWhereIn('id', $memberUserIds);
-                    } else {
-                        $q->orWhere('tim_id', $ketuaTimId);
-                    }
-                });
-            } else {
-                $pegawaiQuery->where('id', $user->id);
-            }
-            $daftarPegawai = $pegawaiQuery->orderBy('name')->get()->unique('id')->values();
-
-            $pegawaiInput = $request->input('pegawai_id', 'all');
-            $selectedUserId = ($pegawaiInput === '' || $pegawaiInput === null || $pegawaiInput === 'all') ? 'all' : (int) $pegawaiInput;
-            if ($selectedUserId !== 'all' && !$daftarPegawai->pluck('id')->contains($selectedUserId)) {
-                $selectedUserId = 'all';
-            }
-        } else {
-            // Kepala BPS melihat seluruh pegawai sesuai filter tim
-            $pegawaiQuery = User::with('tim')->where('is_active', true)->whereNotIn('role', ['admin', 'kepala_bps']);
-            if ($timId) {
-                $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
-                if (!empty($memberUserIds)) {
-                    $pegawaiQuery->whereIn('id', $memberUserIds);
-                } else {
-                    $pegawaiQuery->where('tim_id', $timId);
-                }
-            }
-            $daftarPegawai = $pegawaiQuery->orderBy('name')->get()->unique('id')->values();
-
-            $pegawaiInput = $request->input('pegawai_id', 'all');
-            $selectedUserId = ($pegawaiInput === '' || $pegawaiInput === null || $pegawaiInput === 'all') ? 'all' : (int) $pegawaiInput;
-            if ($selectedUserId !== 'all' && !$daftarPegawai->pluck('id')->contains($selectedUserId)) {
-                $selectedUserId = 'all';
-            }
+        $pegawaiInput = $request->input('pegawai_id', 'all');
+        $selectedUserId = ($pegawaiInput === '' || $pegawaiInput === null || $pegawaiInput === 'all') ? 'all' : (int) $pegawaiInput;
+        if ($selectedUserId !== 'all' && !$daftarPegawai->pluck('id')->contains($selectedUserId)) {
+            $selectedUserId = 'all';
         }
 
-        // Susun data tabel Rekapan CKP tanpa duplikasi
-        $targetPegawais = ($selectedUserId === 'all')
-            ? $daftarPegawai
-            : $daftarPegawai->where('id', $selectedUserId)->values();
+        // Susun target pegawai sesuai filter Asal Penugasan (tim_id) & Pilih Pegawai (pegawai_id)
+        $targetPegawais = $daftarPegawai;
+        if ($timId) {
+            $memberUserIds = TeamMembership::where('team_id', $timId)
+                ->where('tahun', $currentYear)
+                ->pluck('user_id')
+                ->toArray();
+
+            $targetPegawais = $targetPegawais->filter(function ($peg) use ($memberUserIds, $timId) {
+                if (!empty($memberUserIds)) {
+                    return in_array($peg->id, $memberUserIds);
+                }
+                return (int) $peg->tim_id === $timId;
+            })->values();
+        }
+
+        if ($selectedUserId !== 'all') {
+            $targetPegawais = $targetPegawais->where('id', $selectedUserId)->values();
+        }
 
         $rekapCkp = [];
         foreach ($targetPegawais as $peg) {

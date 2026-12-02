@@ -72,27 +72,23 @@
         </div>
 
         <form method="GET" action="{{ route('ckp.laporan') }}" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-            @if(!Auth::user()->isPegawai())
-                <select name="pegawai_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
-                    <option value="all" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $selectedUserId === 'all' ? 'selected' : '' }}>Semua Pegawai</option>
-                    @foreach($daftarPegawai as $peg)
-                        <option value="{{ $peg->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$selectedUserId === (string)$peg->id ? 'selected' : '' }}>
-                            {{ $peg->name }}
-                        </option>
-                    @endforeach
-                </select>
-            @endif
+            <select name="pegawai_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                <option value="all" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $selectedUserId === 'all' ? 'selected' : '' }}>Semua Pegawai</option>
+                @foreach($daftarPegawai as $peg)
+                    <option value="{{ $peg->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$selectedUserId === (string)$peg->id ? 'selected' : '' }}>
+                        {{ $peg->name }}
+                    </option>
+                @endforeach
+            </select>
 
-            @if(Auth::user()->isKepala())
-                <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
-                    <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Asal Penugasan</option>
-                    @foreach($daftarTim as $tim)
-                        <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$timId === (string)$tim->id ? 'selected' : '' }}>
-                            {{ $tim->nama_tim }}
-                        </option>
-                    @endforeach
-                </select>
-            @endif
+            <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Asal Penugasan</option>
+                @foreach($daftarTim as $tim)
+                    <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$timId === (string)$tim->id ? 'selected' : '' }}>
+                        {{ $tim->nama_tim }}
+                    </option>
+                @endforeach
+            </select>
 
             <select name="bulan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
                 <option value="all" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentMonth === 'all' ? 'selected' : '' }}>Semua Bulan</option>
