@@ -392,14 +392,39 @@
                                             @endif
                                         </div>
 
-                                        <div class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                                        <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
                                             <span class="font-semibold text-slate-700">{{ $q->penanya_nama }}</span>
                                             @if($q->penanya_instansi)
                                                 <span class="text-slate-400">· {{ $q->penanya_instansi }}</span>
                                             @endif
-                                            <span class="text-slate-400">· {{ $q->created_at->diffForHumans() }}</span>
+                                            <span class="text-slate-400">· {{ $q->created_at->translatedFormat('d M Y, H:i') }}</span>
                                         </div>
                                     </div>
+
+                                    @if($q->answers->isNotEmpty())
+                                        <div class="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+                                            @foreach($q->answers as $ans)
+                                                <div class="rounded-lg border {{ $ans->is_accepted ? 'border-emerald-200 bg-emerald-50/60' : 'border-slate-200 bg-[#F4F7FA]' }} p-3.5 space-y-2">
+                                                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                                        <div class="flex items-center gap-1.5">
+                                                            @if($ans->is_accepted)
+                                                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">
+                                                                    <i class="fa-solid fa-check text-[9px]" aria-hidden="true"></i>
+                                                                    <span>Jawaban Resmi</span>
+                                                                </span>
+                                                            @endif
+                                                            <span class="font-bold text-[#123B63]">{{ $ans->penjawab_nama }}</span>
+                                                            @if($ans->user_id)
+                                                                <span class="px-1.5 py-0.5 rounded bg-[#123B63] text-white text-[9px] font-semibold">Admin BPS</span>
+                                                            @endif
+                                                        </div>
+                                                        <span class="text-slate-500 tabular-nums">{{ $ans->created_at->translatedFormat('d M Y, H:i') }}</span>
+                                                    </div>
+                                                    <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">{{ $ans->isi }}</p>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
                                 </div>
                             </article>
                         @empty

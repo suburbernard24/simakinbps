@@ -151,7 +151,7 @@
                     </h1>
 
                     <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
-                        <span>Ditanyakan <strong>{{ $question->created_at->diffForHumans() }}</strong></span>
+                        <span>Ditanyakan <strong>{{ $question->created_at->translatedFormat('d M Y, H:i') }}</strong></span>
                         <span>Dilihat <strong class="tabular-nums">{{ $question->views }}</strong> kali</span>
                         <span><strong class="tabular-nums">{{ $question->answers->count() }}</strong> jawaban</span>
                     </div>
@@ -260,7 +260,7 @@
                                             <span class="px-2 py-0.5 rounded bg-[#123B63] text-white text-[10px] font-semibold">Petugas BPS</span>
                                         @endif
                                     </div>
-                                    <div class="text-[11px] text-slate-400">Dijawab {{ $ans->created_at->diffForHumans() }}</div>
+                                    <div class="text-[11px] text-slate-400">Dijawab {{ $ans->created_at->translatedFormat('d M Y, H:i') }}</div>
                                 </div>
                             </div>
                         </div>

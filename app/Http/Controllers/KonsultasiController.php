@@ -28,7 +28,7 @@ class KonsultasiController extends Controller
         $kategori = trim((string) $request->query('kategori', ''));
         $filter   = trim((string) $request->query('filter', 'terbaru'));
 
-        $query = KonsultasiQuestion::withCount('answers');
+        $query = KonsultasiQuestion::with('answers')->withCount('answers');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {

@@ -68,6 +68,12 @@ class KonsultasiQaTest extends TestCase
             'is_accepted'   => 1,
         ]);
         $this->assertTrue($question->fresh()->is_resolved);
+
+        // Answer and formatted date appear directly below the question in /konsultasi list
+        $listRes = $this->get('/konsultasi');
+        $listRes->assertStatus(200);
+        $listRes->assertSee('Silakan cek menu Publikasi -> PDRB Kabupaten Manggarai Menurut Lapangan Usaha.');
+        $listRes->assertSee($question->created_at->translatedFormat('d M Y, H:i'));
     }
 
     public function test_authenticated_staff_can_accept_best_answer(): void
