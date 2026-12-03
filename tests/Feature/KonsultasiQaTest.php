@@ -20,7 +20,7 @@ class KonsultasiQaTest extends TestCase
         $response->assertSee('Ajukan Pertanyaan');
         $response->assertSee('Cara Kerja');
         $response->assertSee('Tabel Statistik');
-        $response->assertSee('Jawaban QnA');
+        $response->assertSee('FAQ');
     }
 
     public function test_visitor_can_ask_view_vote_and_cannot_answer_without_login(): void

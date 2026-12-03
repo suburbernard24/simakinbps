@@ -189,7 +189,7 @@
                     $konsultasiTabs = [
                         'cara-kerja' => ['label' => 'Cara Kerja',      'icon' => 'fa-list-check'],
                         'tabel'      => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
-                        'qna'        => ['label' => 'Jawaban QnA',     'icon' => 'fa-comments'],
+                        'qna'        => ['label' => 'FAQ',             'icon' => 'fa-comments'],
                     ];
                 @endphp
                 @foreach($konsultasiTabs as $tabKey => $tabMeta)
@@ -244,7 +244,7 @@
                         <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
                             <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">4</span>
                             <h3 class="text-sm font-bold text-[#123B63]">Tampil di Forum Q&amp;A</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>Jawaban QnA</strong> sehingga dapat dibaca kapan saja.</p>
+                            <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>FAQ</strong> sehingga dapat dibaca kapan saja.</p>
                         </div>
                     </div>
                 </div>

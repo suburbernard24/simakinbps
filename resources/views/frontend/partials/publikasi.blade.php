@@ -67,6 +67,14 @@
                                     <span class="truncate">Tabel 3.1 PDRB Lapangan Usaha</span>
                                     <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table/1/pdrb-adhb-lapangan-usaha.html" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
                                 </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel 4.1 Pendidikan &amp; Sekolah</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel 5.2 Produksi Pertanian &amp; Perkebunan</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -74,8 +82,8 @@
 
                 <!-- Bottom Actions -->
                 <div class="p-5 pt-0 flex items-center gap-2">
-                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/02/28/dda-manggarai-2024.html" target="_blank" rel="noopener noreferrer">
-                        <span>Unduh PDF</span>
+                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
+                        <span>Lihat Tabel Dinamis</span>
                     </a>
                 </div>
             </article>
@@ -121,6 +129,14 @@
                                     <span class="truncate">Tabel Kemiskinan &amp; Gini</span>
                                     <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table/1/kemiskinan-manggarai-susenas.html" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
                                 </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel Ketenagakerjaan &amp; TPT</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel Infrastruktur &amp; Transportasi</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -128,8 +144,8 @@
 
                 <!-- Bottom Actions -->
                 <div class="p-5 pt-0 flex items-center gap-2">
-                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/09/26/statistik-daerah-kabupaten-manggarai-2024.html" target="_blank" rel="noopener noreferrer">
-                        <span>Unduh PDF</span>
+                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
+                        <span>Lihat Tabel Dinamis</span>
                     </a>
                 </div>
             </article>
@@ -175,6 +191,14 @@
                                     <span class="truncate">Tabel Distribusi Persentase PDRB</span>
                                     <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table/1/pdrb-adhb-lapangan-usaha.html" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
                                 </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel Laju Pertumbuhan Implisit PDRB</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table/1/laju-pertumbuhan-pdrb.html" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
+                                <li class="flex items-center justify-between gap-2">
+                                    <span class="truncate">Tabel PDRB Per Kapita Manggarai</span>
+                                    <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
@@ -182,8 +206,8 @@
 
                 <!-- Bottom Actions -->
                 <div class="p-5 pt-0 flex items-center gap-2">
-                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/publication/2024/04/05/pdrb-manggarai-2019-2023.html" target="_blank" rel="noopener noreferrer">
-                        <span>Unduh PDF</span>
+                    <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="https://manggaraikab.bps.go.id/id/statistics-table" target="_blank" rel="noopener noreferrer">
+                        <span>Lihat Tabel Dinamis</span>
                     </a>
                 </div>
             </article>
