@@ -155,14 +155,17 @@
             <i class="fa-solid fa-file-contract text-base text-bps-blue"></i>
             <span>Dokumen Cetak Format Resmi BPS Manggarai:</span>
         </div>
-        <div class="flex items-center gap-2">
-            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 font-bold border border-slate-200 hover:bg-slate-50 transition shadow-xs flex items-center gap-1.5">
+        @php
+            $cetakBulan = $currentMonth ?: \Carbon\Carbon::now()->month;
+        @endphp
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 font-bold border border-slate-200 hover:bg-slate-50 transition shadow-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-print text-slate-400"></i> Cetak CKP-T (Target)
             </a>
-            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold transition shadow-xs flex items-center gap-1.5">
+            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold transition shadow-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-print"></i> Cetak CKP-R (Realisasi)
             </a>
-            <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs flex items-center gap-1.5">
+            <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth ?? 'all']) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-file-export"></i> Rekapan CKP &amp; Excel/PDF
             </a>
         </div>
@@ -391,10 +394,13 @@
     <!-- ==================== MODAL: TAMBAH PEKERJAAN TAMBAHAN ==================== -->
     <div x-show="modalTambah" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+            @php
+                $modalBulan = $currentMonth ?: \Carbon\Carbon::now()->month;
+            @endphp
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Tambah Pekerjaan Tambahan Mandiri</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">Periode {{ $daftarBulan[$currentMonth] }} {{ $currentYear }}</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Periode {{ $daftarBulan[$modalBulan] ?? $modalBulan }} {{ $currentYear }}</p>
                 </div>
                 <button @click="modalTambah = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
@@ -402,7 +408,7 @@
             <form method="POST" action="{{ route('ckp.aksi_tambahan') }}" class="space-y-4">
                 @csrf
                 <input type="hidden" name="tahun" value="{{ $currentYear }}">
-                <input type="hidden" name="bulan" value="{{ $currentMonth }}">
+                <input type="hidden" name="bulan" value="{{ $modalBulan }}">
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Uraian Pekerjaan Tambahan <span class="text-rose-500">*</span></label>
