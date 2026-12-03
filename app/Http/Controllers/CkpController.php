@@ -500,6 +500,10 @@ class CkpController extends Controller
                 ->where('tahun', $currentYear)
                 ->pluck('user_id')
                 ->toArray();
+            $ketuaId = Team::where('id', $timId)->value('ketua_id');
+            if ($ketuaId && !in_array($ketuaId, $memberUserIds)) {
+                $memberUserIds[] = $ketuaId;
+            }
 
             $targetPegawais = $targetPegawais->filter(function ($peg) use ($memberUserIds, $timId) {
                 if (!empty($memberUserIds)) {
@@ -516,8 +520,8 @@ class CkpController extends Controller
         $rekapCkp = [];
         foreach ($targetPegawais as $peg) {
             $data = KinerjaService::hitungKinerjaPegawai($peg->id, $currentYear, $currentMonth);
-            $timForYear = $peg->getTimForYear($currentYear);
-            $data['asal_penugasan'] = $timForYear ? $timForYear->nama_tim : ($peg->tim ? $peg->tim->nama_tim : 'Lintas Tim');
+            $data['tim_kerja'] = $peg->getTimKerjaLabelForYear($currentYear);
+            $data['asal_penugasan'] = $data['tim_kerja'];
             $rekapCkp[] = $data;
         }
 

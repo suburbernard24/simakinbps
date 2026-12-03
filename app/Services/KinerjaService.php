@@ -121,6 +121,10 @@ class KinerjaService
 
         if ($timId) {
             $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $tahun)->pluck('user_id')->toArray();
+            $ketuaId = Team::where('id', $timId)->value('ketua_id');
+            if ($ketuaId && !in_array($ketuaId, $memberUserIds)) {
+                $memberUserIds[] = $ketuaId;
+            }
             if (!empty($memberUserIds)) {
                 $pegawaiQuery->whereIn('id', $memberUserIds);
             } else {
@@ -128,11 +132,12 @@ class KinerjaService
             }
         }
 
-        $pegawais = $pegawaiQuery->orderBy('name')->get();
+        $pegawais = $pegawaiQuery->with('tim')->orderBy('name')->get();
         $hasil = [];
 
         foreach ($pegawais as $pegawai) {
             $data = static::hitungKinerjaPegawai($pegawai->id, $tahun, $bulan);
+            $data['tim_kerja'] = $pegawai->getTimKerjaLabelForYear($tahun);
 
             // Jika ada filter jenis pekerjaan
             if ($jenisPekerjaan && in_array($jenisPekerjaan, ['utama', 'tambahan'])) {

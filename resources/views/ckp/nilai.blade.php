@@ -102,7 +102,7 @@
                     <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
                         <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a) — Otomatis</p>
                         <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = MIN((Realisasi / Target) × 100, 100)
+                            a = (Realisasi / Target) × 100
                         </code>
                         <p class="text-[10px] text-slate-500 mt-1.5 italic">Sudah dihitung otomatis (maksimal 100%) — tidak diubah penilai</p>
                     </div>

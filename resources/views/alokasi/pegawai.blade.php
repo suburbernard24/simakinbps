@@ -77,7 +77,7 @@
             </select>
 
             <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
-                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Asal Penugasan</option>
+                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Tim Kerja</option>
                 @foreach($daftarTim as $tim)
                     <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $timId == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
                 @endforeach
@@ -113,7 +113,7 @@
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4">Nama Pegawai</th>
-                        <th class="py-3.5 px-4">Asal Penugasan</th>
+                        <th class="py-3.5 px-4">Tim Kerja</th>
                         <th class="py-3.5 px-4 text-center">Jumlah Pekerjaan</th>
                         <th class="py-3.5 px-4 text-center">Pekerjaan Utama</th>
                         <th class="py-3.5 px-4 text-center">Pekerjaan Tambahan</th>
@@ -135,7 +135,7 @@
                                 </div>
                             </td>
                             <td class="py-3.5 px-4 font-semibold text-slate-800">
-                                {{ $data['pegawai']->tim ? $data['pegawai']->tim->nama_tim : 'Lintas Tim' }}
+                                {{ $data['tim_kerja'] ?? ($data['pegawai']->tim ? $data['pegawai']->tim->nama_tim : 'Belum ada tim') }}
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">
                                 {{ $data['total_pekerjaan'] }}
@@ -190,7 +190,7 @@
                          class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20">
                     <div>
                         <h3 class="text-base font-black text-slate-900" x-text="selectedPegawai?.pegawai?.name"></h3>
-                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.pegawai?.tim?.nama_tim || 'Lintas Tim') + ' • Periode: ' + '{{ $currentMonth ? ($daftarBulan[$currentMonth] ?? $currentMonth) : 'Semua Bulan' }} {{ $currentYear }}'"></p>
+                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.tim_kerja || selectedPegawai?.pegawai?.tim?.nama_tim || 'Belum ada tim') + ' • Periode: ' + '{{ $currentMonth ? ($daftarBulan[$currentMonth] ?? $currentMonth) : 'Semua Bulan' }} {{ $currentYear }}'"></p>
                     </div>
                 </div>
                 <button @click="modalDetail = false" class="text-slate-400 hover:text-slate-600 p-2"><i class="fa-solid fa-xmark text-lg"></i></button>
