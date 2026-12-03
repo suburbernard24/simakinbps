@@ -121,7 +121,7 @@ class CkpController extends Controller
 
         $realisasi = (float) $request->input('realisasi_kuantitas');
         $target = (float) $item->target_kuantitas;
-        $persentase = $target > 0 ? round(($realisasi / $target) * 100, 2) : 0;
+        $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
         $item->realisasi_kuantitas  = $realisasi;
         $item->persentase_kuantitas = $persentase;
@@ -165,7 +165,7 @@ class CkpController extends Controller
 
         $target = (float) ($request->input('target_kuantitas') ?? $request->input('target', 1));
         $realisasi = (float) ($request->input('realisasi_kuantitas') ?? $request->input('realisasi', 0));
-        $persentase = $target > 0 ? round(($realisasi / $target) * 100, 2) : 0;
+        $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
         $tglMulai = $request->filled('tanggal_mulai') 
             ? Carbon::parse($request->tanggal_mulai) 
@@ -255,7 +255,7 @@ class CkpController extends Controller
 
         $target = (float) $request->target_kuantitas;
         $realisasi = (float) $request->realisasi_kuantitas;
-        $persentase = $target > 0 ? round(($realisasi / $target) * 100, 2) : 0;
+        $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
         $item->nama_kegiatan        = $request->uraian_kegiatan;
         $item->satuan               = $request->satuan;
@@ -442,10 +442,14 @@ class CkpController extends Controller
         ]);
 
         $kualitas = (float) $request->kualitas;
-        $persentaseKuantitas = (float) $task->persentase_kuantitas;
+        $persentaseKuantitas = AlokasiPekerjaan::hitungPersentaseKuantitas(
+            (float) $task->realisasi_kuantitas,
+            (float) $task->target_kuantitas
+        );
 
-        $task->kualitas           = $kualitas;
-        $task->nilai_ckp          = round(($persentaseKuantitas + $kualitas) / 2, 2);
+        $task->persentase_kuantitas = $persentaseKuantitas;
+        $task->kualitas             = $kualitas;
+        $task->nilai_ckp            = round(($persentaseKuantitas + $kualitas) / 2, 2);
         $task->penilai_id         = $penilai->id;
         $task->catatan_penilai    = $request->catatan_penilai;
         $task->tanggal_penilaian  = Carbon::now();
@@ -456,17 +460,16 @@ class CkpController extends Controller
     }
 
     // =========================================================================
-    // Q. LAPORAN CKP BULANAN & EXPORT EXCEL / PDF
+    // Q. REKAPAN CKP & EXPORT EXCEL / PDF
     // =========================================================================
 
     public function laporan(Request $request)
     {
-        $user = Auth::user();
-
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
-        $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanInput  = $request->input('bulan', Carbon::now()->month);
+        $currentMonth = ($bulanInput === '' || $bulanInput === null || $bulanInput === 'all') ? 'all' : (int) $bulanInput;
         $timId = $request->filled('tim_id') ? (int) $request->tim_id : null;
-        
+
         $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
         if ($daftarTim->isEmpty()) {
             $daftarTim = Team::where('is_active', true)->orderBy('nama_tim')->get();
@@ -474,30 +477,56 @@ class CkpController extends Controller
         if ($timId && !$daftarTim->pluck('id')->contains($timId)) {
             $timId = null;
         }
-        $pegawaiQuery = User::where('is_active', true)->where('role', '!=', 'admin');
+
+        // Bangun daftar seluruh pegawai aktif (non-admin & non-kepala_bps)
+        $daftarPegawai = User::with('tim')
+            ->where('is_active', true)
+            ->whereNotIn('role', ['admin', 'kepala_bps'])
+            ->orderBy('name')
+            ->get()
+            ->unique('id')
+            ->values();
+
+        $pegawaiInput = $request->input('pegawai_id', 'all');
+        $selectedUserId = ($pegawaiInput === '' || $pegawaiInput === null || $pegawaiInput === 'all') ? 'all' : (int) $pegawaiInput;
+        if ($selectedUserId !== 'all' && !$daftarPegawai->pluck('id')->contains($selectedUserId)) {
+            $selectedUserId = 'all';
+        }
+
+        // Susun target pegawai sesuai filter Asal Penugasan (tim_id) & Pilih Pegawai (pegawai_id)
+        $targetPegawais = $daftarPegawai;
         if ($timId) {
-            $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $currentYear)->pluck('user_id')->toArray();
-            if (!empty($memberUserIds)) {
-                $pegawaiQuery->whereIn('id', $memberUserIds);
-            } else {
-                $pegawaiQuery->where('tim_id', $timId);
-            }
+            $memberUserIds = TeamMembership::where('team_id', $timId)
+                ->where('tahun', $currentYear)
+                ->pluck('user_id')
+                ->toArray();
+
+            $targetPegawais = $targetPegawais->filter(function ($peg) use ($memberUserIds, $timId) {
+                if (!empty($memberUserIds)) {
+                    return in_array($peg->id, $memberUserIds);
+                }
+                return (int) $peg->tim_id === $timId;
+            })->values();
         }
-        $daftarPegawai = $pegawaiQuery->orderBy('name')->get();
 
-        // Pilihan pegawai: default ke user login jika Ketua Tim atau Pegawai (laporan dari dirinya sendiri)
-        $defaultUserId = $user->isKepala() ? ($daftarPegawai->first()->id ?? null) : $user->id;
-        $selectedUserId = $request->filled('pegawai_id') ? (int) $request->pegawai_id : $defaultUserId;
-
-        $kinerja = null;
-        $selectedPegawai = null;
-
-        if ($selectedUserId) {
-            $selectedPegawai = User::with('tim')->find($selectedUserId);
-            if ($selectedPegawai) {
-                $kinerja = KinerjaService::hitungKinerjaPegawai($selectedUserId, $currentYear, $currentMonth);
-            }
+        if ($selectedUserId !== 'all') {
+            $targetPegawais = $targetPegawais->where('id', $selectedUserId)->values();
         }
+
+        $rekapCkp = [];
+        foreach ($targetPegawais as $peg) {
+            $data = KinerjaService::hitungKinerjaPegawai($peg->id, $currentYear, $currentMonth);
+            $timForYear = $peg->getTimForYear($currentYear);
+            $data['asal_penugasan'] = $timForYear ? $timForYear->nama_tim : ($peg->tim ? $peg->tim->nama_tim : 'Lintas Tim');
+            $rekapCkp[] = $data;
+        }
+
+        // Urutkan berdasarkan Nilai CKP tertinggi, lalu jumlah pekerjaan, lalu nama
+        usort($rekapCkp, function ($a, $b) {
+            return ($b['nilai_ckp'] <=> $a['nilai_ckp'])
+                ?: ($b['total_pekerjaan'] <=> $a['total_pekerjaan'])
+                ?: strcmp($a['pegawai']->name, $b['pegawai']->name);
+        });
 
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
@@ -506,11 +535,10 @@ class CkpController extends Controller
             'daftarTim',
             'daftarPegawai',
             'selectedUserId',
-            'selectedPegawai',
             'timId',
             'currentYear',
             'currentMonth',
-            'kinerja',
+            'rekapCkp',
             'daftarTahun',
             'daftarBulan'
         ));
@@ -522,16 +550,17 @@ class CkpController extends Controller
     public function exportExcel(Request $request)
     {
         $tahun = (int) $request->input('tahun', Carbon::now()->year);
-        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanRaw = $request->input('bulan', Carbon::now()->month);
+        $bulan = ($bulanRaw === '' || $bulanRaw === null || $bulanRaw === 'all') ? 'all' : (int) $bulanRaw;
         $userId = (int) $request->input('pegawai_id', Auth::id());
 
         $kinerja = KinerjaService::hitungKinerjaPegawai($userId, $tahun, $bulan);
         $pegawai = $kinerja['pegawai'];
         $kepala = User::getKepala() ?? $pegawai;
 
-        $namaBulan = $this->getDaftarBulan()[$bulan] ?? $bulan;
+        $namaBulan = $bulan === 'all' ? 'Semua_Bulan' : ($this->getDaftarBulan()[$bulan] ?? $bulan);
 
-        $filename = "Laporan_CKP_{$pegawai->username}_{$namaBulan}_{$tahun}.xls";
+        $filename = "Rekapan_CKP_{$pegawai->username}_{$namaBulan}_{$tahun}.xls";
 
         return response()->view('ckp.export_excel', compact(
             'kinerja',
@@ -551,14 +580,15 @@ class CkpController extends Controller
     public function exportPdf(Request $request)
     {
         $tahun = (int) $request->input('tahun', Carbon::now()->year);
-        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        $bulanRaw = $request->input('bulan', Carbon::now()->month);
+        $bulan = ($bulanRaw === '' || $bulanRaw === null || $bulanRaw === 'all') ? 'all' : (int) $bulanRaw;
         $userId = (int) $request->input('pegawai_id', Auth::id());
 
         $kinerja = KinerjaService::hitungKinerjaPegawai($userId, $tahun, $bulan);
         $pegawai = $kinerja['pegawai'];
         $kepala = User::getKepala() ?? $pegawai;
 
-        $namaBulan = $this->getDaftarBulan()[$bulan] ?? $bulan;
+        $namaBulan = $bulan === 'all' ? 'Semua Bulan' : ($this->getDaftarBulan()[$bulan] ?? $bulan);
 
         return view('ckp.export_pdf', compact(
             'kinerja',

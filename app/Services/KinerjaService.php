@@ -63,7 +63,7 @@ class KinerjaService
         $nilaiCkp = 0.0;
 
         if ($totalPekerjaan > 0) {
-            $avgKuantitas = round($items->avg('persentase_kuantitas') ?? 0, 2);
+            $avgKuantitas = round($items->avg(fn ($i) => min((float) ($i->persentase_kuantitas ?? 0), 100)) ?? 0, 2);
             $avgKualitas = round($items->avg('kualitas') ?? 0, 2);
             $nilaiCkp = round(($avgKuantitas + $avgKualitas) / 2, 2);
         }
@@ -138,7 +138,7 @@ class KinerjaService
                 $totalJam = (float) $filteredItems->sum('estimasi_waktu');
                 $jamAktif = $data['jam_kerja_aktif'];
                 $skorKinerja = $jamAktif > 0 ? round(($totalJam / $jamAktif) * 100, 2) : 0;
-                $avgKuantitas = $filteredItems->count() > 0 ? round($filteredItems->avg('persentase_kuantitas') ?? 0, 2) : 0;
+                $avgKuantitas = $filteredItems->count() > 0 ? round($filteredItems->avg(fn ($i) => min((float) ($i->persentase_kuantitas ?? 0), 100)) ?? 0, 2) : 0;
                 $avgKualitas = $filteredItems->count() > 0 ? round($filteredItems->avg('kualitas') ?? 0, 2) : 0;
                 $ckp = $filteredItems->count() > 0 ? round(($avgKuantitas + $avgKualitas) / 2, 2) : 0;
 
@@ -207,7 +207,8 @@ class KinerjaService
             $totalJamKapasitasTim = $totalPegawai > 0 ? ($jamAktif * $totalPegawai) : $jamAktif;
             $skorKinerjaTim = $totalJamKapasitasTim > 0 ? round(($totalJam / $totalJamKapasitasTim) * 100, 2) : 0;
 
-            $avgCkp = $items->count() > 0 ? round((($items->avg('persentase_kuantitas') ?? 0) + ($items->avg('kualitas') ?? 0)) / 2, 2) : 0;
+            $avgKuantitasTim = $items->count() > 0 ? round($items->avg(fn ($i) => min((float) ($i->persentase_kuantitas ?? 0), 100)) ?? 0, 2) : 0;
+            $avgCkp = $items->count() > 0 ? round(($avgKuantitasTim + ($items->avg('kualitas') ?? 0)) / 2, 2) : 0;
 
             $hasil[] = [
                 'tim'               => $tim,

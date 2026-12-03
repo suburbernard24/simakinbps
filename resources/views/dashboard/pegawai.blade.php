@@ -49,7 +49,7 @@
         </a>
         <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
             <i class="fa-solid fa-file-invoice text-bps-blue dark:text-blue-400"></i>
-            <span>Lihat Laporan CKP Bulanan</span>
+            <span>Lihat Rekapan CKP</span>
         </a>
     </div>
 

@@ -4,6 +4,79 @@
 @section('page_title', 'Kelola Tim Kerja BPS')
 
 @section('content')
+@php
+    $ketuaDropdownList = $ketuaCandidates->map(function ($kc) {
+        return [
+            'id' => (string) $kc->id,
+            'name' => $kc->name,
+            'nip' => $kc->nip ?? '-',
+        ];
+    })->values();
+@endphp
+<script>
+    function ketuaDropdown(placeholderLabel, isEdit = false) {
+        return {
+            open: false,
+            search: '',
+            selectedId: '',
+            items: @json($ketuaDropdownList),
+            init() {
+                if (isEdit) {
+                    this.$watch('modalEdit', (val) => {
+                        if (val) {
+                            this.selectedId = this.editData && this.editData.ketua_id ? String(this.editData.ketua_id) : '';
+                            this.search = '';
+                            this.open = false;
+                        }
+                    });
+                    this.$watch('editData', (val) => {
+                        this.selectedId = val && val.ketua_id ? String(val.ketua_id) : '';
+                    });
+                } else {
+                    this.$watch('modalTambah', (val) => {
+                        if (val) {
+                            this.selectedId = '';
+                            this.search = '';
+                            this.open = false;
+                        }
+                    });
+                }
+            },
+            get filteredItems() {
+                const q = this.search.trim().toLowerCase();
+                if (!q) return this.items;
+                return this.items.filter(item =>
+                    item.name.toLowerCase().includes(q) ||
+                    (item.nip && item.nip.toLowerCase().includes(q))
+                );
+            },
+            get selectedLabel() {
+                if (!this.selectedId) return placeholderLabel;
+                const found = this.items.find(i => i.id === String(this.selectedId));
+                return found ? `${found.name} (${found.nip})` : placeholderLabel;
+            },
+            toggle() {
+                this.open = !this.open;
+                if (this.open) {
+                    this.$nextTick(() => {
+                        if (this.$refs.searchInput) this.$refs.searchInput.focus();
+                    });
+                }
+            },
+            selectItem(id) {
+                this.selectedId = id ? String(id) : '';
+                if (isEdit && this.editData) {
+                    this.editData.ketua_id = this.selectedId;
+                }
+                this.open = false;
+                this.search = '';
+            },
+            clearSelection() {
+                this.selectItem('');
+            }
+        };
+    }
+</script>
 <div class="space-y-6"
      x-data="{
          modalTambah: false,
@@ -240,14 +313,59 @@
                            class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
-                <div>
+                <div x-data="ketuaDropdown('-- Tentukan Nanti --', false)" class="relative">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ketua Tim</label>
-                    <select name="ketua_id" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
-                        <option value="">-- Tentukan Nanti --</option>
-                        @foreach($ketuaCandidates as $kc)
-                            <option value="{{ $kc->id }}">{{ $kc->name }} ({{ $kc->nip ?? '-' }})</option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="ketua_id" :value="selectedId">
+
+                    <div class="relative flex items-center">
+                        <button type="button" @click="toggle()"
+                                class="w-full text-left text-xs font-semibold px-3.5 py-2.5 pr-16 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-bps-blue outline-none flex items-center justify-between cursor-pointer hover:border-slate-300 transition">
+                            <span class="truncate" :class="selectedId ? 'text-slate-900' : 'text-slate-400'" x-text="selectedLabel"></span>
+                        </button>
+                        <div class="absolute right-2.5 flex items-center gap-1.5">
+                            <button type="button" x-show="selectedId" @click.stop="clearSelection()"
+                                    title="Hapus pilihan Ketua Tim"
+                                    class="text-slate-400 hover:text-rose-500 p-1 rounded-lg transition cursor-pointer">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            <button type="button" @click="toggle()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" :class="open ? 'rotate-180' : ''"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div x-show="open" @click.outside="open = false" x-transition
+                         class="absolute z-50 mt-1.5 w-full bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+                        <div class="p-2 border-b border-slate-100 bg-slate-50/80">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" x-ref="searchInput" x-model="search"
+                                       placeholder="Cari nama atau NIP Ketua Tim..."
+                                       class="w-full pl-8 pr-3 py-1.5 text-xs font-medium bg-white rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                            </div>
+                        </div>
+                        <div class="max-h-52 overflow-y-auto divide-y divide-slate-50">
+                            <button type="button" @click="selectItem('')"
+                                    class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 flex items-center justify-between cursor-pointer">
+                                <span>-- Tentukan Nanti --</span>
+                                <i x-show="!selectedId" class="fa-solid fa-check text-bps-blue text-[10px]"></i>
+                            </button>
+                            <template x-for="item in filteredItems" :key="item.id">
+                                <button type="button" @click="selectItem(item.id)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-blue-50/70 transition flex items-center justify-between gap-2 cursor-pointer"
+                                        :class="selectedId === item.id ? 'bg-blue-50 text-bps-blue' : 'text-slate-700'">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold truncate" x-text="item.name"></p>
+                                        <p class="text-[10px] text-slate-400 font-mono" x-text="'NIP: ' + item.nip"></p>
+                                    </div>
+                                    <i x-show="selectedId === item.id" class="fa-solid fa-check text-bps-blue text-xs flex-shrink-0"></i>
+                                </button>
+                            </template>
+                            <div x-show="filteredItems.length === 0" class="px-3.5 py-4 text-center text-xs text-slate-400">
+                                Pegawai tidak ditemukan
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div>
@@ -299,15 +417,59 @@
                            class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
-                <div>
+                <div x-data="ketuaDropdown('-- Kosongkan / Tanpa Ketua --', true)" class="relative">
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Ketua Tim</label>
-                    <select name="ketua_id" x-model="editData.ketua_id"
-                            class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
-                        <option value="">-- Kosongkan / Tanpa Ketua --</option>
-                        @foreach($ketuaCandidates as $kc)
-                            <option value="{{ $kc->id }}">{{ $kc->name }} ({{ $kc->nip ?? '-' }})</option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="ketua_id" :value="selectedId">
+
+                    <div class="relative flex items-center">
+                        <button type="button" @click="toggle()"
+                                class="w-full text-left text-xs font-semibold px-3.5 py-2.5 pr-16 rounded-xl border border-slate-200 bg-white focus:ring-2 focus:ring-bps-blue outline-none flex items-center justify-between cursor-pointer hover:border-slate-300 transition">
+                            <span class="truncate" :class="selectedId ? 'text-slate-900' : 'text-slate-400'" x-text="selectedLabel"></span>
+                        </button>
+                        <div class="absolute right-2.5 flex items-center gap-1.5">
+                            <button type="button" x-show="selectedId" @click.stop="clearSelection()"
+                                    title="Kosongkan Ketua Tim"
+                                    class="text-slate-400 hover:text-rose-500 p-1 rounded-lg transition cursor-pointer">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            <button type="button" @click="toggle()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-150" :class="open ? 'rotate-180' : ''"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div x-show="open" @click.outside="open = false" x-transition
+                         class="absolute z-50 mt-1.5 w-full bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden">
+                        <div class="p-2 border-b border-slate-100 bg-slate-50/80">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" x-ref="searchInput" x-model="search"
+                                       placeholder="Cari nama atau NIP Ketua Tim..."
+                                       class="w-full pl-8 pr-3 py-1.5 text-xs font-medium bg-white rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                            </div>
+                        </div>
+                        <div class="max-h-52 overflow-y-auto divide-y divide-slate-50">
+                            <button type="button" @click="selectItem('')"
+                                    class="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50 flex items-center justify-between cursor-pointer">
+                                <span>-- Kosongkan / Tanpa Ketua --</span>
+                                <i x-show="!selectedId" class="fa-solid fa-check text-bps-blue text-[10px]"></i>
+                            </button>
+                            <template x-for="item in filteredItems" :key="item.id">
+                                <button type="button" @click="selectItem(item.id)"
+                                        class="w-full text-left px-3.5 py-2 hover:bg-blue-50/70 transition flex items-center justify-between gap-2 cursor-pointer"
+                                        :class="selectedId === item.id ? 'bg-blue-50 text-bps-blue' : 'text-slate-700'">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold truncate" x-text="item.name"></p>
+                                        <p class="text-[10px] text-slate-400 font-mono" x-text="'NIP: ' + item.nip"></p>
+                                    </div>
+                                    <i x-show="selectedId === item.id" class="fa-solid fa-check text-bps-blue text-xs flex-shrink-0"></i>
+                                </button>
+                            </template>
+                            <div x-show="filteredItems.length === 0" class="px-3.5 py-4 text-center text-xs text-slate-400">
+                                Pegawai tidak ditemukan
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div>

@@ -66,11 +66,6 @@
                     </select>
                 </div>
             </form>
-
-            <button type="button" @click="modalTambah = true" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-2">
-                <i class="fa-solid fa-plus-circle"></i>
-                <span>Tambah Pekerjaan Tambahan</span>
-            </button>
         </div>
     </div>
 
@@ -127,9 +122,9 @@
                     <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
                         <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a)</p>
                         <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = (Realisasi / Target) × 100
+                            a = MIN((Realisasi / Target) × 100, 100)
                         </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Dihitung otomatis dari input realisasi Anda</p>
+                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Dihitung otomatis dari input realisasi Anda (maksimal 100%)</p>
                     </div>
                     <div class="p-3 rounded-2xl bg-white/80 border border-amber-100 shadow-xs">
                         <p class="text-[10px] font-extrabold uppercase text-amber-600 tracking-wider mb-1.5">⭐ % Kualitas (b)</p>
@@ -168,7 +163,7 @@
                 <i class="fa-solid fa-print"></i> Cetak CKP-R (Realisasi)
             </a>
             <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-file-export"></i> Laporan & Excel/PDF
+                <i class="fa-solid fa-file-export"></i> Rekapan CKP &amp; Excel/PDF
             </a>
         </div>
     </div>
@@ -257,9 +252,9 @@
 
     <!-- 2. TABEL PEKERJAAN TAMBAHAN -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-purple-50/30">
+        <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-purple-50/30">
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-xs">
+                <div class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
                     <i class="fa-solid fa-circle-plus"></i>
                 </div>
                 <div>
@@ -267,6 +262,10 @@
                     <p class="text-[11px] text-slate-500">Pekerjaan di luar tugas pokok tim yang Anda input secara mandiri (dinilai oleh Kepala BPS)</p>
                 </div>
             </div>
+            <button type="button" @click="modalTambah = true" class="px-4 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2 cursor-pointer flex-shrink-0">
+                <i class="fa-solid fa-plus-circle"></i>
+                <span>Tambah Pekerjaan Tambahan</span>
+            </button>
         </div>
 
         <div class="overflow-x-auto">

@@ -35,25 +35,42 @@ class AdminController extends Controller
     /**
      * Dashboard Administrator
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
-        $totalPegawai = User::where('is_active', true)->where('role', '!=', 'admin')->count();
-        $totalTim = Team::where('is_active', true)->count();
-
-        $currentYear = Carbon::now()->year;
+        $currentYear = (int) $request->input('tahun', Carbon::now()->year);
         $currentMonth = Carbon::now()->month;
-        $hariKerjaBulanIni = HariKerjaAktif::where('tahun', $currentYear)->where('bulan', $currentMonth)->first();
+
+        $totalPegawai = User::where('is_active', true)->where('role', '!=', 'admin')->count();
+        $totalTim = Team::forYear($currentYear)->where('is_active', true)->count();
+
+        $hariKerjaBulanIni = HariKerjaAktif::where('tahun', Carbon::now()->year)->where('bulan', $currentMonth)->first();
         if (! $hariKerjaBulanIni) {
             $hariKerjaBulanIni = new HariKerjaAktif([
-                'tahun' => $currentYear,
+                'tahun' => Carbon::now()->year,
                 'bulan' => $currentMonth,
-                'jumlah_hari_kerja' => HariKerjaAktif::getHariKerja($currentYear, $currentMonth),
+                'jumlah_hari_kerja' => HariKerjaAktif::getHariKerja(Carbon::now()->year, $currentMonth),
                 'jam_kerja_per_hari' => 7.50,
             ]);
         }
 
         $recentUsers = User::with('tim')->latest()->take(5)->get();
-        $teams = Team::with('ketua')->withCount('pegawais')->get();
+        $teams = Team::with('ketua')
+            ->forYear($currentYear)
+            ->where('is_active', true)
+            ->withCount([
+                'memberships as jumlah_anggota' => function ($q) use ($currentYear) {
+                    $q->where('tahun', $currentYear);
+                }
+            ])
+            ->orderBy('nama_tim')
+            ->get();
+
+        $availableYears = Team::getAvailableYears();
+        if (!in_array($currentYear, $availableYears)) {
+            $availableYears[] = $currentYear;
+            rsort($availableYears);
+            $availableYears = array_values($availableYears);
+        }
 
         return view('admin.dashboard', compact(
             'totalPegawai',
@@ -62,7 +79,8 @@ class AdminController extends Controller
             'recentUsers',
             'teams',
             'currentYear',
-            'currentMonth'
+            'currentMonth',
+            'availableYears'
         ));
     }
 

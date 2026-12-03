@@ -1,234 +1,318 @@
 @extends('layouts.app')
 
-@section('title', 'CKP Pegawai')
-@section('page_title', 'CKP Pegawai')
+@section('title', 'Rekapan CKP')
+@section('page_title', 'Rekapan CKP')
 
 @section('content')
-<div class="space-y-6">
+<div class="space-y-6" x-data="{
+    modalDetail: false,
+    selectedPegawai: null
+}">
 
-    <!-- Top Card & Filters -->
-    <div class="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div>
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-bps-blue text-xs font-bold uppercase tracking-wider mb-2 border border-blue-200">
-                <i class="fa-solid fa-file-invoice"></i>
-                <span>Menu Laporan Resmi</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Laporan Capaian Kinerja Pegawai (CKP) Bulanan
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-2xl">
-                Laporan komprehensif penghitungan CKP bulanan sesuai formula resmi BPS dan evaluasi jam kerja aktif.
-            </p>
-        </div>
-
-        @if($kinerja)
-        <div class="flex items-center gap-2 shrink-0">
-            <a href="{{ route('ckp.export_excel', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'pegawai_id' => $selectedUserId]) }}" 
-               class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-2">
-                <i class="fa-solid fa-file-excel"></i>
-                <span>Export Excel</span>
-            </a>
-            <a href="{{ route('ckp.export_pdf', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'pegawai_id' => $selectedUserId]) }}" target="_blank"
-               class="px-4 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-2">
-                <i class="fa-solid fa-file-pdf"></i>
-                <span>Export PDF</span>
-            </a>
-        </div>
-        @endif
-    </div>
-
-    <!-- Filter Form Sesuai Spesifikasi Bagian Q -->
-    <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-        <form method="GET" action="{{ route('ckp.laporan') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-            
-            <!-- Pilih Tim -->
-            <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Asal Penugasan</label>
-                <select name="tim_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    <option value="">Semua Asal Penugasan</option>
-                    @foreach($daftarTim as $tim)
-                        <option value="{{ $tim->id }}" {{ $timId == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Pilih Pegawai -->
-            <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Pilih Pegawai</label>
-                <select name="pegawai_id" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    <option value="">-- Pilih Pegawai --</option>
-                    @foreach($daftarPegawai as $peg)
-                        <option value="{{ $peg->id }}" {{ $selectedUserId == $peg->id ? 'selected' : '' }}>
-                            {{ $peg->name }} ({{ $peg->tim ? $peg->tim->singkatan : 'Non-Tim' }})
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Pilih Bulan -->
-            <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Bulan</label>
-                <select name="bulan" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    @foreach($daftarBulan as $num => $nama)
-                        <option value="{{ $num }}" {{ $currentMonth == $num ? 'selected' : '' }}>{{ $nama }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Pilih Tahun -->
-            <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Tahun</label>
-                <select name="tahun" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    @foreach($daftarTahun as $th)
-                        <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-        </form>
-    </div>
-
-        </form>
-    </div>
-
-    <!-- Kotak Rumus CKP & Panduan Penilaian Kualitas -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 shadow-sm">
+    <!-- 1. Card Panduan Formula CKP -->
+    <div class="p-5 rounded-3xl bg-gradient-to-r from-blue-50 via-indigo-50 to-slate-50 border border-indigo-200/70 shadow-sm">
         <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-calculator text-sm"></i>
+            <div class="w-10 h-10 rounded-2xl bg-bps-blue text-white flex items-center justify-center flex-shrink-0 shadow-md">
+                <i class="fa-solid fa-square-root-variable text-sm"></i>
             </div>
             <div class="flex-1">
                 <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Rumus CKP & Panduan Penilaian Kualitas</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Pejabat Penilai</span>
+                    <span>Panduan Formula: Perhitungan Rekapan CKP Pegawai</span>
+                    <span class="px-2 py-0.5 rounded-full bg-bps-blue text-white text-[10px] font-bold">Formula CKP</span>
                 </h4>
                 <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Sebagai pejabat penilai, tugas Anda adalah mengisi komponen <strong class="text-amber-700">Kualitas (b)</strong>. Nilai akhir CKP dihitung otomatis dari rata-rata kuantitas dan kualitas.
+                    Rekapan CKP menampilkan akumulasi pekerjaan, realisasi kuantitas, rata-rata persentase kuantitas (maksimal 100%), kualitas, dan nilai akhir CKP sesuai periode dan kewenangan akses.
                 </p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a) — Otomatis</p>
+                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a)</p>
                         <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = (Realisasi / Target) × 100
+                            a = MIN((Realisasi / Target) × 100, 100)
                         </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Sudah dihitung otomatis — tidak diubah penilai</p>
+                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Nilai kuantitas per kegiatan dibatasi maksimal 100%; jika Target = 0 maka 0%</p>
                     </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-amber-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-amber-600 tracking-wider mb-1.5">⭐ % Kualitas (b) — Anda Isi</p>
+                    <div class="p-3 rounded-2xl bg-white/80 border border-indigo-100 shadow-xs">
+                        <p class="text-[10px] font-extrabold uppercase text-indigo-600 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
                         <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            b = Nilai dari Pejabat Penilai
+                            CKP = (Rata-rata Kuantitas + Rata-rata Kualitas) / 2
                         </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Diisi oleh Ketua Tim / Kepala BPS (0–100)</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-emerald-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            CKP = (a + b) / 2
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata kuantitas (a) dan kualitas (b)</p>
+                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata seluruh pekerjaan utama &amp; tambahan pada periode terpilih</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    @if($kinerja && $selectedPegawai)
-        <!-- Identitas Pegawai & Ringkasan CKP -->
-        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-100 gap-4">
-                <div class="flex items-center gap-4">
-                    <img src="{{ $selectedPegawai->avatar_url }}" alt="{{ $selectedPegawai->name }}" class="w-14 h-14 rounded-2xl object-cover ring-2 ring-bps-blue/20">
-                    <div class="space-y-0.5">
-                        <h3 class="text-lg font-black text-slate-900">{{ $selectedPegawai->name }}</h3>
-                        <p class="text-xs text-slate-500 font-mono">NIP: {{ $selectedPegawai->nip ?? '-' }} &bull; Jabatan: {{ $selectedPegawai->jabatan ?? '-' }} ({{ $selectedPegawai->golongan ?? '-' }})</p>
-                        <p class="text-xs text-slate-600 font-semibold">Tim: {{ $selectedPegawai->tim ? $selectedPegawai->tim->nama_tim : 'Lintas Tim' }}</p>
+    <!-- 2. Card Filter Rekapan CKP -->
+    <div class="p-6 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-black text-slate-900">Rekapan CKP Pegawai</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Periode:
+                    <span class="font-bold text-slate-800">
+                        {{ $currentMonth === 'all' ? 'Semua Bulan' : ($daftarBulan[$currentMonth] ?? $currentMonth) }} {{ $currentYear }}
+                    </span>
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                @if($selectedUserId !== 'all')
+                    <a href="{{ route('ckp.export_excel', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'pegawai_id' => $selectedUserId]) }}"
+                       class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-excel"></i> Export Excel
+                    </a>
+                    <a href="{{ route('ckp.export_pdf', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'pegawai_id' => $selectedUserId]) }}"
+                       target="_blank"
+                       class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-pdf"></i> Export PDF
+                    </a>
+                @endif
+            </div>
+        </div>
+
+        <form method="GET" action="{{ route('ckp.laporan') }}" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <select name="pegawai_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                <option value="all" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $selectedUserId === 'all' ? 'selected' : '' }}>Semua Pegawai</option>
+                @foreach($daftarPegawai as $peg)
+                    <option value="{{ $peg->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$selectedUserId === (string)$peg->id ? 'selected' : '' }}>
+                        {{ $peg->name }}
+                    </option>
+                @endforeach
+            </select>
+
+            <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Asal Penugasan</option>
+                @foreach($daftarTim as $tim)
+                    <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$timId === (string)$tim->id ? 'selected' : '' }}>
+                        {{ $tim->nama_tim }}
+                    </option>
+                @endforeach
+            </select>
+
+            <select name="bulan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                <option value="all" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentMonth === 'all' ? 'selected' : '' }}>Semua Bulan</option>
+                @foreach($daftarBulan as $num => $nama)
+                    <option value="{{ $num }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$currentMonth === (string)$num ? 'selected' : '' }}>
+                        {{ $nama }}
+                    </option>
+                @endforeach
+            </select>
+
+            <select name="tahun" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
+                @foreach($daftarTahun as $th)
+                    <option value="{{ $th }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentYear == $th ? 'selected' : '' }}>
+                        {{ $th }}
+                    </option>
+                @endforeach
+            </select>
+        </form>
+    </div>
+
+    <!-- 3. Card Utama Tabel Rekapan CKP -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+            <div>
+                <h3 class="text-base font-extrabold text-slate-900">Tabel Rekapan CKP Pegawai</h3>
+                <p class="text-xs text-slate-500">Klik baris pegawai untuk melihat rincian kegiatan dan mengunduh Excel/PDF per pegawai</p>
+            </div>
+            <span class="text-xs font-bold text-slate-400">Total: {{ count($rekapCkp) }} Pegawai</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+                <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
+                    <tr>
+                        <th class="py-3.5 px-4">Nama Pegawai</th>
+                        <th class="py-3.5 px-4">Asal Penugasan</th>
+                        <th class="py-3.5 px-4 text-center">Total Pekerjaan</th>
+                        <th class="py-3.5 px-4 text-center">Total Realisasi</th>
+                        <th class="py-3.5 px-4 text-center">Kuantitas</th>
+                        <th class="py-3.5 px-4 text-center">Kualitas</th>
+                        <th class="py-3.5 px-4 text-center">Nilai CKP</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse($rekapCkp as $data)
+                        @php
+                            $rowPayload = [
+                                'pegawai' => [
+                                    'id' => $data['pegawai']->id,
+                                    'name' => $data['pegawai']->name,
+                                    'nip' => $data['pegawai']->nip ?? '-',
+                                    'avatar_url' => $data['pegawai']->avatar_url,
+                                ],
+                                'asal_penugasan' => $data['asal_penugasan'],
+                                'total_pekerjaan' => $data['total_pekerjaan'],
+                                'total_target' => $data['total_target'],
+                                'total_realisasi' => $data['total_realisasi'],
+                                'avg_kuantitas' => $data['avg_kuantitas'],
+                                'avg_kualitas' => $data['avg_kualitas'],
+                                'nilai_ckp' => $data['nilai_ckp'],
+                                'items' => $data['items']->map(function ($item) {
+                                    return [
+                                        'nama_kegiatan' => $item->nama_kegiatan,
+                                        'jenis_pekerjaan' => $item->jenis_pekerjaan,
+                                        'target_kuantitas' => (float) $item->target_kuantitas,
+                                        'realisasi_kuantitas' => (float) $item->realisasi_kuantitas,
+                                        'satuan' => $item->satuan ?? '-',
+                                        'persentase_kuantitas' => min((float) ($item->persentase_kuantitas ?? 0), 100),
+                                        'kualitas' => (float) ($item->kualitas ?? 0),
+                                        'nilai_ckp' => (float) ($item->nilai_ckp ?? 0),
+                                    ];
+                                })->values()->toArray(),
+                            ];
+                        @endphp
+                        <tr class="hover:bg-slate-50/70 transition cursor-pointer" @click="selectedPegawai = {{ json_encode($rowPayload) }}; modalDetail = true">
+                            <td class="py-3.5 px-4">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="{{ $data['pegawai']->avatar_url }}" alt="{{ $data['pegawai']->name }}" class="w-8 h-8 rounded-lg object-cover ring-1 ring-slate-200">
+                                    <div>
+                                        <p class="font-bold text-slate-900 leading-tight">{{ $data['pegawai']->name }}</p>
+                                        <p class="text-[10px] text-slate-400 font-mono">{{ $data['pegawai']->nip ?? '-' }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3.5 px-4 font-semibold text-slate-800">
+                                {{ $data['asal_penugasan'] }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-800">
+                                {{ $data['total_pekerjaan'] }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-bold text-slate-700">
+                                {{ rtrim(rtrim(number_format($data['total_realisasi'], 2, '.', ''), '0'), '.') ?: '0' }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-bps-blue border border-blue-200/70 font-extrabold text-xs">
+                                    {{ number_format($data['avg_kuantitas'], 2) }}%
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-1 rounded-xl bg-purple-50 text-purple-700 border border-purple-200/70 font-extrabold text-xs">
+                                    {{ number_format($data['avg_kualitas'], 2) }}%
+                                </span>
+                            </td>
+                            <td class="py-3.5 px-4 text-center">
+                                <span class="px-2.5 py-1 rounded-xl text-xs font-black
+                                    @if($data['nilai_ckp'] >= 90) bg-emerald-50 text-emerald-700 border border-emerald-200
+                                    @elseif($data['nilai_ckp'] >= 75) bg-blue-50 text-bps-blue border border-blue-200
+                                    @else bg-amber-50 text-amber-700 border border-amber-200 @endif">
+                                    {{ number_format($data['nilai_ckp'], 2) }}%
+                                </span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="py-8 text-center text-slate-400">Belum ada data rekapan CKP yang sesuai filter.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 4. Modal Detail Rekapan CKP Pegawai -->
+    <div x-show="modalDetail" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-4xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <img :src="selectedPegawai?.pegawai?.avatar_url || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedPegawai?.pegawai?.name || 'User') + '&background=1565C0&color=ffffff&bold=true')"
+                         :alt="selectedPegawai?.pegawai?.name"
+                         x-on:error="$event.target.src = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(selectedPegawai?.pegawai?.name || 'User') + '&background=1565C0&color=ffffff&bold=true'"
+                         class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20">
+                    <div>
+                        <h3 class="text-base font-black text-slate-900" x-text="selectedPegawai?.pegawai?.name"></h3>
+                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.asal_penugasan || 'Lintas Tim') + ' • Periode: {{ $currentMonth === 'all' ? 'Semua Bulan' : ($daftarBulan[$currentMonth] ?? $currentMonth) }} {{ $currentYear }}'"></p>
+                    </div>
+                </div>
+                <button type="button" @click="modalDetail = false" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Ringkasan Nilai CKP Pegawai -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Total Pekerjaan</span>
+                    <p class="text-lg font-black text-slate-900" x-text="(selectedPegawai?.total_pekerjaan || 0) + ' Kegiatan'"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/60 border border-blue-100 text-center">
+                    <span class="text-[10px] font-extrabold text-bps-blue uppercase">Kuantitas</span>
+                    <p class="text-lg font-black text-bps-blue" x-text="Number(selectedPegawai?.avg_kuantitas || 0).toFixed(2) + '%'"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-purple-50/60 border border-purple-100 text-center">
+                    <span class="text-[10px] font-extrabold text-purple-600 uppercase">Kualitas</span>
+                    <p class="text-lg font-black text-purple-700" x-text="Number(selectedPegawai?.avg_kualitas || 0).toFixed(2) + '%'"></p>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-center">
+                    <span class="text-[10px] font-extrabold text-emerald-600 uppercase">Nilai CKP</span>
+                    <p class="text-lg font-black text-emerald-700" x-text="Number(selectedPegawai?.nilai_ckp || 0).toFixed(2) + '%'"></p>
+                </div>
+            </div>
+
+            <!-- Tabel Rincian Kegiatan -->
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Kegiatan CKP:</h4>
+                    <div class="flex items-center gap-2" x-show="selectedPegawai?.pegawai?.id">
+                        <a :href="'{{ route('ckp.export_excel') }}?tahun={{ $currentYear }}&bulan={{ $currentMonth }}&pegawai_id=' + selectedPegawai?.pegawai?.id"
+                           class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i> Excel
+                        </a>
+                        <a :href="'{{ route('ckp.export_pdf') }}?tahun={{ $currentYear }}&bulan={{ $currentMonth }}&pegawai_id=' + selectedPegawai?.pegawai?.id"
+                           target="_blank"
+                           class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-pdf"></i> PDF
+                        </a>
                     </div>
                 </div>
 
-                <div class="text-right bg-slate-50 px-5 py-3 rounded-2xl border border-slate-100">
-                    <span class="text-[10px] font-extrabold uppercase text-slate-400">Periode Laporan</span>
-                    <p class="text-sm font-black text-slate-800">{{ $daftarBulan[$currentMonth] }} {{ $currentYear }}</p>
-                    <p class="text-[11px] text-slate-500">Hari Kerja Aktif: <strong>{{ $kinerja['hari_kerja_aktif'] }} Hari</strong> ({{ $kinerja['jam_kerja_aktif'] }} Jam)</p>
-                </div>
-            </div>
-
-            <!-- Formula Breakdown Cards -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div class="p-4 rounded-2xl bg-blue-50/50 border border-blue-100 text-center">
-                    <span class="text-[10px] font-extrabold uppercase text-bps-blue">Rata-rata Kuantitas</span>
-                    <p class="text-2xl font-black text-bps-blue mt-1">{{ $kinerja['avg_kuantitas'] }}%</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 text-center">
-                    <span class="text-[10px] font-extrabold uppercase text-indigo-700">Rata-rata Kualitas</span>
-                    <p class="text-2xl font-black text-indigo-700 mt-1">{{ $kinerja['avg_kualitas'] }}%</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 text-center">
-                    <span class="text-[10px] font-extrabold uppercase text-amber-800">Nilai CKP Bulanan</span>
-                    <p class="text-2xl font-black text-amber-600 mt-1">{{ $kinerja['nilai_ckp'] }}</p>
-                </div>
-
-                <div class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200 text-center">
-                    <span class="text-[10px] font-extrabold uppercase text-emerald-800">Skor Kinerja</span>
-                    <p class="text-2xl font-black text-emerald-700 mt-1">{{ $kinerja['skor_kinerja'] }}%</p>
-                </div>
-            </div>
-
-            <!-- Daftar Pekerjaan Table Sesuai Spesifikasi Bagian Q -->
-            <div class="overflow-x-auto border border-slate-100 rounded-2xl">
-                <table class="w-full text-left text-xs text-slate-600">
-                    <thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
-                        <tr>
-                            <th class="py-3 px-4 w-12 text-center">No</th>
-                            <th class="py-3 px-4 min-w-[220px]">Uraian Kegiatan</th>
-                            <th class="py-3 px-4 text-center">Jenis Pekerjaan</th>
-                            <th class="py-3 px-4 text-center">Target</th>
-                            <th class="py-3 px-4 text-center">Realisasi</th>
-                            <th class="py-3 px-4 text-center">Kuantitas</th>
-                            <th class="py-3 px-4 text-center">Kualitas</th>
-                            <th class="py-3 px-4 text-center">Estimasi Jam</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @forelse($kinerja['items'] as $idx => $task)
-                            <tr class="hover:bg-slate-50/70">
-                                <td class="py-3 px-4 text-center font-mono font-bold text-slate-400">{{ $idx + 1 }}</td>
-                                <td class="py-3 px-4">
-                                    <p class="font-bold text-slate-900">{{ $task->nama_kegiatan }}</p>
-                                    <p class="text-[10px] text-slate-400">Satuan: {{ $task->satuan }}</p>
-                                </td>
-                                <td class="py-3 px-4 text-center">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase {{ $task->jenis_pekerjaan === 'utama' ? 'bg-blue-50 text-bps-blue' : 'bg-purple-50 text-purple-700' }}">
-                                        {{ $task->jenis_pekerjaan === 'utama' ? 'Utama' : 'Tambahan' }}
-                                    </span>
-                                </td>
-                                <td class="py-3 px-4 text-center font-bold text-slate-800">{{ $task->target_kuantitas }}</td>
-                                <td class="py-3 px-4 text-center font-bold text-emerald-600">{{ $task->realisasi_kuantitas }}</td>
-                                <td class="py-3 px-4 text-center font-bold">{{ $task->persentase_kuantitas }}%</td>
-                                <td class="py-3 px-4 text-center font-bold text-amber-600">
-                                    {{ $task->kualitas > 0 ? $task->kualitas . '%' : '-' }}
-                                </td>
-                                <td class="py-3 px-4 text-center font-semibold text-slate-700">{{ $task->estimasi_waktu }} Jam</td>
-                            </tr>
-                        @empty
+                <div class="overflow-x-auto border border-slate-100 rounded-2xl">
+                    <table class="w-full text-left text-xs text-slate-600">
+                        <thead class="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500">
                             <tr>
-                                <td colspan="8" class="py-8 text-center text-slate-400">
-                                    Belum ada pekerjaan yang tercatat untuk pegawai ini pada periode terpilih.
-                                </td>
+                                <th class="p-3">Nama Kegiatan</th>
+                                <th class="p-3 text-center">Jenis</th>
+                                <th class="p-3 text-center">Target</th>
+                                <th class="p-3 text-center">Realisasi</th>
+                                <th class="p-3 text-center">Kuantitas</th>
+                                <th class="p-3 text-center">Kualitas</th>
+                                <th class="p-3 text-center">Nilai CKP</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <template x-for="(item, idx) in selectedPegawai?.items || []" :key="idx">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="p-3 font-bold text-slate-800" x-text="item.nama_kegiatan"></td>
+                                    <td class="p-3 text-center">
+                                        <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase"
+                                              :class="item.jenis_pekerjaan === 'utama' ? 'bg-blue-50 text-bps-blue' : 'bg-purple-50 text-purple-700'"
+                                              x-text="item.jenis_pekerjaan"></span>
+                                    </td>
+                                    <td class="p-3 text-center font-semibold" x-text="item.target_kuantitas + ' ' + item.satuan"></td>
+                                    <td class="p-3 text-center font-semibold" x-text="item.realisasi_kuantitas + ' ' + item.satuan"></td>
+                                    <td class="p-3 text-center font-bold text-bps-blue" x-text="Number(item.persentase_kuantitas).toFixed(2) + '%'"></td>
+                                    <td class="p-3 text-center font-bold text-purple-700" x-text="Number(item.kualitas).toFixed(2) + '%'"></td>
+                                    <td class="p-3 text-center font-black text-emerald-700" x-text="Number(item.nilai_ckp).toFixed(2) + '%'"></td>
+                                </tr>
+                            </template>
+                            <template x-if="!selectedPegawai?.items || selectedPegawai.items.length === 0">
+                                <tr>
+                                    <td colspan="7" class="p-5 text-center text-slate-400">Belum ada kegiatan pada periode ini.</td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
+            <div class="flex justify-end pt-2">
+                <button type="button" @click="modalDetail = false" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
         </div>
-    @else
-        <div class="p-12 text-center bg-white rounded-3xl border border-slate-200/80 shadow-sm text-slate-400">
-            <i class="fa-solid fa-file-invoice text-4xl mb-3 text-slate-300 block"></i>
-            <p class="font-bold text-sm text-slate-600">Silakan pilih Pegawai, Bulan, dan Tahun untuk menampilkan Laporan CKP</p>
-        </div>
-    @endif
+    </div>
 
 </div>
 @endsection
