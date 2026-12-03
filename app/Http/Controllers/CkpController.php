@@ -608,6 +608,9 @@ class CkpController extends Controller
     {
         $tahun = (int) $tahun;
         $bulan = (int) $bulan;
+        if ($bulan < 1 || $bulan > 12) {
+            $bulan = Carbon::now()->month;
+        }
         $userId = $request->input('user_id', Auth::id());
         $user = User::findOrFail($userId);
 
@@ -644,6 +647,9 @@ class CkpController extends Controller
     {
         $tahun = (int) $tahun;
         $bulan = (int) $bulan;
+        if ($bulan < 1 || $bulan > 12) {
+            $bulan = Carbon::now()->month;
+        }
         $userId = $request->input('user_id', Auth::id());
         $user = User::findOrFail($userId);
 
