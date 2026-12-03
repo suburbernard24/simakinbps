@@ -20,6 +20,12 @@ class AlokasiController extends Controller
     {
         $user = auth()->user();
 
+        if ($request->filled('estimasi_waktu')) {
+            $request->merge([
+                'estimasi_waktu' => str_replace(',', '.', (string) $request->input('estimasi_waktu')),
+            ]);
+        }
+
         $validated = $request->validate([
             'nama_kegiatan'    => 'required|string|max:255',
             'satuan'           => 'required|string|max:100',
@@ -27,7 +33,7 @@ class AlokasiController extends Controller
             'asal_tim'         => 'required|string|max:100',
             'pegawai_id'       => 'required|exists:users,id',
             'keterangan'       => 'nullable|string',
-            'estimasi_waktu'   => 'required|numeric|min:1', // Satuan Jam
+            'estimasi_waktu'   => 'required|numeric|min:0.01', // Satuan Jam (desimal untuk menit)
             'tanggal_mulai'    => 'required|date',
             'tanggal_selesai'  => 'required|date|after_or_equal:tanggal_mulai',
         ]);
@@ -79,6 +85,12 @@ class AlokasiController extends Controller
 
         $item = AlokasiPekerjaan::where('created_by', $user->id)->findOrFail($id);
 
+        if ($request->filled('estimasi_waktu')) {
+            $request->merge([
+                'estimasi_waktu' => str_replace(',', '.', (string) $request->input('estimasi_waktu')),
+            ]);
+        }
+
         $validated = $request->validate([
             'nama_kegiatan'    => 'required|string|max:255',
             'satuan'           => 'required|string|max:100',
@@ -86,7 +98,7 @@ class AlokasiController extends Controller
             'asal_tim'         => 'required|string|max:100',
             'pegawai_id'       => 'required|exists:users,id',
             'keterangan'       => 'nullable|string',
-            'estimasi_waktu'   => 'required|numeric|min:1', // Satuan Jam
+            'estimasi_waktu'   => 'required|numeric|min:0.01', // Satuan Jam (desimal untuk menit)
             'tanggal_mulai'    => 'required|date',
             'tanggal_selesai'  => 'required|date|after_or_equal:tanggal_mulai',
         ]);
@@ -267,7 +279,7 @@ class AlokasiController extends Controller
             $asalTim        = trim($row['E'] ?? '');
             $namaPegawai    = trim($row['F'] ?? '');
             $keterangan     = trim($row['G'] ?? '');
-            $estimasiWaktu  = trim($row['H'] ?? '');
+            $estimasiWaktu  = str_replace(',', '.', trim($row['H'] ?? ''));
             $tanggalMulai   = trim($row['I'] ?? '');
             $tanggalSelesai = trim($row['J'] ?? '');
 
@@ -280,7 +292,7 @@ class AlokasiController extends Controller
             if (!is_numeric($targetKuantitas) || $targetKuantitas <= 0) $rowErrors[] = 'Target Kuantitas tidak valid';
             if (empty($asalTim))        $rowErrors[] = 'Asal Tim kosong';
             if (empty($namaPegawai))    $rowErrors[] = 'Nama Pegawai kosong';
-            if (!is_numeric($estimasiWaktu) || $estimasiWaktu < 1) $rowErrors[] = 'Estimasi Waktu tidak valid (min 1 jam)';
+            if (!is_numeric($estimasiWaktu) || (float) $estimasiWaktu < 0.01) $rowErrors[] = 'Estimasi Waktu tidak valid (min 0.01 jam)';
             if (empty($tanggalMulai))   $rowErrors[] = 'Tanggal Mulai kosong';
             if (empty($tanggalSelesai)) $rowErrors[] = 'Tanggal Selesai kosong';
 

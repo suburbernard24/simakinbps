@@ -127,11 +127,12 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                 <!-- Estimasi Waktu -->
-                <div>
-                    <label class="block text-xs font-bold mb-1.5">Estimasi Waktu (Jam) <span class="text-rose-500">*</span></label>
-                    <input type="number" name="estimasi_waktu" value="{{ old('estimasi_waktu', $item->estimasi_waktu) }}" required min="1" step="0.5"
-                        class="w-full px-3 py-2.5 border border-slate-200 rounded-xl outline-none focus:border-bps-blue focus:ring-2 focus:ring-bps-blue/10 transition-all">
-                </div>
+                @include('alokasi._estimasi_waktu_input', [
+                    'value' => (float) $item->estimasi_waktu,
+                    'labelSpacing' => 'mb-1.5',
+                    'inputPadding' => 'px-3 py-2.5',
+                    'inputRadius' => 'rounded-xl',
+                ])
                 <!-- Tanggal Mulai -->
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Tanggal Mulai <span class="text-rose-500">*</span></label>

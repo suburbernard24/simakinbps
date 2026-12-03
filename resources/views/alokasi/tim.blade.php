@@ -419,11 +419,12 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Estimasi Waktu (Jam) <span class="text-rose-500">*</span></label>
-                            <input type="number" step="any" name="estimasi_waktu" value="{{ old('estimasi_waktu', 10) }}" required min="0.5" class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
-                            <p class="text-[10px] text-slate-400 mt-0.5">Satuan JAM kerja</p>
-                        </div>
+                        @include('alokasi._estimasi_waktu_input', [
+                            'value' => 10,
+                            'labelSpacing' => 'mb-1',
+                            'inputPadding' => 'px-3 py-2',
+                            'inputRadius' => 'rounded-lg',
+                        ])
                         <div>
                             <label class="block text-xs font-bold mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
                             <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
