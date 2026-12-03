@@ -20,7 +20,7 @@ class KonsultasiController extends Controller
     public function index(Request $request)
     {
         $activeTab = $request->query('tab', 'qna');
-        if (!in_array($activeTab, ['publikasi', 'tabel', 'qna'], true)) {
+        if (!in_array($activeTab, ['cara-kerja', 'tabel', 'qna'], true)) {
             $activeTab = 'qna';
         }
 

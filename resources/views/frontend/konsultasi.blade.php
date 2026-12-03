@@ -183,11 +183,11 @@
                 </div>
             @endif
 
-            <!-- 3-Tab Bar: Publikasi, Tabel Statistik, Jawaban QnA -->
+            <!-- 3-Tab Bar: Cara Kerja, Tabel Statistik, Jawaban QnA -->
             <div class="flex flex-wrap items-center gap-2 mb-6 pb-3 border-b border-slate-200" role="tablist" aria-label="Menu Konsultasi">
                 @php
                     $konsultasiTabs = [
-                        'publikasi'  => ['label' => 'Publikasi',       'icon' => 'fa-book-open'],
+                        'cara-kerja' => ['label' => 'Cara Kerja',      'icon' => 'fa-list-check'],
                         'tabel'      => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
                         'qna'        => ['label' => 'Jawaban QnA',     'icon' => 'fa-comments'],
                     ];
@@ -208,49 +208,43 @@
                 @endforeach
             </div>
 
-            <!-- TAB 1: PUBLIKASI -->
-            <div id="tab-panel-publikasi" class="konsultasi-tab-panel {{ $activeTab === 'publikasi' ? '' : 'hidden' }} space-y-5">
+            <!-- TAB 1: CARA KERJA -->
+            <div id="tab-panel-cara-kerja" class="konsultasi-tab-panel {{ $activeTab === 'cara-kerja' ? '' : 'hidden' }} space-y-5">
                 <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                         <div>
-                            <h2 class="text-lg font-bold text-[#123B63]">Katalog Publikasi Resmi BPS Manggarai</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Akses langsung publikasi tahunan, statistik daerah, dan laporan sektoral.</p>
+                            <h2 class="text-lg font-bold text-[#123B63]">Cara Kerja Layanan Konsultasi Q&amp;A</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Alur pengajuan pertanyaan hingga mendapatkan jawaban resmi dari Admin / Petugas PST BPS Kabupaten Manggarai.</p>
                         </div>
-                        <a href="{{ route('publikasi') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
-                            <span>Buka Halaman Publikasi Lengkap</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
-                        </a>
+                        <button type="button" onclick="document.getElementById('modal-tanya').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
+                            <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
+                            <span>Ajukan Pertanyaan</span>
+                        </button>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
-                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">Tahunan (DDA)</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Kabupaten Manggarai Dalam Angka</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Publikasi komprehensif geografi, pemerintahan, penduduk, sosial, pertanian, dan PDRB.</p>
-                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
-                                <span>Lihat di Portal BPS</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                            </a>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
+                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Ajukan Pertanyaan</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Klik tombol <strong>Ajukan Pertanyaan</strong>, isi judul, kategori topik, detail kebutuhan data, serta identitas Anda.</p>
                         </div>
 
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
-                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">Statistik Daerah</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Statistik Daerah Kabupaten Manggarai</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Ulasan ringkas dan analisis deskriptif indikator pembangunan strategis daerah.</p>
-                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
-                                <span>Lihat di Portal BPS</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                            </a>
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
+                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Tinjauan Admin PST</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Pertanyaan masuk ke dashboard Admin BPS Kabupaten Manggarai untuk diperiksa dan ditindaklanjuti.</p>
                         </div>
 
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 hover:border-[#1E5B91] transition-colors">
-                            <span class="inline-block px-2 py-0.5 rounded bg-[#F4F7FA] text-[#123B63] text-[10px] font-bold">PDRB &amp; Ekonomi</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">PDRB Menurut Lapangan Usaha</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Data pertumbuhan ekonomi, struktur PDRB ADHB/ADHK, dan distribusi sektoral.</p>
-                            <a href="https://manggaraikab.bps.go.id/id/publication" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#1E5B91] hover:underline pt-1">
-                                <span>Lihat di Portal BPS</span>
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
-                            </a>
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
+                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Jawaban Resmi BPS</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Admin / Petugas PST memberikan jawaban resmi lengkap dengan tanggal dan rujukan data/tabel.</p>
+                        </div>
+
+                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
+                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">4</span>
+                            <h3 class="text-sm font-bold text-[#123B63]">Tampil di Forum Q&amp;A</h3>
+                            <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>Jawaban QnA</strong> sehingga dapat dibaca kapan saja.</p>
                         </div>
                     </div>
                 </div>

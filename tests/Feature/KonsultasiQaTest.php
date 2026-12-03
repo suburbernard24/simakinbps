@@ -18,7 +18,7 @@ class KonsultasiQaTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Konsultasi &amp; Tanya Jawab Statistik', false);
         $response->assertSee('Ajukan Pertanyaan');
-        $response->assertSee('Publikasi');
+        $response->assertSee('Cara Kerja');
         $response->assertSee('Tabel Statistik');
         $response->assertSee('Jawaban QnA');
     }
