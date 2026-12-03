@@ -43,6 +43,7 @@ class KinerjaService
         $tambahan = $items->where('jenis_pekerjaan', 'tambahan');
 
         $totalPekerjaan = $items->count();
+        $jumlahTerealisasi = $items->filter(fn ($i) => (float) $i->realisasi_kuantitas > 0)->count();
         $totalTarget = (float) $items->sum('target_kuantitas');
         $totalRealisasi = (float) $items->sum('realisasi_kuantitas');
         $totalEstimasiJam = (float) $items->sum('estimasi_waktu');
@@ -92,6 +93,7 @@ class KinerjaService
             'utama'               => $utama,
             'tambahan'            => $tambahan,
             'total_pekerjaan'     => $totalPekerjaan,
+            'jumlah_terealisasi'  => $jumlahTerealisasi,
             'jumlah_utama'        => $utama->count(),
             'jumlah_tambahan'     => $tambahan->count(),
             'total_target'        => $totalTarget,

@@ -144,6 +144,7 @@
                                 ],
                                 'asal_penugasan' => $data['asal_penugasan'],
                                 'total_pekerjaan' => $data['total_pekerjaan'],
+                                'jumlah_terealisasi' => $data['jumlah_terealisasi'],
                                 'total_target' => $data['total_target'],
                                 'total_realisasi' => $data['total_realisasi'],
                                 'avg_kuantitas' => $data['avg_kuantitas'],
@@ -180,7 +181,7 @@
                                 {{ $data['total_pekerjaan'] }}
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-700">
-                                {{ rtrim(rtrim(number_format($data['total_realisasi'], 2, '.', ''), '0'), '.') ?: '0' }}
+                                {{ $data['jumlah_terealisasi'] }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-bps-blue border border-blue-200/70 font-extrabold text-xs">
