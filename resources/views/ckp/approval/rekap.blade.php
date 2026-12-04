@@ -125,6 +125,16 @@
                                             <i class="fa-solid fa-qrcode"></i>
                                         </a>
                                     @endif
+                                    <form method="POST" action="{{ route('ckp.approval.destroy', $item->id) }}"
+                                          onsubmit="return confirm('Hapus data {{ $item->jenis_dokumen }} milik {{ addslashes($peg?->name ?? 'Pegawai') }} dari Rekap CKP Disetujui?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-600 border border-rose-200 text-[11px] font-bold transition cursor-pointer"
+                                                title="Hapus">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

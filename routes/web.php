@@ -291,6 +291,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/persetujuan/{id}/approve', [CkpApprovalController::class, 'approve'])->whereNumber('id')->name('approval.approve');
             Route::post('/persetujuan/{id}/kembalikan', [CkpApprovalController::class, 'returnForRevision'])->whereNumber('id')->name('approval.return');
             Route::get('/rekap-disetujui', [CkpApprovalController::class, 'rekap'])->name('approval.rekap');
+            Route::delete('/rekap-disetujui/{id}', [CkpApprovalController::class, 'destroy'])->whereNumber('id')->name('approval.destroy');
         });
 
         // Monitoring Pegawai

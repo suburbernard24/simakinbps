@@ -178,6 +178,27 @@ class CkpApprovalController extends Controller
     }
 
     /**
+     * Hapus data Rekap CKP Disetujui oleh Kepala BPS.
+     */
+    public function destroy($id)
+    {
+        $kepala = Auth::user();
+        if (!$kepala->isKepala()) {
+            abort(403, 'Hanya Kepala BPS yang berwenang menghapus data Rekap CKP Disetujui.');
+        }
+
+        $approval = CkpApproval::with('pegawai')->findOrFail($id);
+        $jenis = $approval->jenis_dokumen;
+        $nama = $approval->pegawai?->name ?? 'Pegawai';
+        $approval->delete();
+
+        return redirect()->back()->with(
+            'success',
+            "Data persetujuan {$jenis} milik {$nama} berhasil dihapus dari Rekap CKP Disetujui."
+        );
+    }
+
+    /**
      * Halaman Verifikasi QR Code Publik (Tanpa Login).
      */
     public function verify(string $token)
