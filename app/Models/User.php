@@ -83,6 +83,35 @@ class User extends Authenticatable
     }
 
     /**
+     * Dapatkan label Tim Kerja pegawai sesuai data Kelola Tim pada tahun tertentu.
+     */
+    public function getTimKerjaLabelForYear(int $tahun): string
+    {
+        $teams = $this->teamMemberships()
+            ->where('tahun', $tahun)
+            ->with('team')
+            ->get()
+            ->pluck('team')
+            ->filter(fn ($t) => $t && $t->is_active && ($t->tahun === null || (int) $t->tahun === $tahun));
+
+        $leadTeams = Team::forYear($tahun)
+            ->where('is_active', true)
+            ->where('ketua_id', $this->id)
+            ->get();
+
+        $allTeams = $teams->merge($leadTeams)->unique('id')->values();
+        if ($allTeams->isNotEmpty()) {
+            return $allTeams->pluck('nama_tim')->implode(', ');
+        }
+
+        if (TeamMembership::where('tahun', $tahun)->doesntExist() && $this->tim) {
+            return $this->tim->nama_tim;
+        }
+
+        return 'Belum ada tim';
+    }
+
+    /**
      * Cek apakah user adalah ketua tim untuk tahun tertentu.
      */
     public function isKetuaTimForYear(int $tahun): bool

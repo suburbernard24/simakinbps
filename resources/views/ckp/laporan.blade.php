@@ -27,9 +27,9 @@
                     <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
                         <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a)</p>
                         <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = MIN((Realisasi / Target) × 100, 100)
+                            a = (Realisasi / Target) × 100
                         </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Nilai kuantitas per kegiatan dibatasi maksimal 100%; jika Target = 0 maka 0%</p>
+                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Nilai kuantitas per kegiatan dihitung otomatis (maksimal 100%)</p>
                     </div>
                     <div class="p-3 rounded-2xl bg-white/80 border border-indigo-100 shadow-xs">
                         <p class="text-[10px] font-extrabold uppercase text-indigo-600 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
@@ -82,7 +82,7 @@
             </select>
 
             <select name="tim_id" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
-                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Asal Penugasan</option>
+                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Tim Kerja</option>
                 @foreach($daftarTim as $tim)
                     <option value="{{ $tim->id }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ (string)$timId === (string)$tim->id ? 'selected' : '' }}>
                         {{ $tim->nama_tim }}
@@ -124,7 +124,7 @@
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4">Nama Pegawai</th>
-                        <th class="py-3.5 px-4">Asal Penugasan</th>
+                        <th class="py-3.5 px-4">Tim Kerja</th>
                         <th class="py-3.5 px-4 text-center">Total Pekerjaan</th>
                         <th class="py-3.5 px-4 text-center">Total Realisasi</th>
                         <th class="py-3.5 px-4 text-center">Kuantitas</th>
@@ -144,6 +144,7 @@
                                 ],
                                 'asal_penugasan' => $data['asal_penugasan'],
                                 'total_pekerjaan' => $data['total_pekerjaan'],
+                                'jumlah_terealisasi' => $data['jumlah_terealisasi'],
                                 'total_target' => $data['total_target'],
                                 'total_realisasi' => $data['total_realisasi'],
                                 'avg_kuantitas' => $data['avg_kuantitas'],
@@ -180,7 +181,7 @@
                                 {{ $data['total_pekerjaan'] }}
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-700">
-                                {{ rtrim(rtrim(number_format($data['total_realisasi'], 2, '.', ''), '0'), '.') ?: '0' }}
+                                {{ $data['jumlah_terealisasi'] }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-2.5 py-1 rounded-xl bg-blue-50 text-bps-blue border border-blue-200/70 font-extrabold text-xs">
@@ -222,7 +223,7 @@
                          class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20">
                     <div>
                         <h3 class="text-base font-black text-slate-900" x-text="selectedPegawai?.pegawai?.name"></h3>
-                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.asal_penugasan || 'Lintas Tim') + ' • Periode: {{ $currentMonth === 'all' ? 'Semua Bulan' : ($daftarBulan[$currentMonth] ?? $currentMonth) }} {{ $currentYear }}'"></p>
+                        <p class="text-xs text-slate-500" x-text="(selectedPegawai?.asal_penugasan || 'Belum ada tim') + ' • Periode: {{ $currentMonth === 'all' ? 'Semua Bulan' : ($daftarBulan[$currentMonth] ?? $currentMonth) }} {{ $currentYear }}'"></p>
                     </div>
                 </div>
                 <button type="button" @click="modalDetail = false" class="text-slate-400 hover:text-slate-600 p-2 cursor-pointer">

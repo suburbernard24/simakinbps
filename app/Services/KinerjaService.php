@@ -43,6 +43,7 @@ class KinerjaService
         $tambahan = $items->where('jenis_pekerjaan', 'tambahan');
 
         $totalPekerjaan = $items->count();
+        $jumlahTerealisasi = $items->filter(fn ($i) => (float) $i->realisasi_kuantitas > 0)->count();
         $totalTarget = (float) $items->sum('target_kuantitas');
         $totalRealisasi = (float) $items->sum('realisasi_kuantitas');
         $totalEstimasiJam = (float) $items->sum('estimasi_waktu');
@@ -92,6 +93,7 @@ class KinerjaService
             'utama'               => $utama,
             'tambahan'            => $tambahan,
             'total_pekerjaan'     => $totalPekerjaan,
+            'jumlah_terealisasi'  => $jumlahTerealisasi,
             'jumlah_utama'        => $utama->count(),
             'jumlah_tambahan'     => $tambahan->count(),
             'total_target'        => $totalTarget,
@@ -119,6 +121,10 @@ class KinerjaService
 
         if ($timId) {
             $memberUserIds = TeamMembership::where('team_id', $timId)->where('tahun', $tahun)->pluck('user_id')->toArray();
+            $ketuaId = Team::where('id', $timId)->value('ketua_id');
+            if ($ketuaId && !in_array($ketuaId, $memberUserIds)) {
+                $memberUserIds[] = $ketuaId;
+            }
             if (!empty($memberUserIds)) {
                 $pegawaiQuery->whereIn('id', $memberUserIds);
             } else {
@@ -126,11 +132,12 @@ class KinerjaService
             }
         }
 
-        $pegawais = $pegawaiQuery->orderBy('name')->get();
+        $pegawais = $pegawaiQuery->with('tim')->orderBy('name')->get();
         $hasil = [];
 
         foreach ($pegawais as $pegawai) {
             $data = static::hitungKinerjaPegawai($pegawai->id, $tahun, $bulan);
+            $data['tim_kerja'] = $pegawai->getTimKerjaLabelForYear($tahun);
 
             // Jika ada filter jenis pekerjaan
             if ($jenisPekerjaan && in_array($jenisPekerjaan, ['utama', 'tambahan'])) {

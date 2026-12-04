@@ -184,11 +184,9 @@
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 min-w-[200px]">Nama Kegiatan</th>
-                        <th class="py-3.5 px-4">Jenis</th>
                         <th class="py-3.5 px-4">Pegawai Ditugaskan</th>
                         <th class="py-3.5 px-4">Asal Penugasan</th>
                         <th class="py-3.5 px-4 text-center">Target & Satuan</th>
-                        <th class="py-3.5 px-4 text-center">Realisasi</th>
                         <th class="py-3.5 px-4 text-center">Estimasi Waktu</th>
                         <th class="py-3.5 px-4">Tanggal Mulai - Selesai</th>
                         <th class="py-3.5 px-4 text-center">Skor Kinerja</th>
@@ -207,11 +205,6 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4">
-                                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase {{ $item->jenis_pekerjaan === 'utama' ? 'bg-blue-50 text-bps-blue border border-blue-200' : 'bg-purple-50 text-purple-700 border border-purple-200' }}">
-                                    {{ $item->jenis_pekerjaan === 'utama' ? 'Utama' : 'Tambahan' }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-4">
                                 <div class="flex items-center gap-2">
                                     <img src="{{ $item->pegawai ? $item->pegawai->avatar_url : '' }}" class="w-6 h-6 rounded-full object-cover">
                                     <span class="font-semibold text-slate-800">{{ $item->pegawai ? $item->pegawai->name : '-' }}</span>
@@ -222,9 +215,6 @@
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-800">
                                 {{ $item->target_kuantitas }} <span class="text-[10px] text-slate-400">{{ $item->satuan }}</span>
-                            </td>
-                            <td class="py-3.5 px-4 text-center font-bold text-emerald-600">
-                                {{ $item->realisasi_kuantitas }} <span class="text-[10px] text-slate-400 font-normal">({{ $item->persentase_kuantitas }}%)</span>
                             </td>
                             <td class="py-3.5 px-4 text-center font-semibold text-slate-700">
                                 {{ $item->estimasi_waktu }} Jam
@@ -258,7 +248,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->isKetuaTim() ? 10 : 9 }}" class="py-8 text-center text-slate-400">
+                            <td colspan="{{ Auth::user()->isKetuaTim() ? 8 : 7 }}" class="py-8 text-center text-slate-400">
                                 Tidak ada data alokasi pekerjaan untuk filter yang dipilih.
                             </td>
                         </tr>
@@ -419,11 +409,12 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold mb-1">Estimasi Waktu (Jam) <span class="text-rose-500">*</span></label>
-                            <input type="number" step="any" name="estimasi_waktu" value="{{ old('estimasi_waktu', 10) }}" required min="0.5" class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
-                            <p class="text-[10px] text-slate-400 mt-0.5">Satuan JAM kerja</p>
-                        </div>
+                        @include('alokasi._estimasi_waktu_input', [
+                            'value' => 10,
+                            'labelSpacing' => 'mb-1',
+                            'inputPadding' => 'px-3 py-2',
+                            'inputRadius' => 'rounded-lg',
+                        ])
                         <div>
                             <label class="block text-xs font-bold mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
                             <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
