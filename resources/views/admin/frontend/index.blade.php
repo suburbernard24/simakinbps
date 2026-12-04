@@ -303,7 +303,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
+                <table data-simakin-table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
                     <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
                         <tr>
                             <th class="p-3 text-center w-14">Urutan</th>
@@ -404,7 +404,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
+                <table data-simakin-table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
                     <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
                         <tr>
                             <th class="p-3.5 w-14 text-center">No</th>
@@ -526,7 +526,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
+                <table data-simakin-table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
                     <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
                         <tr>
                             <th class="p-3.5 w-14 text-center">No</th>

@@ -48,10 +48,10 @@
                 <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
                     <tr>
                         <th class="p-4 w-12 text-center">No</th>
-                        <th class="p-4 min-w-[280px]">Pertanyaan</th>
-                        <th class="p-4">Penanya</th>
-                        <th class="p-4 text-center">Status</th>
-                        <th class="p-4 text-center">Tampil di FE</th>
+                        <x-server-th label="Pertanyaan" sortKey="judul" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari pertanyaan..." class="min-w-[280px]" />
+                        <x-server-th label="Penanya" sortKey="penanya" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="kategori" filterType="select" :filterOptions="collect($kategoriList ?? [])->mapWithKeys(fn($k) => [$k => $k])->toArray()" />
+                        <x-server-th label="Status" sortKey="status" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="status" filterType="select" :filterOptions="['pending' => 'Menunggu', 'resolved' => 'Terjawab']" align="center" />
+                        <x-server-th label="Tampil di FE" sortKey="published" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="published" filterType="select" :filterOptions="['1' => 'Publik', '0' => 'Sembunyi']" align="center" />
                         <th class="p-4 text-center w-56">Aksi</th>
                     </tr>
                 </thead>

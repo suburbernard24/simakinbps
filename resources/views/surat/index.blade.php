@@ -105,11 +105,11 @@
                 <thead>
                     <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
                         <th class="py-3.5 px-4">No</th>
-                        <th class="py-3.5 px-4">Jenis Surat</th>
-                        <th class="py-3.5 px-4">Nomor & Tanggal</th>
-                        <th class="py-3.5 px-4">Perihal / Penugasan</th>
-                        <th class="py-3.5 px-4">Pemohon & Fungsi</th>
-                        <th class="py-3.5 px-4">Status</th>
+                        <x-server-th label="Jenis Surat" sortKey="jenis" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="jenis" filterType="select" :filterOptions="$jenisSurats->pluck('nama', 'id')->toArray()" />
+                        <x-server-th label="Nomor & Tanggal" sortKey="tanggal" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="date-range" />
+                        <x-server-th label="Perihal / Penugasan" sortKey="perihal" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="q" filterType="text" filterPlaceholder="Cari nomor / perihal..." />
+                        <x-server-th label="Pemohon & Fungsi" sortKey="pemohon" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="pemohon" filterType="text" filterPlaceholder="Cari pemohon..." />
+                        <x-server-th label="Status" sortKey="status" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="status" filterType="select" :filterOptions="['draft' => 'Draft', 'diajukan' => 'Diajukan/Verifikasi', 'disetujui' => 'Disetujui', 'terverifikasi' => 'Terverifikasi', 'ditolak' => 'Ditolak']" />
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>

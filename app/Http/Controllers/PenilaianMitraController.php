@@ -25,21 +25,25 @@ class PenilaianMitraController extends Controller
         $currentYear = (int) $request->input('tahun', Carbon::now()->year);
         $currentMonth = (int) $request->input('bulan', Carbon::now()->month);
 
-        $query = AlokasiMitra::with(['mitra', 'tim', 'pembuat', 'penilaians.penilai'])
-            ->where('tahun', $currentYear)
-            ->where('bulan', $currentMonth);
+        $query = AlokasiMitra::select('alokasi_mitras.*')
+            ->leftJoin('mitras', 'mitras.id', '=', 'alokasi_mitras.mitra_id')
+            ->with(['mitra', 'tim', 'pembuat', 'penilaians.penilai'])
+            ->where('alokasi_mitras.tahun', $currentYear)
+            ->where('alokasi_mitras.bulan', $currentMonth);
 
         if ($request->filled('search')) {
             $s = trim($request->search);
             $query->where(function ($q) use ($s) {
-                $q->where('nama_kegiatan', 'like', "%{$s}%")
-                  ->orWhere('kegiatan', 'like', "%{$s}%")
-                  ->orWhere('posisi', 'like', "%{$s}%")
-                  ->orWhereHas('mitra', function ($mq) use ($s) {
-                      $mq->where('nama', 'like', "%{$s}%")
-                         ->orWhere('sobat_id', 'like', "%{$s}%");
-                  });
+                $q->where('alokasi_mitras.nama_kegiatan', 'like', "%{$s}%")
+                  ->orWhere('alokasi_mitras.kegiatan', 'like', "%{$s}%")
+                  ->orWhere('alokasi_mitras.posisi', 'like', "%{$s}%")
+                  ->orWhere('mitras.nama', 'like', "%{$s}%")
+                  ->orWhere('mitras.sobat_id', 'like', "%{$s}%");
             });
+        }
+
+        if ($request->filled('posisi')) {
+            $query->where('alokasi_mitras.posisi', 'like', '%' . trim($request->posisi) . '%');
         }
 
         if ($request->filled('status_penilaian')) {
@@ -50,7 +54,20 @@ class PenilaianMitraController extends Controller
             }
         }
 
-        $alokasiList = $query->latest('tanggal_mulai')->paginate(15)->withQueryString();
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
+
+        match ($sortBy) {
+            'mitra'    => $query->orderBy('mitras.nama', $sortDir),
+            'kegiatan' => $query->orderBy('alokasi_mitras.nama_kegiatan', $sortDir),
+            'posisi'   => $query->orderBy('alokasi_mitras.posisi', $sortDir),
+            default    => $query->latest('alokasi_mitras.tanggal_mulai'),
+        };
+
+        $alokasiList = $query->paginate(15)->withQueryString();
 
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
@@ -60,7 +77,9 @@ class PenilaianMitraController extends Controller
             'currentYear',
             'currentMonth',
             'daftarTahun',
-            'daftarBulan'
+            'daftarBulan',
+            'sortBy',
+            'sortDir'
         ));
     }
 

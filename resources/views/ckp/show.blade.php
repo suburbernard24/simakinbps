@@ -60,7 +60,7 @@
         </h3>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-100">
-            <table class="w-full text-left text-xs border-collapse">
+            <table data-simakin-table class="w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="bg-gradient-to-r from-emerald-900 to-emerald-800 text-white font-extrabold uppercase tracking-wider">
                         <th class="py-3.5 px-4 w-12 text-center rounded-tl-2xl">No</th>

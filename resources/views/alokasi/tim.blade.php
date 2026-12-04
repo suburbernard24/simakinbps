@@ -180,16 +180,16 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table data-simakin-table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 min-w-[200px]">Nama Kegiatan</th>
                         <th class="py-3.5 px-4">Pegawai Ditugaskan</th>
                         <th class="py-3.5 px-4">Asal Penugasan</th>
-                        <th class="py-3.5 px-4 text-center">Target & Satuan</th>
-                        <th class="py-3.5 px-4 text-center">Estimasi Waktu</th>
-                        <th class="py-3.5 px-4">Tanggal Mulai - Selesai</th>
-                        <th class="py-3.5 px-4 text-center">Skor Kinerja</th>
+                        <th data-sort="number" class="py-3.5 px-4 text-center">Target & Satuan</th>
+                        <th data-sort="number" class="py-3.5 px-4 text-center">Estimasi Waktu</th>
+                        <th data-sort="date" class="py-3.5 px-4">Tanggal Mulai - Selesai</th>
+                        <th data-sort="number" class="py-3.5 px-4 text-center">Skor Kinerja</th>
                         @if(Auth::user()->isKetuaTim())
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                         @endif
@@ -219,7 +219,7 @@
                             <td class="py-3.5 px-4 text-center font-semibold text-slate-700">
                                 {{ $item->estimasi_waktu }} Jam
                             </td>
-                            <td class="py-3.5 px-4 text-slate-500 text-[11px]">
+                            <td class="py-3.5 px-4 text-slate-500 text-[11px]" data-sort-value="{{ $item->tanggal_mulai ? $item->tanggal_mulai->format('Y-m-d') : '' }}">
                                 {{ $item->tanggal_mulai ? $item->tanggal_mulai->format('d M') : '-' }} s/d {{ $item->tanggal_selesai ? $item->tanggal_selesai->format('d M Y') : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">

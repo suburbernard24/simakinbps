@@ -16,14 +16,14 @@
 
         <div class="flex items-center gap-2.5">
             <!-- Cetak CKP-T untuk user ini -->
-            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id]) }}" target="_blank"
+            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id, 'preview' => Auth::user()->isKepala() ? 1 : null]) }}" target="_blank"
                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-xs transition flex items-center gap-2">
                 <i class="fa-solid fa-print text-amber-500"></i>
                 <span>Cetak CKP-T</span>
             </a>
 
             <!-- Cetak CKP-R untuk user ini -->
-            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id]) }}" target="_blank"
+            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id, 'preview' => Auth::user()->isKepala() ? 1 : null]) }}" target="_blank"
                class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-xs transition flex items-center gap-2">
                 <i class="fa-solid fa-file-pdf text-rose-500"></i>
                 <span>Cetak CKP-R</span>
@@ -169,7 +169,7 @@
             </h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table data-simakin-table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                         <th class="py-3 px-4 w-12 text-center">No</th>
@@ -248,7 +248,7 @@
             </h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table data-simakin-table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                         <th class="py-3 px-4 w-12 text-center">No</th>

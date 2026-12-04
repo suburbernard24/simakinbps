@@ -44,11 +44,11 @@
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] uppercase font-extrabold text-slate-500 tracking-wider">
                     <tr>
                         <th class="px-4 py-4 w-10 text-center">No</th>
-                        <th class="px-4 py-4 min-w-[200px]">Judul & Isi</th>
-                        <th class="px-4 py-4">Tipe</th>
-                        <th class="px-4 py-4">Status</th>
-                        <th class="px-4 py-4">Periode</th>
-                        <th class="px-4 py-4">Dibuat</th>
+                        <x-server-th label="Judul & Isi" sortKey="judul" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari judul/isi..." class="min-w-[200px]" />
+                        <x-server-th label="Tipe" sortKey="tipe" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="tipe" filterType="select" :filterOptions="['info' => 'Info', 'sukses' => 'Sukses', 'peringatan' => 'Peringatan', 'bahaya' => 'Bahaya']" />
+                        <x-server-th label="Status" sortKey="status" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="status" filterType="select" :filterOptions="['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']" />
+                        <x-server-th label="Periode" sortKey="periode" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" />
+                        <x-server-th label="Dibuat" sortKey="created_at" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="date-range" />
                         <th class="px-4 py-4 text-center">Aksi</th>
                     </tr>
                 </thead>

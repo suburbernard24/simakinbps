@@ -49,12 +49,12 @@
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold text-[11px]">
-                        <th class="p-3.5 w-12 text-center">No Urut</th>
-                        <th class="p-3.5">Nomor Lengkap Naskah</th>
-                        <th class="p-3.5">Jenis Surat</th>
-                        <th class="p-3.5">Klasifikasi</th>
+                        <x-server-th label="No Urut" sortKey="nomor_urut" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" align="center" class="w-16" />
+                        <x-server-th label="Nomor Lengkap Naskah" sortKey="nomor_lengkap" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari nomor / perihal..." />
+                        <x-server-th label="Jenis Surat" sortKey="jenis" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="jenis_surat_id" filterType="select" :filterOptions="$jenisSurats->pluck('nama', 'id')->toArray()" />
+                        <x-server-th label="Klasifikasi" sortKey="klasifikasi" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" />
                         <th class="p-3.5">Perihal Naskah Dinas</th>
-                        <th class="p-3.5">Tanggal Terbit</th>
+                        <x-server-th label="Tanggal Terbit" sortKey="created_at" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="date-range" />
                         <th class="p-3.5 text-center">Dokumen</th>
                     </tr>
                 </thead>

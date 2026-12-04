@@ -149,25 +149,95 @@
         </div>
     </div>
 
-    <!-- CETAK DOKUMEN BPS ACTIONS -->
-    <div class="p-4 rounded-2xl bg-bps-faint border border-bps-pale flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs">
-        <div class="flex items-center gap-2.5 text-bps-dark">
-            <i class="fa-solid fa-file-contract text-base text-bps-blue"></i>
-            <span>Dokumen Cetak Format Resmi BPS Manggarai:</span>
-        </div>
-        @php
-            $cetakBulan = $currentMonth ?: \Carbon\Carbon::now()->month;
-        @endphp
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-700 font-bold border border-slate-200 hover:bg-slate-50 transition shadow-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-print text-slate-400"></i> Cetak CKP-T (Target)
-            </a>
-            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold transition shadow-xs flex items-center gap-1.5">
-                <i class="fa-solid fa-print"></i> Cetak CKP-R (Realisasi)
-            </a>
-            <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth ?? 'all']) }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-xs flex items-center gap-1.5">
+    <!-- PERSETUJUAN DIGITAL KEPALA BPS & CETAK DOKUMEN RESMI -->
+    @php
+        $cetakBulan = $approvalBulan ?? ($currentMonth ?: \Carbon\Carbon::now()->month);
+        $namaBulanApproval = $daftarBulan[$cetakBulan] ?? $cetakBulan;
+    @endphp
+    <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 text-slate-900">
+                <div class="w-8 h-8 rounded-xl bg-bps-faint text-bps-blue flex items-center justify-center">
+                    <i class="fa-solid fa-file-signature text-sm"></i>
+                </div>
+                <div>
+                    <h4 class="text-xs sm:text-sm font-extrabold">Persetujuan &amp; Cetak Dokumen Resmi CKP ({{ $namaBulanApproval }} {{ $currentYear }})</h4>
+                    <p class="text-[11px] text-slate-500">Dokumen CKP-T dan CKP-R harus disetujui Kepala BPS sebelum dapat dicetak dengan QR Code tanda tangan digital.</p>
+                </div>
+            </div>
+            <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth ?? 'all']) }}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs inline-flex items-center gap-1.5 self-start sm:self-auto">
                 <i class="fa-solid fa-file-export"></i> Rekapan CKP &amp; Excel/PDF
             </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach([
+                ['jenis' => 'CKP-T', 'title' => 'CKP-T (Target Kinerja)', 'approval' => $approvalTarget ?? null, 'route' => 'ckp.t_cetak'],
+                ['jenis' => 'CKP-R', 'title' => 'CKP-R (Realisasi Kinerja)', 'approval' => $approvalRealisasi ?? null, 'route' => 'ckp.cetak'],
+            ] as $doc)
+                @php
+                    $appDoc = $doc['approval'];
+                    $st = $appDoc ? $appDoc->status : 'belum_diajukan';
+                    $badge = $appDoc ? $appDoc->status_badge : ['label' => 'Belum Diajukan', 'class' => 'bg-slate-100 text-slate-600 border border-slate-200'];
+                @endphp
+                <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h5 class="text-xs font-extrabold text-slate-900">{{ $doc['title'] }}</h5>
+                            @if($appDoc && $appDoc->submitted_at)
+                                <p class="text-[10px] text-slate-400 mt-0.5">Diajukan: {{ $appDoc->submitted_at->translatedFormat('d M Y, H:i') }}</p>
+                            @endif
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $badge['class'] }}">
+                            {{ $badge['label'] }}
+                        </span>
+                    </div>
+
+                    @if($st === 'perlu_perbaikan' && $appDoc?->catatan_perbaikan)
+                        <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-700">
+                            <strong>Catatan Kepala BPS:</strong> {{ $appDoc->catatan_perbaikan }}
+                        </div>
+                    @elseif($st === 'tidak_berlaku')
+                        <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800">
+                            {{ $appDoc?->invalidated_reason ?? 'Data CKP berubah setelah disetujui. Ajukan persetujuan ulang.' }}
+                        </div>
+                    @endif
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        @if($appDoc && $appDoc->isPrintable())
+                            <div class="text-[10px] text-emerald-700 font-semibold">
+                                <i class="fa-solid fa-circle-check mr-1"></i>
+                                Disetujui {{ $appDoc->approved_at?->translatedFormat('d M Y H:i') }} ({{ $appDoc->verification_code }})
+                            </div>
+                            <a href="{{ route($doc['route'], ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank"
+                               class="px-3.5 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-xs inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-print"></i> Cetak {{ $doc['jenis'] }}
+                            </a>
+                        @elseif($st === 'menunggu_persetujuan')
+                            <span class="text-[11px] text-amber-700 font-semibold flex items-center gap-1.5">
+                                <i class="fa-solid fa-hourglass-half"></i> Menunggu Persetujuan Kepala BPS
+                            </span>
+                            <button type="button" disabled class="px-3.5 py-1.5 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed inline-flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock"></i> Cetak {{ $doc['jenis'] }}
+                            </button>
+                        @else
+                            <span class="text-[11px] text-slate-500">
+                                {{ $st === 'perlu_perbaikan' ? 'Perbaiki data lalu ajukan kembali' : 'Ajukan untuk pemeriksaan Kepala BPS' }}
+                            </span>
+                            <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                                @csrf
+                                <input type="hidden" name="jenis_dokumen" value="{{ $doc['jenis'] }}">
+                                <input type="hidden" name="tahun" value="{{ $currentYear }}">
+                                <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
+                                <button type="submit" class="px-3.5 py-1.5 rounded-xl {{ $st === 'perlu_perbaikan' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-bps-blue hover:bg-bps-dark' }} text-white text-xs font-bold transition shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>{{ $st === 'perlu_perbaikan' ? 'Ajukan Kembali' : ($st === 'tidak_berlaku' ? 'Ajukan Ulang' : 'Ajukan Persetujuan') }}</span>
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 
@@ -189,7 +259,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table data-simakin-table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 w-12 text-center">No</th>
@@ -272,7 +342,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table data-simakin-table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3.5 px-4 w-12 text-center">No</th>

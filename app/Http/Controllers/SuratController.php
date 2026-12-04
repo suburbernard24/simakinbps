@@ -85,19 +85,22 @@ class SuratController extends Controller
         $q = $request->query('q');
         $scope = $request->query('scope', 'all'); // 'mine' or 'all'
 
-        $query = Surat::with(['jenisSurat', 'templateSurat', 'pemohon', 'unitKerja', 'pegawais.pegawai']);
+        $query = Surat::select('surats.*')
+            ->leftJoin('jenis_surats', 'jenis_surats.id', '=', 'surats.jenis_surat_id')
+            ->leftJoin('users as pemohon_user', 'pemohon_user.id', '=', 'surats.user_id')
+            ->with(['jenisSurat', 'templateSurat', 'pemohon', 'unitKerja', 'pegawais.pegawai']);
 
         // Scope filter: Hanya jika secara eksplisit meminta 'mine'
         if ($scope === 'mine') {
-            $query->where('user_id', $user->id);
+            $query->where('surats.user_id', $user->id);
         }
 
         // Status filter
         if ($status && $status !== 'all') {
             if ($status === 'diajukan') {
-                $query->whereIn('status', ['diajukan', 'verifikasi']);
+                $query->whereIn('surats.status', ['diajukan', 'verifikasi']);
             } else {
-                $query->where('status', $status);
+                $query->where('surats.status', $status);
             }
         }
 
@@ -108,21 +111,46 @@ class SuratController extends Controller
             });
         }
 
+        if ($request->filled('pemohon')) {
+            $pem = trim((string) $request->pemohon);
+            $query->where('pemohon_user.name', 'like', "%{$pem}%");
+        }
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('surats.tanggal_surat', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('surats.tanggal_surat', '<=', $request->end_date);
+        }
+
         // Search query
         if ($q) {
             $query->where(function ($sq) use ($q) {
-                $sq->where('nomor_surat', 'like', "%{$q}%")
-                   ->orWhere('perihal', 'like', "%{$q}%")
-                   ->orWhereHas('pemohon', function ($uq) use ($q) {
-                       $uq->where('name', 'like', "%{$q}%");
-                   });
+                $sq->where('surats.nomor_surat', 'like', "%{$q}%")
+                   ->orWhere('surats.perihal', 'like', "%{$q}%")
+                   ->orWhere('pemohon_user.name', 'like', "%{$q}%");
             });
         }
 
-        $surats = $query->latest()->paginate(12)->withQueryString();
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
+
+        match ($sortBy) {
+            'jenis'   => $query->orderBy('jenis_surats.nama', $sortDir),
+            'tanggal' => $query->orderBy('surats.tanggal_surat', $sortDir),
+            'perihal' => $query->orderBy('surats.perihal', $sortDir),
+            'pemohon' => $query->orderBy('pemohon_user.name', $sortDir),
+            'status'  => $query->orderBy('surats.status', $sortDir),
+            default   => $query->latest('surats.created_at'),
+        };
+
+        $surats = $query->paginate(12)->withQueryString();
         $jenisSurats = JenisSurat::where('aktif', true)->get();
 
-        return view('surat.index', compact('surats', 'jenisSurats', 'status', 'jenis', 'q', 'scope'));
+        return view('surat.index', compact('surats', 'jenisSurats', 'status', 'jenis', 'q', 'scope', 'sortBy', 'sortDir'));
     }
 
     /**

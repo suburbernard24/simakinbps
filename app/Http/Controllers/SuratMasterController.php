@@ -186,11 +186,48 @@ class SuratMasterController extends Controller
     // =========================================================================
     // 4. MASTER / PENGATURAN PENOMORAN (PRD 10.10 & 16)
     // =========================================================================
-    public function penomoranIndex()
+    public function penomoranIndex(Request $request)
     {
         $jenisSurats = JenisSurat::with('nomorSurats')->get();
-        $nomorRecords = NomorSurat::with(['jenisSurat', 'surat'])->latest()->paginate(20);
+        $query = NomorSurat::select('nomor_surats.*')
+            ->leftJoin('jenis_surats', 'jenis_surats.id', '=', 'nomor_surats.jenis_surat_id')
+            ->with(['jenisSurat', 'surat']);
 
-        return view('surat.master.penomoran', compact('jenisSurats', 'nomorRecords'));
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('nomor_surats.nomor_lengkap', 'like', "%{$s}%")
+                  ->orWhere('nomor_surats.kode_klasifikasi', 'like', "%{$s}%")
+                  ->orWhereHas('surat', fn ($sq) => $sq->where('perihal', 'like', "%{$s}%"));
+            });
+        }
+        if ($request->filled('jenis_surat_id')) {
+            $query->where('nomor_surats.jenis_surat_id', $request->jenis_surat_id);
+        }
+        if ($request->filled('start_date')) {
+            $query->whereDate('nomor_surats.created_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('nomor_surats.created_at', '<=', $request->end_date);
+        }
+
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
+
+        match ($sortBy) {
+            'nomor_urut'    => $query->orderBy('nomor_surats.nomor_urut', $sortDir),
+            'nomor_lengkap' => $query->orderBy('nomor_surats.nomor_lengkap', $sortDir),
+            'jenis'         => $query->orderBy('jenis_surats.nama', $sortDir),
+            'klasifikasi'   => $query->orderBy('nomor_surats.kode_klasifikasi', $sortDir),
+            'created_at'    => $query->orderBy('nomor_surats.created_at', $sortDir),
+            default         => $query->latest('nomor_surats.created_at'),
+        };
+
+        $nomorRecords = $query->paginate(20)->withQueryString();
+
+        return view('surat.master.penomoran', compact('jenisSurats', 'nomorRecords', 'sortBy', 'sortDir'));
     }
 }

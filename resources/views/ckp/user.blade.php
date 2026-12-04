@@ -116,7 +116,7 @@
     <!-- TABLE REKAPITULASI SELURUH PEGAWAI -->
     <div class="glass-panel rounded-3xl border border-white/80 shadow-glass overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table data-simakin-table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 border-b border-slate-200">
                         <th class="py-3.5 px-4 w-12 text-center">No</th>
