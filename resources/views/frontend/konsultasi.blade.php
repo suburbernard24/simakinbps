@@ -94,10 +94,9 @@
             @foreach($navMenus as $nav)
                 @if(!empty($nav['is_active']))
                     @php
-                        $isSkmMenu   = strtolower(trim($nav['label'] ?? '')) === 'skm';
-                        $navHref     = ($isSkmMenu && !empty($fs['skm_link'])) ? $fs['skm_link'] : ($nav['url'] ?? '#');
-                        $navTarget   = ($isSkmMenu && !empty($fs['skm_link'])) ? '_blank' : ($nav['target'] ?? '_self');
-                        $isActiveNav = request()->is('konsultasi*') && str_contains($nav['url'] ?? '', 'konsultasi');
+                        $navHref     = $nav['url'] ?? '#';
+                        $navTarget   = $nav['target'] ?? '_self';
+                        $isActiveNav = request()->is('konsultasi*') && str_contains($navHref, 'konsultasi');
                     @endphp
                     <a class="px-3 py-2 rounded-md transition-colors {{ $isActiveNav ? 'text-[#123B63] font-semibold bg-[#F4F7FA]' : 'hover:text-[#1E5B91] hover:bg-[#F4F7FA]' }}"
                        href="{{ $navHref }}"
@@ -130,9 +129,8 @@
         @foreach($navMenus as $nav)
             @if(!empty($nav['is_active']))
                 @php
-                    $isSkmMenu = strtolower(trim($nav['label'] ?? '')) === 'skm';
-                    $navHref   = ($isSkmMenu && !empty($fs['skm_link'])) ? $fs['skm_link'] : ($nav['url'] ?? '#');
-                    $navTarget = ($isSkmMenu && !empty($fs['skm_link'])) ? '_blank' : ($nav['target'] ?? '_self');
+                    $navHref   = $nav['url'] ?? '#';
+                    $navTarget = $nav['target'] ?? '_self';
                 @endphp
                 <a href="{{ $navHref }}" target="{{ $navTarget }}" @if($navTarget === '_blank') rel="noopener noreferrer" @endif onclick="document.getElementById('mobile-nav-menu').classList.add('hidden')" class="block px-3 py-2.5 rounded-md hover:bg-[#F4F7FA] hover:text-[#123B63]">{{ $nav['label'] }}</a>
             @endif

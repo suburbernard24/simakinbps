@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminPublikasiController;
 use App\Http\Controllers\AlokasiController;
 use App\Http\Controllers\AlokasiMitraController;
 use App\Http\Controllers\AntrianController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\MitraController;
 use App\Http\Controllers\PengaduanController;
 use App\Http\Controllers\PenilaianMitraController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublikasiTabelController;
 use App\Http\Controllers\SuratController;
 use App\Http\Controllers\SuratMasterController;
 use App\Http\Controllers\BpsApiController;
@@ -36,8 +38,14 @@ Route::get('/publikasi', function () {
     return view('frontend.publikasi');
 })->name('publikasi');
 
+Route::get('/publikasi/tabel/{kategori?}', [PublikasiTabelController::class, 'show'])->name('publikasi.tabel');
+
 Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan');
 Route::post('/pengaduan', [PengaduanController::class, 'store'])->name('pengaduan.store');
+
+Route::get('/skm', function () {
+    return view('frontend.skm');
+})->name('skm');
 
 Route::get('/antrian', [AntrianController::class, 'index'])->name('antrian');
 Route::prefix('antrian')->name('antrian.')->group(function () {
@@ -142,6 +150,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/konsultasi/{id}/jawab', [KonsultasiController::class, 'adminAnswer'])->whereNumber('id')->name('konsultasi.answer');
         Route::post('/konsultasi/{id}/toggle-publish', [KonsultasiController::class, 'adminTogglePublish'])->whereNumber('id')->name('konsultasi.toggle_publish');
         Route::delete('/konsultasi/{id}', [KonsultasiController::class, 'adminDestroy'])->whereNumber('id')->name('konsultasi.destroy');
+
+        // Katalog Publikasi & Tabel Dinamis Admin
+        Route::get('/publikasi', [AdminPublikasiController::class, 'index'])->name('publikasi.index');
+        Route::post('/publikasi', [AdminPublikasiController::class, 'storePublikasi'])->name('publikasi.store');
+        Route::post('/publikasi/{id}/update', [AdminPublikasiController::class, 'updatePublikasi'])->whereNumber('id')->name('publikasi.update');
+        Route::delete('/publikasi/{id}', [AdminPublikasiController::class, 'destroyPublikasi'])->whereNumber('id')->name('publikasi.destroy');
+        Route::post('/publikasi/tabel', [AdminPublikasiController::class, 'storeTabel'])->name('publikasi.tabel.store');
+        Route::post('/publikasi/tabel/{id}/update', [AdminPublikasiController::class, 'updateTabel'])->whereNumber('id')->name('publikasi.tabel.update');
+        Route::delete('/publikasi/tabel/{id}', [AdminPublikasiController::class, 'destroyTabel'])->whereNumber('id')->name('publikasi.tabel.destroy');
 
         // Galeri Foto Frontend
         Route::post('/frontend/galeri', [AdminController::class, 'galeriStore'])->name('frontend.galeri.store');

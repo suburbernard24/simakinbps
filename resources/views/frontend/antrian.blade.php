@@ -149,10 +149,9 @@
             @foreach($navMenus as $nav)
                 @if(!empty($nav['is_active']))
                     @php
-                        $isSkmMenu   = strtolower(trim($nav['label'] ?? '')) === 'skm';
-                        $navHref     = ($isSkmMenu && !empty($fs['skm_link'])) ? $fs['skm_link'] : ($nav['url'] ?? '#');
-                        $navTarget   = ($isSkmMenu && !empty($fs['skm_link'])) ? '_blank' : ($nav['target'] ?? '_self');
-                        $isActiveNav = request()->is('antrian') && str_contains($nav['url'] ?? '', 'antrian');
+                        $navHref     = $nav['url'] ?? '#';
+                        $navTarget   = $nav['target'] ?? '_self';
+                        $isActiveNav = request()->is('antrian') && str_contains($navHref, 'antrian');
                     @endphp
                     <a class="px-3 py-2 rounded-md transition-colors {{ $isActiveNav ? 'text-[#123B63] font-semibold bg-[#F4F7FA]' : 'hover:text-[#1E5B91] hover:bg-[#F4F7FA]' }}"
                        href="{{ $navHref }}"
@@ -185,9 +184,8 @@
         @foreach($navMenus as $nav)
             @if(!empty($nav['is_active']))
                 @php
-                    $isSkmMenu = strtolower(trim($nav['label'] ?? '')) === 'skm';
-                    $navHref   = ($isSkmMenu && !empty($fs['skm_link'])) ? $fs['skm_link'] : ($nav['url'] ?? '#');
-                    $navTarget = ($isSkmMenu && !empty($fs['skm_link'])) ? '_blank' : ($nav['target'] ?? '_self');
+                    $navHref   = $nav['url'] ?? '#';
+                    $navTarget = $nav['target'] ?? '_self';
                 @endphp
                 <a class="block px-3 py-2.5 text-sm font-medium text-slate-700 hover:text-[#1E5B91] hover:bg-[#F4F7FA] rounded-md transition-colors"
                    href="{{ $navHref }}"

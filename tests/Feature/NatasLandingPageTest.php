@@ -117,4 +117,27 @@ class NatasLandingPageTest extends TestCase
         $response->assertSee('scrollIndicatorCarousel(-1)', false);
         $response->assertSee('indicator-carousel');
     }
+
+    public function test_skm_page_renders_explanation_and_link(): void
+    {
+        $response = $this->get('/skm');
+        $response->assertStatus(200);
+        $response->assertSee('Survei Kepuasan Masyarakat (SKM)');
+        $response->assertSee('9 Unsur Penilaian Survei Kepuasan Masyarakat');
+        $response->assertSee('PermenPANRB Nomor 14 Tahun 2017');
+    }
+
+    public function test_publikasi_tabel_page_renders_matching_tables(): void
+    {
+        $response = $this->get('/publikasi/tabel/dda');
+        $response->assertStatus(200);
+        $response->assertSee('Daftar Tabel Dinamis');
+        $response->assertSee('Kabupaten Manggarai Dalam Angka 2024');
+        $response->assertSee('Sudah Muncul');
+        $response->assertSee('Belum Muncul');
+        $response->assertSee('Buka Tabel');
+
+        $this->get('/publikasi/tabel/statda')->assertStatus(200)->assertSee('Statistik Daerah Kabupaten Manggarai 2024');
+        $this->get('/publikasi/tabel/pdrb')->assertStatus(200)->assertSee('PDRB Kabupaten Manggarai Menurut Lapangan Usaha 2019-2023');
+    }
 }
