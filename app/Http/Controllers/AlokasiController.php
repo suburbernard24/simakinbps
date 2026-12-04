@@ -69,10 +69,7 @@ class AlokasiController extends Controller
         $item = AlokasiPekerjaan::where('created_by', $user->id)->findOrFail($id);
 
         $pegawais = User::with('tim')->where('is_active', true)
-            ->where(function ($q) use ($user) {
-                $q->where('id', $user->id)
-                  ->orWhere('role', 'pegawai');
-            })
+            ->whereNotIn('role', ['admin', 'kepala_bps'])
             ->orderBy('name')
             ->get();
 
@@ -448,10 +445,7 @@ class AlokasiController extends Controller
         $pegawais = collect();
         if ($user->isKetuaTim()) {
             $pegawais = User::with('tim')->where('is_active', true)
-                ->where(function ($q) use ($user) {
-                    $q->where('id', $user->id)
-                      ->orWhere('role', 'pegawai');
-                })
+                ->whereNotIn('role', ['admin', 'kepala_bps'])
                 ->orderBy('name')
                 ->get();
         }
