@@ -70,17 +70,7 @@
     </div>
 
     <!-- SUMMARY METRICS CARDS -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-
-        <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Total Target</span>
-            <p class="text-2xl font-black text-slate-900 mt-2">{{ $totalTarget }}</p>
-        </div>
-
-        <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Total Realisasi</span>
-            <p class="text-2xl font-black text-emerald-600 mt-2">{{ $totalRealisasi }}</p>
-        </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
 
         <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
             <span class="text-[10px] font-extrabold uppercase text-slate-400">% Kuantitas</span>
