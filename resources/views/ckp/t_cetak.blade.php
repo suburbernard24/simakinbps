@@ -335,9 +335,19 @@
             </div>
 
             <div class="signature-box">
-                <p>Ruteng, 01 {{ $daftarBulan[$bulan] }} {{ $tahun }}</p>
+                <p>Ruteng, {{ $tanggalCetakTarget ?? '05' }} {{ $bulanCetakTarget ?? $daftarBulan[$bulan] }} {{ $tahunCetakTarget ?? $tahun }}</p>
                 <p>Pejabat Penilai,</p>
-                <div class="signature-space"></div>
+                @if(!empty($qrDataUri))
+                    <div style="margin: 6px auto;">
+                        <img src="{{ $qrDataUri }}" alt="QR Code Verifikasi CKP-T" style="width: 82px; height: 82px; display: block; margin: 0 auto;">
+                    </div>
+                @elseif(!empty($isPreview))
+                    <div style="height: 70px; display:flex; align-items:center; justify-content:center; border:1px dashed #cbd5e1; margin:6px 0; font-size:8pt; color:#64748b;">
+                        [Preview Pemeriksaan — Belum Disetujui]
+                    </div>
+                @else
+                    <div class="signature-space"></div>
+                @endif
                 <p style="font-weight: 700; text-decoration: underline;">{{ $kepala->name }}</p>
                 <p>NIP. {{ $kepala->nip ?? '-' }}</p>
             </div>

@@ -140,7 +140,7 @@ class KonsultasiController extends Controller
     public function adminIndex(Request $request)
     {
         $status = $request->query('status', 'all');
-        $query  = KonsultasiQuestion::with('answers')->orderBy('is_resolved')->orderByDesc('created_at');
+        $query  = KonsultasiQuestion::with('answers');
 
         if ($status === 'pending') {
             $query->where('is_resolved', false);
@@ -148,12 +148,44 @@ class KonsultasiController extends Controller
             $query->where('is_resolved', true);
         }
 
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('judul', 'like', "%{$s}%")
+                  ->orWhere('isi', 'like', "%{$s}%")
+                  ->orWhere('penanya_nama', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('kategori')) {
+            $query->where('kategori', $request->kategori);
+        }
+        if ($request->filled('published')) {
+            $query->where('is_published', $request->published === '1');
+        }
+
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
+
+        match ($sortBy) {
+            'judul'     => $query->orderBy('judul', $sortDir),
+            'penanya'   => $query->orderBy('penanya_nama', $sortDir),
+            'status'    => $query->orderBy('is_resolved', $sortDir),
+            'published' => $query->orderBy('is_published', $sortDir),
+            default     => $query->orderBy('is_resolved')->orderByDesc('created_at'),
+        };
+
         $questions = $query->paginate(15)->withQueryString();
 
         return view('admin.konsultasi.index', [
-            'questions' => $questions,
-            'status'    => $status,
-            'stats'     => [
+            'questions'    => $questions,
+            'status'       => $status,
+            'kategoriList' => self::KATEGORI_LIST,
+            'sortBy'       => $sortBy,
+            'sortDir'      => $sortDir,
+            'stats'        => [
                 'total'    => KonsultasiQuestion::count(),
                 'pending'  => KonsultasiQuestion::where('is_resolved', false)->count(),
                 'resolved' => KonsultasiQuestion::where('is_resolved', true)->count(),

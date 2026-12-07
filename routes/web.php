@@ -6,6 +6,7 @@ use App\Http\Controllers\AlokasiController;
 use App\Http\Controllers\AlokasiMitraController;
 use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CkpApprovalController;
 use App\Http\Controllers\CkpController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HonorMitraController;
@@ -39,6 +40,9 @@ Route::get('/publikasi', function () {
 })->name('publikasi');
 
 Route::get('/publikasi/tabel/{kategori?}', [PublikasiTabelController::class, 'show'])->name('publikasi.tabel');
+
+// Verifikasi QR Code CKP Digital Publik (Tanpa Login)
+Route::get('/verifikasi-ckp/{token}', [CkpApprovalController::class, 'verify'])->name('ckp.verify');
 
 Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan');
 Route::post('/pengaduan', [PengaduanController::class, 'store'])->name('pengaduan.store');
@@ -279,6 +283,16 @@ Route::middleware('auth')->group(function () {
         // Dokumen Cetak Resmi BPS
         Route::get('/cetak/realisasi/{tahun}/{bulan}', [CkpController::class, 'ckp_cetak'])->name('cetak');
         Route::get('/cetak/target/{tahun}/{bulan}', [CkpController::class, 'ckp_t_cetak'])->name('t_cetak');
+
+        // Approval CKP Digital (Pengajuan oleh Pegawai/Ketua Tim & Persetujuan Kepala BPS)
+        Route::post('/ajukan-persetujuan', [CkpApprovalController::class, 'submit'])->name('approval.submit');
+        Route::middleware('role:kepala_bps')->group(function () {
+            Route::get('/persetujuan', [CkpApprovalController::class, 'index'])->name('approval.index');
+            Route::post('/persetujuan/{id}/approve', [CkpApprovalController::class, 'approve'])->whereNumber('id')->name('approval.approve');
+            Route::post('/persetujuan/{id}/kembalikan', [CkpApprovalController::class, 'returnForRevision'])->whereNumber('id')->name('approval.return');
+            Route::get('/rekap-disetujui', [CkpApprovalController::class, 'rekap'])->name('approval.rekap');
+            Route::delete('/rekap-disetujui/{id}', [CkpApprovalController::class, 'destroy'])->whereNumber('id')->name('approval.destroy');
+        });
 
         // Monitoring Pegawai
         Route::get('/monitoring', [CkpController::class, 'ckp_user'])->name('monitoring');

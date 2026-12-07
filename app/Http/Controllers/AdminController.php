@@ -90,38 +90,96 @@ class AdminController extends Controller
 
     public function pegawaiIndex(Request $request)
     {
-        $query = User::with('tim');
+        $query = User::query()
+            ->select('users.*')
+            ->leftJoin('teams', 'teams.id', '=', 'users.tim_id')
+            ->with('tim');
 
         // Role selain Admin tidak boleh melihat akun Administrator
         if (!auth()->user()->isAdmin()) {
-            $query->where('role', '!=', 'admin');
+            $query->where('users.role', '!=', 'admin');
         }
 
         if ($request->filled('role')) {
-            $query->where('role', $request->role);
+            $query->where('users.role', $request->role);
         }
 
         if ($request->filled('tim_id')) {
-            $query->where('tim_id', $request->tim_id);
+            $query->where('users.tim_id', $request->tim_id);
+        }
+
+        if ($request->filled('nip')) {
+            $nip = trim((string) $request->nip);
+            $query->where('users.nip', 'like', "%{$nip}%");
+        }
+
+        if ($request->filled('jabatan')) {
+            $query->where('users.jabatan', $request->jabatan);
+        }
+
+        if ($request->filled('pendidikan')) {
+            $query->where('users.pendidikan_terakhir', $request->pendidikan);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('users.is_active', $request->status === 'aktif');
         }
 
         if ($request->filled('search')) {
             $s = $request->search;
             $query->where(function ($q) use ($s) {
-                $q->where('name', 'like', "%{$s}%")
-                  ->orWhere('nip', 'like', "%{$s}%")
-                  ->orWhere('username', 'like', "%{$s}%")
-                  ->orWhere('email', 'like', "%{$s}%")
-                  ->orWhere('no_hp', 'like', "%{$s}%")
-                  ->orWhere('no_whatsapp', 'like', "%{$s}%")
-                  ->orWhere('jabatan', 'like', "%{$s}%");
+                $q->where('users.name', 'like', "%{$s}%")
+                  ->orWhere('users.nip', 'like', "%{$s}%")
+                  ->orWhere('users.username', 'like', "%{$s}%")
+                  ->orWhere('users.email', 'like', "%{$s}%")
+                  ->orWhere('users.no_hp', 'like', "%{$s}%")
+                  ->orWhere('users.no_whatsapp', 'like', "%{$s}%")
+                  ->orWhere('users.jabatan', 'like', "%{$s}%");
             });
         }
 
-        $pegawais = $query->orderBy('name')->paginate(15);
-        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
 
-        return view('admin.pegawai.index', compact('pegawais', 'teams'));
+        switch ($sortBy) {
+            case 'name':
+                $query->orderBy('users.name', $sortDir);
+                break;
+            case 'nip':
+                $query->orderByRaw("COALESCE(users.nip, '') {$sortDir}");
+                break;
+            case 'role':
+                $query->orderByRaw("CASE users.role WHEN 'admin' THEN 0 WHEN 'kepala_bps' THEN 1 WHEN 'ketua_tim' THEN 2 ELSE 3 END {$sortDir}");
+                break;
+            case 'tim_kerja':
+                $query->orderByRaw("COALESCE(teams.nama_tim, '') {$sortDir}");
+                break;
+            case 'pendidikan':
+                $query->orderByRaw("COALESCE(users.pendidikan_terakhir, '') {$sortDir}");
+                break;
+            case 'rekening':
+                $query->orderByRaw("COALESCE(users.nomor_rekening, '') {$sortDir}");
+                break;
+            case 'kendaraan':
+                $query->orderByRaw("COALESCE(users.jenis_kendaraan, '') {$sortDir}");
+                break;
+            case 'status':
+                $query->orderBy('users.is_active', $sortDir);
+                break;
+            default:
+                $query->orderBy('users.name');
+                break;
+        }
+
+        $pegawais = $query->paginate(15)->withQueryString();
+        $teams = Team::where('is_active', true)->orderBy('nama_tim')->get();
+        $jabatans = User::whereNotNull('jabatan')->where('jabatan', '!=', '')->distinct()->orderBy('jabatan')->pluck('jabatan');
+        $pendidikans = User::whereNotNull('pendidikan_terakhir')->where('pendidikan_terakhir', '!=', '')->distinct()->orderBy('pendidikan_terakhir')->pluck('pendidikan_terakhir');
+
+        return view('admin.pegawai.index', compact('pegawais', 'teams', 'jabatans', 'pendidikans', 'sortBy', 'sortDir'));
     }
 
     public function pegawaiCreate()
@@ -2717,12 +2775,46 @@ class AdminController extends Controller
     // PENGUMUMAN BACKEND
     // =========================================================================
 
-    public function pengumumanIndex()
+    public function pengumumanIndex(Request $request)
     {
-        $pengumumans = \App\Models\Pengumuman::with('creator')
-            ->orderByDesc('created_at')
-            ->paginate(15);
-        return view('admin.pengumuman.index', compact('pengumumans'));
+        $query = \App\Models\Pengumuman::with('creator');
+
+        if ($request->filled('search')) {
+            $s = trim((string) $request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('judul', 'like', "%{$s}%")->orWhere('isi', 'like', "%{$s}%");
+            });
+        }
+        if ($request->filled('tipe')) {
+            $query->where('tipe', $request->tipe);
+        }
+        if ($request->filled('status')) {
+            $query->where('is_active', $request->status === 'aktif');
+        }
+        if ($request->filled('start_date')) {
+            $query->whereDate('created_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('created_at', '<=', $request->end_date);
+        }
+
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
+
+        match ($sortBy) {
+            'judul'      => $query->orderBy('judul', $sortDir),
+            'tipe'       => $query->orderBy('tipe', $sortDir),
+            'status'     => $query->orderBy('is_active', $sortDir),
+            'periode'    => $query->orderBy('tanggal_mulai', $sortDir),
+            'created_at' => $query->orderBy('created_at', $sortDir),
+            default      => $query->orderByDesc('created_at'),
+        };
+
+        $pengumumans = $query->paginate(15)->withQueryString();
+        return view('admin.pengumuman.index', compact('pengumumans', 'sortBy', 'sortDir'));
     }
 
     public function pengumumanStore(\Illuminate\Http\Request $request)

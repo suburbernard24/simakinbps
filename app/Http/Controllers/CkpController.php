@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\AlokasiPekerjaan;
+use App\Models\CkpApproval;
 use App\Models\HariKerjaAktif;
+use App\Models\HariKerjaKalender;
 use App\Models\Team;
 use App\Models\TeamMembership;
 use App\Models\User;
+use App\Services\CkpApprovalService;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -75,11 +78,31 @@ class CkpController extends Controller
         $countBelumDinilai = $kinerja['items']->where('status_penilaian', 'belum_dinilai')->count();
         $countSudahDinilai = $kinerja['items']->where('status_penilaian', 'sudah_dinilai')->count();
 
+        $approvalBulan = $currentMonth ?: Carbon::now()->month;
+        $approvalTarget = CkpApproval::with('logs.actor')
+            ->where('user_id', $user->id)
+            ->where('jenis_dokumen', CkpApproval::JENIS_CKP_T)
+            ->where('tahun', $currentYear)
+            ->where('bulan', $approvalBulan)
+            ->first();
+        $approvalRealisasi = CkpApproval::with('logs.actor')
+            ->where('user_id', $user->id)
+            ->where('jenis_dokumen', CkpApproval::JENIS_CKP_R)
+            ->where('tahun', $currentYear)
+            ->where('bulan', $approvalBulan)
+            ->first();
+
+        $approvalTarget = CkpApprovalService::syncValidity($approvalTarget);
+        $approvalRealisasi = CkpApprovalService::syncValidity($approvalRealisasi);
+
         return view('ckp.index', compact(
             'ckp',
             'ckp_tambahan',
             'currentYear',
             'currentMonth',
+            'approvalBulan',
+            'approvalTarget',
+            'approvalRealisasi',
             'totalTarget',
             'totalRealisasi',
             'avgPersentaseKuantitas',
@@ -610,69 +633,164 @@ class CkpController extends Controller
 
     public function ckp_cetak($tahun, $bulan, Request $request)
     {
-        $tahun = (int) $tahun;
-        $bulan = (int) $bulan;
-        if ($bulan < 1 || $bulan > 12) {
-            $bulan = Carbon::now()->month;
+        $prepared = $this->prepareOfficialDocument((int) $tahun, (int) $bulan, $request, CkpApproval::JENIS_CKP_R);
+        if ($prepared instanceof \Illuminate\Http\RedirectResponse) {
+            return $prepared;
         }
-        $userId = $request->input('user_id', Auth::id());
-        $user = User::findOrFail($userId);
 
-        $kinerja = KinerjaService::hitungKinerjaPegawai($user->id, $tahun, $bulan);
-        $ckp = $kinerja['utama'];
-        $ckp_tambahan = $kinerja['tambahan'];
-        $kepala = User::getKepala() ?? $user;
-
-        $totalTarget = $kinerja['total_target'];
-        $totalRealisasi = $kinerja['total_realisasi'];
-        $avgPersentaseKuantitas = $kinerja['avg_kuantitas'];
-        $avgKualitas = $kinerja['avg_kualitas'];
-        $avgNilaiCkp = $kinerja['nilai_ckp'];
-
-        $daftarBulan = $this->getDaftarBulan();
-
-        return view('ckp.cetak', compact(
-            'user',
-            'kepala',
-            'tahun',
-            'bulan',
-            'ckp',
-            'ckp_tambahan',
-            'totalTarget',
-            'totalRealisasi',
-            'avgPersentaseKuantitas',
-            'avgKualitas',
-            'avgNilaiCkp',
-            'daftarBulan'
-        ));
+        return view('ckp.cetak', $prepared);
     }
 
     public function ckp_t_cetak($tahun, $bulan, Request $request)
     {
-        $tahun = (int) $tahun;
-        $bulan = (int) $bulan;
+        $prepared = $this->prepareOfficialDocument((int) $tahun, (int) $bulan, $request, CkpApproval::JENIS_CKP_T);
+        if ($prepared instanceof \Illuminate\Http\RedirectResponse) {
+            return $prepared;
+        }
+
+        $resolvedDate = static::resolveTanggalCetakTarget($prepared['tahun'], $prepared['bulan']);
+        $prepared['tanggalCetakTarget'] = $resolvedDate->format('d');
+        $prepared['bulanCetakTarget'] = $prepared['daftarBulan'][$resolvedDate->month] ?? $resolvedDate->month;
+        $prepared['tahunCetakTarget'] = $resolvedDate->year;
+
+        return view('ckp.t_cetak', $prepared);
+    }
+
+    /**
+     * Tentukan tanggal cetak CKP-T: tanggal 5, atau mundur ke hari kerja sebelumnya
+     * jika tanggal 5 jatuh pada akhir pekan (Sabtu/Minggu) atau tanggal merah.
+     */
+    public static function resolveTanggalCetakTarget(int $tahun, int $bulan): Carbon
+    {
+        $date = Carbon::create($tahun, $bulan, 5);
+        for ($i = 0; $i < 15; $i++) {
+            $override = HariKerjaKalender::whereDate('tanggal', $date->toDateString())->first();
+            if ($override) {
+                if ($override->status_hari === 'kerja_khusus' || $override->status_hari === 'kerja') {
+                    return $date;
+                }
+                if ($override->status_hari === 'libur') {
+                    $date->subDay();
+                    continue;
+                }
+            }
+
+            if ($date->isWeekend()) {
+                $date->subDay();
+                continue;
+            }
+
+            return $date;
+        }
+
+        return $date;
+    }
+
+    private function prepareOfficialDocument(int $tahun, int $bulan, Request $request, string $jenisDokumen)
+    {
         if ($bulan < 1 || $bulan > 12) {
             $bulan = Carbon::now()->month;
         }
-        $userId = $request->input('user_id', Auth::id());
+
+        $actor = Auth::user();
+        $userId = (int) $request->input('user_id', $actor->id);
         $user = User::findOrFail($userId);
 
-        $kinerja = KinerjaService::hitungKinerjaPegawai($user->id, $tahun, $bulan);
-        $ckp = $kinerja['utama'];
-        $ckp_tambahan = $kinerja['tambahan'];
-        $kepala = User::getKepala() ?? $user;
+        if (!$actor->isKepala() && $actor->id !== $user->id) {
+            abort(403, 'Anda tidak berwenang mencetak dokumen CKP pegawai ini.');
+        }
+
+        $approval = CkpApproval::where('user_id', $user->id)
+            ->where('jenis_dokumen', $jenisDokumen)
+            ->where('tahun', $tahun)
+            ->where('bulan', $bulan)
+            ->first();
+        $approval = CkpApprovalService::syncValidity($approval);
 
         $daftarBulan = $this->getDaftarBulan();
+        $kepala = User::getKepala() ?? $user;
 
-        return view('ckp.t_cetak', compact(
-            'user',
-            'kepala',
-            'tahun',
-            'bulan',
-            'ckp',
-            'ckp_tambahan',
-            'daftarBulan'
-        ));
+        if ($approval && $approval->isPrintable() && !empty($approval->snapshot_payload)) {
+            $snap = $approval->snapshot_payload;
+            $toObjects = fn ($arr) => collect($arr)->map(function ($row) {
+                $row['uraian_kegiatan'] = $row['nama_kegiatan'] ?? '';
+                return (object) $row;
+            });
+
+            $ckp = $toObjects($snap['utama'] ?? []);
+            $ckp_tambahan = $toObjects($snap['tambahan'] ?? []);
+            $totalTarget = (float) ($snap['total_target'] ?? 0);
+            $totalRealisasi = (float) ($snap['total_realisasi'] ?? 0);
+            $avgPersentaseKuantitas = (float) ($snap['avg_persentase_kuantitas'] ?? 0);
+            $avgKualitas = (float) ($snap['avg_kualitas'] ?? 0);
+            $avgNilaiCkp = (float) ($snap['avg_nilai_ckp'] ?? 0);
+
+            if ($approval->approver_name) {
+                $kepala = clone $kepala;
+                $kepala->name = $approval->approver_name;
+                $kepala->nip = $approval->approver_nip ?? $kepala->nip;
+            }
+
+            $qrDataUri = CkpApprovalService::makeQrDataUri(route('ckp.verify', $approval->verification_token));
+            $isPreview = false;
+
+            return compact(
+                'user',
+                'kepala',
+                'tahun',
+                'bulan',
+                'ckp',
+                'ckp_tambahan',
+                'totalTarget',
+                'totalRealisasi',
+                'avgPersentaseKuantitas',
+                'avgKualitas',
+                'avgNilaiCkp',
+                'daftarBulan',
+                'approval',
+                'qrDataUri',
+                'isPreview'
+            );
+        }
+
+        // Kepala BPS diizinkan melihat preview pemeriksaan sebelum melakukan Approve
+        if ($actor->isKepala() && $request->boolean('preview')) {
+            $kinerja = KinerjaService::hitungKinerjaPegawai($user->id, $tahun, $bulan);
+            $ckp = $kinerja['utama'];
+            $ckp_tambahan = $kinerja['tambahan'];
+            $totalTarget = $kinerja['total_target'];
+            $totalRealisasi = $kinerja['total_realisasi'];
+            $avgPersentaseKuantitas = $kinerja['avg_kuantitas'];
+            $avgKualitas = $kinerja['avg_kualitas'];
+            $avgNilaiCkp = $kinerja['nilai_ckp'];
+            $qrDataUri = null;
+            $isPreview = true;
+
+            return compact(
+                'user',
+                'kepala',
+                'tahun',
+                'bulan',
+                'ckp',
+                'ckp_tambahan',
+                'totalTarget',
+                'totalRealisasi',
+                'avgPersentaseKuantitas',
+                'avgKualitas',
+                'avgNilaiCkp',
+                'daftarBulan',
+                'approval',
+                'qrDataUri',
+                'isPreview'
+            );
+        }
+
+        $namaBulan = $daftarBulan[$bulan] ?? $bulan;
+        $pesan = ($approval && $approval->status === CkpApproval::STATUS_TIDAK_BERLAKU)
+            ? "Persetujuan {$jenisDokumen} periode {$namaBulan} {$tahun} sudah tidak berlaku karena ada perubahan data CKP. Silakan ajukan persetujuan ulang."
+            : "Dokumen {$jenisDokumen} periode {$namaBulan} {$tahun} belum disetujui Kepala BPS sehingga belum dapat dicetak.";
+
+        return redirect()->route('ckp.index', ['tahun' => $tahun, 'bulan' => $bulan])->with('error', $pesan);
     }
 
     public function ckp_user(Request $request)

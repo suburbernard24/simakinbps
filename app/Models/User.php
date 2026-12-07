@@ -259,8 +259,8 @@ class User extends Authenticatable
             return true;
         }
 
-        // Boleh mengalokasikan ke anggota tim aktif (role = pegawai) dari tim manapun
-        if ($target->is_active && $target->role === 'pegawai') {
+        // Boleh mengalokasikan ke anggota tim aktif maupun Ketua Tim lain yang aktif
+        if ($target->is_active && ($target->role === 'pegawai' || $target->role === 'anggota_tim' || $target->isKetuaTim())) {
             return true;
         }
 

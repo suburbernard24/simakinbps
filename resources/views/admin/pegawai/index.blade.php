@@ -173,7 +173,7 @@
                 <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Cari
             </button>
 
-            @if(request()->hasAny(['search', 'role', 'tim_id']))
+            @if(request()->hasAny(['search', 'role', 'tim_id', 'nip', 'jabatan', 'pendidikan', 'status', 'sort_by']))
                 <a href="{{ route('admin.pegawai.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold hover:bg-slate-200 transition">
                     Reset
                 </a>
@@ -187,14 +187,14 @@
             <table class="w-full min-w-[1200px] text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
-                        <th class="py-3.5 px-4 min-w-[240px]">Pegawai</th>
-                        <th class="py-3.5 px-4 min-w-[150px]">NIP & Jabatan</th>
-                        <th class="py-3.5 px-4 min-w-[110px]">Role</th>
-                        <th class="py-3.5 px-4 min-w-[130px]">Tim Kerja</th>
-                        <th class="py-3.5 px-4 min-w-[110px]">Pendidikan Terakhir</th>
-                        <th class="py-3.5 px-4 min-w-[190px]">Data Rekening</th>
-                        <th class="py-3.5 px-4 min-w-[130px]">Keterangan Kendaraan</th>
-                        <th class="py-3.5 px-4 text-center min-w-[85px]">Status</th>
+                        <x-server-th label="Pegawai" sortKey="name" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari nama..." class="min-w-[240px]" />
+                        <x-server-th label="NIP & Jabatan" sortKey="nip" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="nip" filterType="text" filterPlaceholder="Cari NIP..." class="min-w-[150px]" />
+                        <x-server-th label="Role" sortKey="role" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="role" filterType="select" :filterOptions="Auth::user()->isAdmin() ? ['admin' => 'Administrator', 'kepala_bps' => 'Kepala BPS', 'ketua_tim' => 'Ketua Tim', 'pegawai' => 'Anggota Tim'] : ['kepala_bps' => 'Kepala BPS', 'ketua_tim' => 'Ketua Tim', 'pegawai' => 'Anggota Tim']" class="min-w-[110px]" />
+                        <x-server-th label="Tim Kerja" sortKey="tim_kerja" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="tim_id" filterType="select" :filterOptions="$teams->pluck('nama_tim', 'id')->toArray()" class="min-w-[130px]" />
+                        <x-server-th label="Pendidikan Terakhir" sortKey="pendidikan" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="pendidikan" filterType="select" :filterOptions="($pendidikans ?? collect())->mapWithKeys(fn($p) => [$p => $p])->toArray()" class="min-w-[110px]" />
+                        <x-server-th label="Data Rekening" sortKey="rekening" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" class="min-w-[190px]" />
+                        <x-server-th label="Keterangan Kendaraan" sortKey="kendaraan" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" class="min-w-[130px]" />
+                        <x-server-th label="Status" sortKey="status" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="status" filterType="select" :filterOptions="['aktif' => 'Aktif', 'nonaktif' => 'Nonaktif']" align="center" class="min-w-[85px]" />
                         @if(Auth::user()->isAdmin())
                         <th class="py-3.5 px-4 text-center min-w-[85px]">Aksi</th>
                         @endif

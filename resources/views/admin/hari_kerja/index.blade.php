@@ -276,7 +276,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-slate-600">
+                <table data-simakin-table class="w-full text-left text-xs text-slate-600">
                     <thead class="bg-slate-50 border-b border-slate-200/80 text-[10px] uppercase font-extrabold text-slate-500 tracking-wider">
                         <tr>
                             <th class="py-3 px-4">Tanggal</th>
@@ -351,7 +351,7 @@
             </div>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600">
+            <table data-simakin-table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-extrabold uppercase text-slate-500 tracking-wider">
                     <tr>
                         <th class="py-3 px-4">No</th>

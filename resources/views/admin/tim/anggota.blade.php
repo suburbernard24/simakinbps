@@ -66,7 +66,7 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse text-xs">
+                <table data-simakin-table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-slate-50/75 border-b border-slate-100 text-slate-500 font-extrabold uppercase tracking-wider text-[11px]">
                             <th class="py-3.5 px-6">No</th>

@@ -116,13 +116,37 @@ class MitraController extends Controller
             });
         }
 
+        if ($request->filled('posisi')) {
+            $query->where('posisi_default', $request->posisi);
+        }
+
+        if ($request->filled('kabupaten')) {
+            $kab = trim((string) $request->kabupaten);
+            $query->where('kabupaten', 'like', "%{$kab}%");
+        }
+
         if ($request->filled('status')) {
             $query->where('is_active', $request->status === '1');
         }
 
-        $mitras = $query->orderBy('nama')->paginate(15)->withQueryString();
+        $sortBy = $request->input('sort_by');
+        $sortDir = strtolower((string) $request->input('sort_direction', ''));
+        if (!in_array($sortDir, ['asc', 'desc'], true)) {
+            $sortBy = null;
+        }
 
-        return view('mitra.master', compact('mitras'));
+        match ($sortBy) {
+            'nama'      => $query->orderBy('nama', $sortDir),
+            'posisi'    => $query->orderBy('posisi_default', $sortDir),
+            'kontak'    => $query->orderBy('telepon', $sortDir),
+            'kabupaten' => $query->orderBy('kabupaten', $sortDir),
+            'status'    => $query->orderBy('is_active', $sortDir),
+            default     => $query->orderBy('nama'),
+        };
+
+        $mitras = $query->paginate(15)->withQueryString();
+
+        return view('mitra.master', compact('mitras', 'sortBy', 'sortDir'));
     }
 
     public function masterStore(Request $request)

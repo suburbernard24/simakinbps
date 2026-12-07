@@ -78,11 +78,11 @@
                 <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-[10px] uppercase font-black text-slate-400 tracking-wider">
                     <tr>
                         <th class="px-4 py-3.5 text-center w-12">No</th>
-                        <th class="px-4 py-3.5 min-w-[200px]">Identitas Mitra</th>
-                        <th class="px-4 py-3.5">Posisi Default</th>
-                        <th class="px-4 py-3.5">Kontak</th>
-                        <th class="px-4 py-3.5">Wilayah</th>
-                        <th class="px-4 py-3.5 text-center">Status</th>
+                        <x-server-th label="Identitas Mitra" sortKey="nama" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari nama / SOBAT ID..." class="min-w-[200px]" />
+                        <x-server-th label="Posisi Default" sortKey="posisi" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="posisi" filterType="select" :filterOptions="['PCL' => 'PCL', 'PML' => 'PML', 'Pengolah' => 'Pengolah']" />
+                        <x-server-th label="Kontak" sortKey="kontak" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" />
+                        <x-server-th label="Wilayah" sortKey="kabupaten" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="kabupaten" filterType="text" filterPlaceholder="Cari wilayah..." />
+                        <x-server-th label="Status" sortKey="status" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="status" filterType="select" :filterOptions="['1' => 'Aktif', '0' => 'Nonaktif']" align="center" />
                         <th class="px-4 py-3.5 text-center">Aksi</th>
                     </tr>
                 </thead>

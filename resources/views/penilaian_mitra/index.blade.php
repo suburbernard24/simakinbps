@@ -104,12 +104,10 @@
                 <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-[10px] uppercase font-black text-slate-400 tracking-wider">
                     <tr>
                         <th class="px-4 py-3.5 text-center w-12">No</th>
-                        <th class="px-4 py-3.5 min-w-[200px]">Mitra Statistik</th>
-                        <th class="px-4 py-3.5 min-w-[220px]">Survei &amp; Rincian Kegiatan</th>
-                        <th class="px-4 py-3.5">Posisi</th>
-                        <th class="px-4 py-3.5 min-w-[250px] bg-amber-50/40 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 border-l border-amber-100 dark:border-amber-900/50">
-                            Penilaian &amp; Ulasan Kinerja
-                        </th>
+                        <x-server-th label="Mitra Statistik" sortKey="mitra" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="search" filterType="text" filterPlaceholder="Cari mitra / kegiatan..." class="min-w-[200px]" />
+                        <x-server-th label="Survei & Rincian Kegiatan" sortKey="kegiatan" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterType="none" class="min-w-[220px]" />
+                        <x-server-th label="Posisi" sortKey="posisi" :currentSortBy="$sortBy ?? null" :currentSortDir="$sortDir ?? null" filterName="posisi" filterType="text" filterPlaceholder="Cari posisi..." />
+                        <x-server-th label="Penilaian & Ulasan Kinerja" filterName="status_penilaian" filterType="select" :filterOptions="['sudah' => 'Sudah Dinilai', 'belum' => 'Belum Dinilai']" class="min-w-[250px] bg-amber-50/40 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 border-l border-amber-100 dark:border-amber-900/50" />
                         @if(Auth::user()->canRateMitra())
                         <th class="px-4 py-3.5 text-center w-28">Aksi</th>
                         @endif

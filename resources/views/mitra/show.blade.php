@@ -197,7 +197,7 @@
 
                 {{-- TABEL HISTORI SURVEI (Dengan Kolom Baru Penilaian/Komentar) --}}
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+                    <table data-simakin-table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
                         <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-[10px] uppercase font-black text-slate-400 tracking-wider">
                             <tr>
                                 <th class="px-4 py-3.5 text-center w-10">No</th>

@@ -206,5 +206,28 @@ class AlokasiPekerjaan extends Model
                 }
             }
         });
+
+        static::saved(function ($task) {
+            $actor = auth()->user();
+            $tahun = $task->tahun ?: ($task->tanggal_mulai ? Carbon::parse($task->tanggal_mulai)->year : null);
+            $bulan = $task->bulan ?: ($task->tanggal_mulai ? Carbon::parse($task->tanggal_mulai)->month : null);
+
+            \App\Services\CkpApprovalService::invalidateIfChanged((int) $task->pegawai_id, $tahun, $bulan, 'Data CKP berubah karena pembaruan pekerjaan.', $actor);
+
+            $origPegawai = $task->getOriginal('pegawai_id');
+            $origTahun = $task->getOriginal('tahun');
+            $origBulan = $task->getOriginal('bulan');
+            if ($origPegawai && $origTahun && $origBulan && ($origPegawai != $task->pegawai_id || $origTahun != $tahun || $origBulan != $bulan)) {
+                \App\Services\CkpApprovalService::invalidateIfChanged((int) $origPegawai, (int) $origTahun, (int) $origBulan, 'Data CKP berubah karena pemindahan periode/pegawai pekerjaan.', $actor);
+            }
+        });
+
+        static::deleted(function ($task) {
+            $actor = auth()->user();
+            $tahun = $task->tahun ?: ($task->tanggal_mulai ? Carbon::parse($task->tanggal_mulai)->year : null);
+            $bulan = $task->bulan ?: ($task->tanggal_mulai ? Carbon::parse($task->tanggal_mulai)->month : null);
+
+            \App\Services\CkpApprovalService::invalidateIfChanged((int) $task->pegawai_id, $tahun, $bulan, 'Data CKP berubah karena penghapusan pekerjaan.', $actor);
+        });
     }
 }

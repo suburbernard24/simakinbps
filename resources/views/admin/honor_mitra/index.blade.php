@@ -437,7 +437,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-xs text-left">
+                <table data-simakin-table class="w-full text-xs text-left">
                     <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 font-bold uppercase text-[10px] tracking-wider border-b border-slate-100 dark:border-slate-800">
                         <tr>
                             <th class="px-5 py-3">Nama Kegiatan / Survei</th>

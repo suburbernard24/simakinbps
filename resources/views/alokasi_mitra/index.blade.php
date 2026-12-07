@@ -98,7 +98,7 @@
     {{-- Tabel Alokasi Mitra --}}
     <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-200/80 dark:border-slate-800 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300" id="alokasiMitraTable">
+            <table data-simakin-table class="w-full text-left text-xs text-slate-600 dark:text-slate-300" id="alokasiMitraTable">
                 <thead class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-100 dark:border-slate-800 text-[10px] uppercase font-black text-slate-400 tracking-wider">
                     <tr>
                         <th class="px-4 py-3.5 text-center w-12">No</th>
