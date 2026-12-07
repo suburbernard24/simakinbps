@@ -335,7 +335,7 @@
             </div>
 
             <div class="signature-box">
-                <p>Ruteng, 01 {{ $daftarBulan[$bulan] }} {{ $tahun }}</p>
+                <p>Ruteng, {{ $tanggalCetakTarget ?? '05' }} {{ $bulanCetakTarget ?? $daftarBulan[$bulan] }} {{ $tahunCetakTarget ?? $tahun }}</p>
                 <p>Pejabat Penilai,</p>
                 @if(!empty($qrDataUri))
                     <div style="margin: 6px auto;">

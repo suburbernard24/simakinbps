@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AlokasiPekerjaan;
 use App\Models\CkpApproval;
 use App\Models\HariKerjaAktif;
+use App\Models\HariKerjaKalender;
 use App\Models\Team;
 use App\Models\TeamMembership;
 use App\Models\User;
@@ -647,7 +648,42 @@ class CkpController extends Controller
             return $prepared;
         }
 
+        $resolvedDate = static::resolveTanggalCetakTarget($prepared['tahun'], $prepared['bulan']);
+        $prepared['tanggalCetakTarget'] = $resolvedDate->format('d');
+        $prepared['bulanCetakTarget'] = $prepared['daftarBulan'][$resolvedDate->month] ?? $resolvedDate->month;
+        $prepared['tahunCetakTarget'] = $resolvedDate->year;
+
         return view('ckp.t_cetak', $prepared);
+    }
+
+    /**
+     * Tentukan tanggal cetak CKP-T: tanggal 5, atau mundur ke hari kerja sebelumnya
+     * jika tanggal 5 jatuh pada akhir pekan (Sabtu/Minggu) atau tanggal merah.
+     */
+    public static function resolveTanggalCetakTarget(int $tahun, int $bulan): Carbon
+    {
+        $date = Carbon::create($tahun, $bulan, 5);
+        for ($i = 0; $i < 15; $i++) {
+            $override = HariKerjaKalender::whereDate('tanggal', $date->toDateString())->first();
+            if ($override) {
+                if ($override->status_hari === 'kerja_khusus' || $override->status_hari === 'kerja') {
+                    return $date;
+                }
+                if ($override->status_hari === 'libur') {
+                    $date->subDay();
+                    continue;
+                }
+            }
+
+            if ($date->isWeekend()) {
+                $date->subDay();
+                continue;
+            }
+
+            return $date;
+        }
+
+        return $date;
     }
 
     private function prepareOfficialDocument(int $tahun, int $bulan, Request $request, string $jenisDokumen)
