@@ -80,14 +80,14 @@
 
             <!-- 2. Tim: Berjalan -->
             <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Tim Berjalan</span>
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Total Pekerjaan Tim Berjalan</span>
                 <p class="text-2xl font-black text-amber-500 mt-2">{{ $pekerjaanBerjalan }}</p>
 
             </div>
 
             <!-- 3. Tim: Selesai -->
             <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Tim Selesai</span>
+                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Total Pekerjaan Tim Selesai</span>
                 <p class="text-2xl font-black text-emerald-600 mt-2">{{ $pekerjaanSelesai }}</p>
 
             </div>
