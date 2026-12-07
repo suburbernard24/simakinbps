@@ -10,7 +10,7 @@
     tabelAddSlug: '{{ request('slug', $publikasis->first()->slug ?? 'dda') }}',
     modalPubAdd: false,
     modalPubEdit: false,
-    pubEdit: { id: '', kategori: 'dda', katalog: '', judul: '', sub_judul: '', tanggal_rilis: '', deskripsi: '', daftar_tabel_label: '', urutan: 1, is_active: 1 },
+    pubEdit: { id: '', slug: '', kategori: 'dda', katalog: '', judul: '', sub_judul: '', tanggal_rilis: '', deskripsi: '', daftar_tabel_label: '', urutan: 1, is_active: 1 },
     modalTabelAdd: false,
     modalTabelEdit: false,
     tabelEdit: { id: '', publikasi_slug: 'dda', judul: '', halaman: '', sudah_muncul: 1, link_url: '', urutan: 1 }
@@ -109,6 +109,7 @@
                                     <button type="button"
                                         @click="pubEdit = {
                                             id: '{{ $p->id }}',
+                                            slug: '{{ addslashes($p->slug) }}',
                                             kategori: '{{ addslashes($p->kategori) }}',
                                             katalog: '{{ addslashes($p->katalog ?? '') }}',
                                             judul: '{{ addslashes($p->judul) }}',
@@ -296,7 +297,7 @@
 
     <!-- Modal Edit Publikasi -->
     <div x-show="modalPubEdit" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto" @click.outside="modalPubEdit = false">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto" @click.outside="modalPubEdit = false">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Publikasi</h3>
                 <button type="button" @click="modalPubEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
@@ -354,6 +355,71 @@
                     <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">Perbarui Publikasi</button>
                 </div>
             </form>
+
+            <!-- Kelola Tabel Dinamis Langsung di Dalam Edit Publikasi -->
+            <div class="pt-4 border-t border-slate-200 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h4 class="text-xs font-extrabold text-slate-900 uppercase">Daftar Tabel Dinamis Publikasi Ini</h4>
+                        <p class="text-[11px] text-slate-500">Tambah, edit, atau hapus tabel dinamis untuk publikasi ini.</p>
+                    </div>
+                    <button type="button" @click="tabelAddSlug = pubEdit.slug; modalPubEdit = false; modalTabelAdd = true" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold transition">
+                        + Tambah Tabel
+                    </button>
+                </div>
+
+                <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-700 font-bold uppercase text-[10px] border-b border-slate-200">
+                            <tr>
+                                <th class="p-2.5">Judul Tabel</th>
+                                <th class="p-2.5 text-center w-20">Hal.</th>
+                                <th class="p-2.5 text-center w-28">Status</th>
+                                <th class="p-2.5 text-center w-20">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach($tabels as $t)
+                                <tr x-show="pubEdit.slug === '{{ $t->publikasi_slug }}'" class="hover:bg-slate-50/70">
+                                    <td class="p-2.5 font-semibold text-slate-800">{{ $t->judul }}</td>
+                                    <td class="p-2.5 text-center text-slate-500">{{ $t->halaman ?: '-' }}</td>
+                                    <td class="p-2.5 text-center">
+                                        @if($t->sudah_muncul)
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Sudah Muncul</span>
+                                        @else
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-500">Belum Muncul</span>
+                                        @endif
+                                    </td>
+                                    <td class="p-2.5 text-center">
+                                        <div class="flex items-center justify-center gap-1">
+                                            <button type="button"
+                                                @click="tabelEdit = {
+                                                    id: '{{ $t->id }}',
+                                                    publikasi_slug: '{{ addslashes($t->publikasi_slug) }}',
+                                                    judul: '{{ addslashes($t->judul) }}',
+                                                    halaman: '{{ addslashes($t->halaman ?? '') }}',
+                                                    sudah_muncul: {{ $t->sudah_muncul ? 1 : 0 }},
+                                                    link_url: '{{ addslashes($t->link_url ?? '') }}',
+                                                    urutan: {{ $t->urutan }}
+                                                }; modalPubEdit = false; modalTabelEdit = true"
+                                                class="w-6 h-6 rounded bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center" title="Edit Tabel">
+                                                <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                                            </button>
+                                            <form method="POST" action="{{ route('admin.publikasi.tabel.destroy', $t->id) }}" onsubmit="return confirm('Hapus tabel ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="w-6 h-6 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="Hapus Tabel">
+                                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
