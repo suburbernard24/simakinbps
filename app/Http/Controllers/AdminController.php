@@ -1055,6 +1055,8 @@ class AdminController extends Controller
         $tahunSekarang = (int) date('Y');
         $selectedTahun = (int) ($request->tahun ?? $tahunSekarang);
 
+        Team::ensureTimKepalaForYear($selectedTahun);
+
         // Ambil daftar tahun dari DB + rentang dinamis
         $availableYears = Team::getAvailableYears();
         if (!in_array($selectedTahun, $availableYears)) {

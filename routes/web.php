@@ -230,8 +230,8 @@ Route::middleware('auth')->group(function () {
     // =========================================================================
     Route::prefix('alokasi')->name('alokasi.')->middleware('role:non-admin')->group(function () {
         
-        // Kelola Alokasi Kinerja: HANYA KETUA TIM (Tambah, Edit, Hapus, Import Excel)
-        Route::middleware('role:ketua_tim')->group(function () {
+        // Kelola Alokasi Kinerja: KETUA TIM & KEPALA BPS (Tambah, Edit, Hapus, Import Excel)
+        Route::middleware('role:penilai')->group(function () {
             Route::post('/input', [AlokasiController::class, 'store'])->name('store');
             Route::get('/{id}/edit', [AlokasiController::class, 'edit'])->name('edit');
             Route::post('/{id}/update', [AlokasiController::class, 'update'])->name('update');

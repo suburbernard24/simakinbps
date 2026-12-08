@@ -1266,6 +1266,16 @@
     </script>
 
     <script src="{{ asset('js/simakin-table.js') }}?v=1"></script>
+    @auth
+    <script>
+        window.SimakinIdleConfig = {
+            logoutUrl: @json(route('logout')),
+            homeUrl: @json(route('home', ['session_expired' => 1])),
+            csrfToken: @json(csrf_token())
+        };
+    </script>
+    <script src="{{ asset('js/idle-logout.js') }}?v=1"></script>
+    @endauth
     @stack('scripts')
 </body>
 </html>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AlokasiPekerjaan;
+use App\Models\CkpApproval;
 use App\Models\HariKerjaAktif;
 use App\Models\Team;
 use App\Models\User;
@@ -115,6 +116,14 @@ class DashboardController extends Controller
             $avgSkorKinerja = count($rekapPegawai) > 0 ? round(collect($rekapPegawai)->avg('skor_kinerja'), 2) : 0;
             $avgCkp = count($rekapPegawai) > 0 ? round(collect($rekapPegawai)->avg('nilai_ckp'), 2) : 0;
 
+            $pendingCkpApprovals = CkpApproval::where('status', CkpApproval::STATUS_MENUNGGU)->count();
+            $pendingTambahanCount = AlokasiPekerjaan::where('jenis_pekerjaan', 'tambahan')
+                ->where(function ($q) {
+                    $q->whereNull('status_penilaian')
+                      ->orWhere('status_penilaian', 'belum_dinilai');
+                })
+                ->count();
+
             // Chart data: Pegawai
             $chartPegawaiLabels = [];
             $chartPegawaiScores = [];
@@ -143,6 +152,8 @@ class DashboardController extends Controller
                 'totalPekerjaan',
                 'pekerjaanSelesai',
                 'pekerjaanBerjalan',
+                'pendingCkpApprovals',
+                'pendingTambahanCount',
                 'avgSkorKinerja',
                 'avgCkp',
                 'rekapPegawai',
@@ -210,6 +221,11 @@ class DashboardController extends Controller
             $timSkorKinerja = count($rekapTimPegawai) > 0 ? round(collect($rekapTimPegawai)->avg('skor_kinerja'), 2) : 0;
             $timCkp = count($rekapTimPegawai) > 0 ? round(collect($rekapTimPegawai)->avg('nilai_ckp'), 2) : 0;
 
+            $pendingPenilaianKetua = $teamTasks->where('jenis_pekerjaan', 'utama')
+                ->where('pegawai_id', '!=', $user->id)
+                ->filter(fn ($t) => empty($t->status_penilaian) || $t->status_penilaian === 'belum_dinilai')
+                ->count();
+
             // Chart data
             $chartLabels = [];
             $chartScores = [];
@@ -234,6 +250,7 @@ class DashboardController extends Controller
                 'totalRealisasi',
                 'timSkorKinerja',
                 'timCkp',
+                'pendingPenilaianKetua',
                 'rekapTimPegawai',
                 'chartLabels',
                 'chartScores',
