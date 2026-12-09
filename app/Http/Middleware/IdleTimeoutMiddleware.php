@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class IdleTimeoutMiddleware
 {
-    public const IDLE_TIMEOUT_SECONDS = 300; // 5 menit
+    public const IDLE_TIMEOUT_SECONDS = 2700; // 45 menit
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -27,7 +27,7 @@ class IdleTimeoutMiddleware
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            $message = 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 5 menit. Silakan login kembali.';
+            $message = 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 45 menit. Silakan login kembali.';
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([

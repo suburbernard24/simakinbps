@@ -236,7 +236,7 @@
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <i class="fa-solid fa-clock-rotate-left"></i>
-                <span>{{ session('session_expired', 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 5 menit. Silakan login kembali.') }}</span>
+                <span>{{ session('session_expired', 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 45 menit. Silakan login kembali.') }}</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('login') }}" class="px-3 py-1 rounded-lg bg-white text-amber-800 font-bold text-xs hover:bg-amber-50 transition">Login</a>

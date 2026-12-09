@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const IDLE_LIMIT_MS = 5 * 60 * 1000; // 5 menit (300.000 ms)
+    const IDLE_LIMIT_MS = 45 * 60 * 1000; // 45 menit (2.700.000 ms)
     const ACTIVITY_KEY = 'simakin_last_activity_ts';
     const LOGOUT_KEY = 'simakin_force_logout_ts';
 
