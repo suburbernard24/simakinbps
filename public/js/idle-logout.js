@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const IDLE_LIMIT_MS = 45 * 60 * 1000; // 45 menit (2.700.000 ms)
+    const IDLE_LIMIT_MS = 5 * 60 * 1000; // 5 menit (300.000 ms)
     const ACTIVITY_KEY = 'simakin_last_activity_ts';
     const LOGOUT_KEY = 'simakin_force_logout_ts';
 
@@ -62,8 +62,8 @@
         localStorage.setItem(ACTIVITY_KEY, String(lastRecorded));
     } catch (e) {}
 
-    // Pantau aktivitas pengguna (tidak menghitung polling latar belakang)
-    ['click', 'keydown', 'input', 'change', 'submit', 'touchstart', 'scroll', 'mousemove'].forEach((evt) => {
+    // Pantau aktivitas pengguna (tidak menghitung polling latar belakang atau gerakan mouse pasif)
+    ['click', 'keydown', 'input', 'change', 'submit', 'touchstart', 'scroll'].forEach((evt) => {
         window.addEventListener(evt, recordActivity, { passive: true });
     });
 
@@ -77,12 +77,21 @@
         }
     });
 
-    // Cek batas tidak aktif setiap 10 detik
-    setInterval(() => {
+    function checkIdle() {
         if (isLoggingOut) return;
         const idleElapsed = Date.now() - getLastActivity();
         if (idleElapsed >= IDLE_LIMIT_MS) {
             performAutoLogout(false);
         }
-    }, 10000);
+    }
+
+    // Cek segera saat tab kembali aktif
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            checkIdle();
+        }
+    });
+
+    // Cek batas tidak aktif setiap 10 detik
+    setInterval(checkIdle, 10000);
 })();

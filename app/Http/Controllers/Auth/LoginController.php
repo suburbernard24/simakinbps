@@ -67,7 +67,7 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         if ($isIdleTimeout) {
-            $msg = 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 45 menit. Silakan login kembali.';
+            $msg = 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 5 menit. Silakan login kembali.';
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['message' => $msg, 'redirect' => route('home', ['session_expired' => 1])]);
             }
