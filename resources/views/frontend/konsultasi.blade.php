@@ -181,13 +181,99 @@
                 </div>
             @endif
 
-            <!-- 3-Tab Bar: Cara Kerja, Tabel Statistik, Jawaban QnA -->
+            <!-- CARA KERJA (Bagian Atas) -->
+            <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-4 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-[#123B63]">Cara Kerja Layanan Konsultasi Q&amp;A</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Alur pengajuan pertanyaan hingga mendapatkan jawaban resmi dari Admin / Petugas PST BPS Kabupaten Manggarai.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
+                        <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Ajukan Pertanyaan</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Klik tombol <strong>Ajukan Pertanyaan</strong>, isi judul, kategori topik, detail kebutuhan data, serta identitas Anda.</p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
+                        <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Tinjauan Admin PST</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Pertanyaan masuk ke dashboard Admin BPS Kabupaten Manggarai untuk diperiksa dan ditindaklanjuti.</p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
+                        <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Jawaban Resmi BPS</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Admin / Petugas PST memberikan jawaban resmi lengkap dengan tanggal dan rujukan data/tabel.</p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
+                        <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">4</span>
+                        <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Tampil di FAQ</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>FAQ</strong> sehingga dapat dibaca kapan saja.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH BAR (Tepat Setelah Cara Kerja) -->
+            <div class="bg-white rounded-xl border border-slate-200/80 p-4 space-y-3 shadow-xs mb-6">
+                <form method="GET" action="{{ route('konsultasi.index') }}" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="hidden" name="filter" value="{{ $filter }}">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
+                        <input type="text" id="konsultasi-search-input" name="q" value="{{ $search }}" oninput="runKonsultasiSearch(this.value)" placeholder="Cari pertanyaan, topik data, atau kata kunci..." class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
+                    </div>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-[#123B63] hover:bg-[#1E5B91] text-white text-xs font-semibold transition-colors">
+                        Cari
+                    </button>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-1 text-xs pt-1 border-t border-slate-100">
+                    @php
+                        $tabs = [
+                            'terbaru'        => 'Terbaru',
+                            'populer'        => 'Populer',
+                            'terjawab'       => 'Terjawab',
+                            'belum_terjawab' => 'Belum Terjawab',
+                        ];
+                    @endphp
+                    @foreach($tabs as $key => $label)
+                        <a href="{{ route('konsultasi.index', ['filter' => $key, 'q' => $search]) }}"
+                           class="px-3 py-1.5 rounded-md font-medium transition-colors {{ $filter === $key ? 'bg-[#123B63] text-white' : 'text-slate-600 hover:bg-[#F4F7FA] hover:text-[#123B63]' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- HASIL PENCARIAN (FAQ & PUBLIKASI MUNCUL SAAT MENGETIK KATA KUNCI YANG COCOK) -->
+            <div id="konsultasi-live-results" class="{{ $search !== '' ? '' : 'hidden' }} mb-6 space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Hasil FAQ Cocok -->
+                    <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <h3 class="text-sm font-bold text-[#123B63]">FAQ yang Cocok</h3>
+                            <span id="live-faq-count" class="text-[11px] font-semibold text-slate-500">0 hasil</span>
+                        </div>
+                        <div id="live-faq-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Hasil Publikasi Cocok -->
+                    <div class="bg-white rounded-xl border border-slate-200/80 p-5 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                            <h3 class="text-sm font-bold text-[#123B63]">Publikasi &amp; Tabel yang Cocok</h3>
+                            <span id="live-pub-count" class="text-[11px] font-semibold text-slate-500">0 hasil</span>
+                        </div>
+                        <div id="live-pub-list" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Bar: Tabel Statistik & FAQ -->
             <div class="flex flex-wrap items-center gap-2 mb-6 pb-3 border-b border-slate-200" role="tablist" aria-label="Menu Konsultasi">
                 @php
                     $konsultasiTabs = [
-                        'cara-kerja' => ['label' => 'Cara Kerja',      'icon' => 'fa-list-check'],
-                        'tabel'      => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
-                        'qna'        => ['label' => 'FAQ',             'icon' => 'fa-comments'],
+                        'tabel' => ['label' => 'Tabel Statistik', 'icon' => 'fa-table'],
+                        'qna'   => ['label' => 'FAQ',             'icon' => 'fa-comments'],
                     ];
                 @endphp
                 @foreach($konsultasiTabs as $tabKey => $tabMeta)
@@ -204,48 +290,6 @@
                         @endif
                     </button>
                 @endforeach
-            </div>
-
-            <!-- TAB 1: CARA KERJA -->
-            <div id="tab-panel-cara-kerja" class="konsultasi-tab-panel {{ $activeTab === 'cara-kerja' ? '' : 'hidden' }} space-y-5">
-                <div class="bg-white rounded-xl border border-slate-200/80 p-6 shadow-xs space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                        <div>
-                            <h2 class="text-lg font-bold text-[#123B63]">Cara Kerja Layanan Konsultasi Q&amp;A</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Alur pengajuan pertanyaan hingga mendapatkan jawaban resmi dari Admin / Petugas PST BPS Kabupaten Manggarai.</p>
-                        </div>
-                        <button type="button" onclick="document.getElementById('modal-tanya').classList.remove('hidden')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors shrink-0">
-                            <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i>
-                            <span>Ajukan Pertanyaan</span>
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
-                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Ajukan Pertanyaan</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Klik tombol <strong>Ajukan Pertanyaan</strong>, isi judul, kategori topik, detail kebutuhan data, serta identitas Anda.</p>
-                        </div>
-
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
-                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">2</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Tinjauan Admin PST</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Pertanyaan masuk ke dashboard Admin BPS Kabupaten Manggarai untuk diperiksa dan ditindaklanjuti.</p>
-                        </div>
-
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
-                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Jawaban Resmi BPS</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Admin / Petugas PST memberikan jawaban resmi lengkap dengan tanggal dan rujukan data/tabel.</p>
-                        </div>
-
-                        <div class="rounded-xl border border-slate-200 p-4 space-y-2 bg-[#F4F7FA]/50">
-                            <span class="w-7 h-7 rounded-lg bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">4</span>
-                            <h3 class="text-sm font-bold text-[#123B63]">Tampil di Forum Q&amp;A</h3>
-                            <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>FAQ</strong> sehingga dapat dibaca kapan saja.</p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <!-- TAB 2: TABEL STATISTIK -->
@@ -302,41 +346,6 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Left / Main Q&A Column -->
                 <div class="lg:col-span-8 space-y-4">
-                    <!-- Search & Filter Toolbar -->
-                    <div class="bg-white rounded-xl border border-slate-200/80 p-4 space-y-3 shadow-xs">
-                        <form method="GET" action="{{ route('konsultasi.index') }}" class="flex flex-col sm:flex-row gap-2.5">
-                            <input type="hidden" name="filter" value="{{ $filter }}">
-                            <input type="hidden" name="kategori" value="{{ $kategori }}">
-                            <div class="relative flex-1">
-                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true"></i>
-                                <input type="text" name="q" value="{{ $search }}" placeholder="Cari pertanyaan, topik data, atau kata kunci..." class="w-full pl-9 pr-3.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-200 focus:border-[#1E5B91] focus:ring-1 focus:ring-[#1E5B91]">
-                            </div>
-                            <button type="submit" class="px-4 py-2 rounded-lg bg-[#123B63] hover:bg-[#1E5B91] text-white text-xs font-semibold transition-colors">
-                                Cari
-                            </button>
-                        </form>
-
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100">
-                            <!-- Sort / Status Tabs -->
-                            <div class="flex flex-wrap items-center gap-1 text-xs">
-                                @php
-                                    $tabs = [
-                                        'terbaru'        => 'Terbaru',
-                                        'populer'        => 'Populer',
-                                        'terjawab'       => 'Terjawab',
-                                        'belum_terjawab' => 'Belum Terjawab',
-                                    ];
-                                @endphp
-                                @foreach($tabs as $key => $label)
-                                    <a href="{{ route('konsultasi.index', ['filter' => $key, 'q' => $search]) }}"
-                                       class="px-3 py-1.5 rounded-md font-medium transition-colors {{ $filter === $key ? 'bg-[#123B63] text-white' : 'text-slate-600 hover:bg-[#F4F7FA] hover:text-[#123B63]' }}">
-                                        {{ $label }}
-                                    </a>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Questions List (Stack Overflow Style) -->
                     <div class="bg-white rounded-xl border border-slate-200/80 divide-y divide-slate-100 shadow-xs overflow-hidden">
                         @forelse($questions as $q)
@@ -548,5 +557,87 @@ function switchKonsultasiTab(tabKey) {
 </div>
 
 @include('frontend.partials.footer')
+
+<script>
+const KONSULTASI_FAQ_DATA = @json($allFaqForSearch);
+const KONSULTASI_PUB_DATA = @json($allPubForSearch);
+
+function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+}
+
+function runKonsultasiSearch(rawVal) {
+    const q = (rawVal || '').trim().toLowerCase();
+    const panel = document.getElementById('konsultasi-live-results');
+    const faqList = document.getElementById('live-faq-list');
+    const pubList = document.getElementById('live-pub-list');
+    const faqCount = document.getElementById('live-faq-count');
+    const pubCount = document.getElementById('live-pub-count');
+
+    if (!panel || !faqList || !pubList) return;
+
+    if (q === '') {
+        panel.classList.add('hidden');
+        faqList.innerHTML = '';
+        pubList.innerHTML = '';
+        return;
+    }
+
+    panel.classList.remove('hidden');
+
+    const matchedFaq = KONSULTASI_FAQ_DATA.filter(function (item) {
+        return (item.judul || '').toLowerCase().includes(q)
+            || (item.isi || '').toLowerCase().includes(q)
+            || (item.jawaban || '').toLowerCase().includes(q)
+            || (item.kategori || '').toLowerCase().includes(q);
+    });
+
+    const matchedPub = KONSULTASI_PUB_DATA.filter(function (item) {
+        const tabelMatch = (item.tabels || []).some(function (t) { return t.toLowerCase().includes(q); });
+        return (item.judul || '').toLowerCase().includes(q)
+            || (item.sub_judul || '').toLowerCase().includes(q)
+            || (item.katalog || '').toLowerCase().includes(q)
+            || (item.deskripsi || '').toLowerCase().includes(q)
+            || tabelMatch;
+    });
+
+    faqCount.textContent = matchedFaq.length + ' hasil';
+    pubCount.textContent = matchedPub.length + ' hasil';
+
+    if (matchedFaq.length === 0) {
+        faqList.innerHTML = '<p class="text-xs text-slate-500">Tidak ada FAQ yang cocok dengan kata kunci tersebut.</p>';
+    } else {
+        faqList.innerHTML = matchedFaq.map(function (item) {
+            return '<div class="rounded-lg border border-slate-200 p-3.5 space-y-1.5 bg-[#F4F7FA]/50">'
+                + '<a href="' + escapeHtml(item.url) + '" class="block text-xs sm:text-sm font-bold text-[#1E5B91] hover:underline">' + escapeHtml(item.judul) + '</a>'
+                + '<div class="text-[11px] text-slate-500">' + escapeHtml(item.kategori) + ' · ' + escapeHtml(item.tanggal) + '</div>'
+                + (item.jawaban ? '<div class="text-xs text-slate-700 bg-white rounded border border-emerald-200 p-2.5 mt-1"><strong>Jawaban:</strong> ' + escapeHtml(item.jawaban) + '</div>' : '')
+                + '</div>';
+        }).join('');
+    }
+
+    if (matchedPub.length === 0) {
+        pubList.innerHTML = '<p class="text-xs text-slate-500">Tidak ada publikasi yang cocok dengan kata kunci tersebut.</p>';
+    } else {
+        pubList.innerHTML = matchedPub.map(function (item) {
+            return '<div class="rounded-lg border border-slate-200 p-3.5 space-y-1.5 bg-[#F4F7FA]/50">'
+                + '<div class="text-[10px] font-semibold text-slate-500">' + escapeHtml(item.katalog || 'BPS Manggarai') + '</div>'
+                + '<a href="' + escapeHtml(item.url) + '" class="block text-xs sm:text-sm font-bold text-[#123B63] hover:text-[#1E5B91] hover:underline">' + escapeHtml(item.judul) + '</a>'
+                + (item.deskripsi ? '<p class="text-xs text-slate-600 line-clamp-2">' + escapeHtml(item.deskripsi) + '</p>' : '')
+                + '<a href="' + escapeHtml(item.url) + '" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E5B91] hover:underline pt-0.5">Lihat Tabel Dinamis →</a>'
+                + '</div>';
+        }).join('');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('konsultasi-search-input');
+    if (input && input.value.trim() !== '') {
+        runKonsultasiSearch(input.value);
+    }
+});
+</script>
 </body>
 </html>
