@@ -17,13 +17,36 @@ class Team extends Model
         'ketua_id',
         'keterangan',
         'is_active',
+        'is_special',
+        'special_code',
         'tahun',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
-        'tahun'     => 'integer',
+        'is_active'  => 'boolean',
+        'is_special' => 'boolean',
+        'tahun'      => 'integer',
     ];
+
+    public static function ensureTimKepalaForYear(int $tahun): self
+    {
+        $kepalaId = User::where('role', 'kepala_bps')->where('is_active', true)->value('id');
+
+        return static::firstOrCreate(
+            [
+                'special_code' => 'tim_kepala_bps',
+                'tahun'        => $tahun,
+            ],
+            [
+                'nama_tim'   => 'Tim Kepala BPS',
+                'singkatan'  => 'KEPALA',
+                'ketua_id'   => $kepalaId,
+                'keterangan' => 'Tim khusus Kepala BPS untuk alokasi tugas lintas tim dan pengawasan kinerja seluruh pegawai.',
+                'is_active'  => true,
+                'is_special' => true,
+            ]
+        );
+    }
 
     // ─── Scopes ──────────────────────────────────────────────────────────────
 

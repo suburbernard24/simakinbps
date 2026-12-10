@@ -46,9 +46,13 @@ class AlokasiController extends Controller
         }
 
         $mulai = Carbon::parse($validated['tanggal_mulai']);
+        $timId = $user->isKepala()
+            ? Team::ensureTimKepalaForYear($mulai->year)->id
+            : $user->tim_id;
+
         $validated['created_by']      = $user->id;
         $validated['jenis_pekerjaan'] = 'utama'; // Selalu 'utama' dari form input alokasi
-        $validated['tim_id']          = $user->tim_id;
+        $validated['tim_id']          = $timId;
         $validated['tahun']           = $mulai->year;
         $validated['bulan']           = $mulai->month;
         $validated['status']          = 'terjadwal'; // Default status
@@ -384,6 +388,9 @@ class AlokasiController extends Controller
             }
         });
 
+        // Pastikan Tim Kepala BPS tersedia pada tahun terpilih
+        $timKepala = Team::ensureTimKepalaForYear($currentYear);
+
         // Daftar tim untuk tahun yang dipilih
         $daftarTim = Team::forYear($currentYear)->where('is_active', true)->orderBy('nama_tim')->get();
         if ($daftarTim->isEmpty()) {
@@ -441,15 +448,15 @@ class AlokasiController extends Controller
 
         $daftarPegawai = User::where('is_active', true)->whereNotIn('role', ['admin'])->orderBy('name')->get();
 
-        // Pegawai yang boleh ditugaskan oleh Ketua Tim pada modal Tambah Alokasi
+        // Pegawai yang boleh ditugaskan oleh Ketua Tim atau Kepala BPS pada modal Tambah Alokasi
         $pegawais = collect();
-        if ($user->isKetuaTim()) {
+        if ($user->isKetuaTim() || $user->isKepala()) {
             $pegawais = User::with('tim')->where('is_active', true)
                 ->whereNotIn('role', ['admin', 'kepala_bps'])
                 ->orderBy('name')
                 ->get();
         }
-        $timSaya = $user->tim;
+        $timSaya = $user->isKepala() ? $timKepala : $user->tim;
 
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();

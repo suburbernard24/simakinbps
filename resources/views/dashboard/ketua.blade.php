@@ -37,24 +37,43 @@
         </div>
     </div>
 
-    <!-- Quick Action Banner (Khusus Ketua Tim) -->
-    <div class="flex flex-wrap items-center gap-3">
-        <a href="{{ route('alokasi.tim') }}" class="px-5 py-2.5 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-md shadow-bps-blue/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
-            <i class="fa-solid fa-circle-plus"></i>
-            <span>Kelola Alokasi Kinerja</span>
-        </a>
-        <a href="{{ route('ckp.nilai') }}" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md shadow-emerald-600/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
-            <i class="fa-solid fa-clipboard-check"></i>
-            <span>Beri Nilai Kinerja Anggota</span>
-        </a>
-        <a href="{{ route('ckp.index') }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
-            <i class="fa-solid fa-pen-to-square text-bps-blue"></i>
-            <span>CKP Saya (Realisasi Mandiri)</span>
-        </a>
-        <a href="{{ route('alokasi.pegawai') }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-users text-indigo-600"></i>
-            <span>Rekap Kinerja</span>
-        </a>
+    <!-- Shortcut Menu Cepat Ketua Tim -->
+    <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Menu Cepat</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('alokasi.tim'),
+                'title' => 'Alokasikan Pekerjaan',
+                'description' => 'Tambahkan dan distribusikan pekerjaan kepada anggota tim.',
+                'icon' => 'fa-solid fa-circle-plus',
+                'color' => 'blue',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.index'),
+                'title' => 'Isi Realisasi',
+                'description' => 'Input dan perbarui realisasi pekerjaan.',
+                'icon' => 'fa-solid fa-clipboard-check',
+                'color' => 'indigo',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.nilai'),
+                'title' => 'Penilaian Kinerja',
+                'description' => 'Lakukan penilaian terhadap pekerjaan utama anggota tim.',
+                'icon' => 'fa-solid fa-file-circle-check',
+                'color' => 'emerald',
+                'badgeCount' => $pendingPenilaianKetua ?? 0,
+                'badgeLabel' => 'Belum Dinilai',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.index'),
+                'title' => 'Cetak CKP',
+                'description' => 'Lihat status persetujuan dan cetak dokumen CKP-T serta CKP-R.',
+                'icon' => 'fa-solid fa-print',
+                'color' => 'amber',
+            ])
+        </div>
     </div>
 
     <!-- SECTION 1: RINGKASAN KINERJA TIM KERJA (TIM COMMAND STATS) -->

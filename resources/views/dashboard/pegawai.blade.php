@@ -37,20 +37,27 @@
         </div>
     </div>
 
-    <!-- Quick Action Buttons -->
-    <div class="flex flex-wrap items-center gap-3">
-        <a href="{{ route('ckp.index') }}" class="px-5 py-2.5 rounded-2xl bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold transition shadow-md shadow-bps-blue/20 hover:shadow-lg flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>Lengkapi Realisasi (CKP Saya)</span>
-        </a>
-        <a href="{{ route('ckp.tambah') }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs hover:shadow-sm flex items-center gap-2 transform hover:-translate-y-0.5 cursor-pointer">
-            <i class="fa-solid fa-plus text-emerald-600 dark:text-emerald-400"></i>
-            <span>Input Pekerjaan Tambahan Mandiri</span>
-        </a>
-        <a href="{{ route('ckp.laporan', ['tahun' => $currentYear, 'bulan' => $currentMonth]) }}" class="px-5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 text-xs font-bold transition shadow-xs flex items-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-file-invoice text-bps-blue dark:text-blue-400"></i>
-            <span>Lihat Rekapan CKP</span>
-        </a>
+    <!-- Shortcut Menu Cepat Anggota Tim -->
+    <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Menu Cepat</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.index'),
+                'title' => 'Isi Realisasi',
+                'description' => 'Input dan perbarui realisasi pekerjaan yang ditugaskan kepada Anda.',
+                'icon' => 'fa-solid fa-clipboard-check',
+                'color' => 'blue',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.index'),
+                'title' => 'Cetak CKP',
+                'description' => 'Periksa status persetujuan dan cetak dokumen CKP-T serta CKP-R.',
+                'icon' => 'fa-solid fa-print',
+                'color' => 'emerald',
+            ])
+        </div>
     </div>
 
     <!-- Personal Metrics Grid (6 Distinct Cards) -->

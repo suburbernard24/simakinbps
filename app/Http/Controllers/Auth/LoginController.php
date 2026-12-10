@@ -60,9 +60,19 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
+        $isIdleTimeout = $request->boolean('idle_timeout');
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($isIdleTimeout) {
+            $msg = 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 45 menit. Silakan login kembali.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['message' => $msg, 'redirect' => route('home', ['session_expired' => 1])]);
+            }
+            return redirect()->route('home', ['session_expired' => 1])->with('session_expired', $msg);
+        }
 
         return redirect()->route('login')->with('info', 'Anda telah berhasil keluar dari sistem.');
     }

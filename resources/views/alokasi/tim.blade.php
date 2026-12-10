@@ -21,7 +21,7 @@
             <div>
                 <h2 class="text-base font-black text-slate-900">Alokasi Kinerja</h2>
                 <p class="text-xs text-slate-500">
-                    @if(Auth::user()->isKetuaTim())
+                    @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
                         Kelola alokasi pekerjaan, target kuantitas, estimasi jam kerja, dan pantau skor kinerja tim.
                     @else
                         Daftar alokasi pekerjaan, target kuantitas, estimasi jam kerja, dan skor kinerja.
@@ -29,7 +29,7 @@
                 </p>
             </div>
         </div>
-        @if(Auth::user()->isKetuaTim())
+        @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
         <button type="button" @click="pilihMetodeModal = true"
                 class="px-5 py-2.5 bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold rounded-xl shadow-md shadow-bps-blue/30 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2 shrink-0 cursor-pointer">
             <i class="fa-solid fa-plus"></i> Tambah Alokasi Pekerjaan
@@ -169,8 +169,8 @@
             <div>
                 <h3 class="text-base font-extrabold text-slate-900">Daftar Alokasi Kinerja</h3>
                 <p class="text-xs text-slate-500">
-                    @if(Auth::user()->isKetuaTim())
-                        Ketua Tim dapat menambah alokasi baru serta mengedit atau menghapus alokasi yang dibuatnya.
+                    @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
+                        {{ Auth::user()->isKepala() ? 'Kepala BPS dapat mengalokasikan pekerjaan melalui Tim Kepala BPS kepada seluruh pegawai.' : 'Ketua Tim dapat menambah alokasi baru serta mengedit atau menghapus alokasi yang dibuatnya.' }}
                     @else
                         Data bersifat <em class="italic">Read-Only</em> sesuai cakupan akses role Anda.
                     @endif
@@ -190,7 +190,7 @@
                         <th data-sort="number" class="py-3.5 px-4 text-center">Estimasi Waktu</th>
                         <th data-sort="date" class="py-3.5 px-4">Tanggal Mulai - Selesai</th>
                         <th data-sort="number" class="py-3.5 px-4 text-center">Skor Kinerja</th>
-                        @if(Auth::user()->isKetuaTim())
+                        @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                         @endif
                     </tr>
@@ -227,7 +227,7 @@
                                     {{ $item->skor_kinerja }}%
                                 </span>
                             </td>
-                            @if(Auth::user()->isKetuaTim())
+                            @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
                             <td class="py-3.5 px-4 text-center">
                                 @if((int) $item->created_by === (int) auth()->id())
                                     <div class="flex items-center justify-center gap-1.5">
@@ -248,7 +248,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ Auth::user()->isKetuaTim() ? 8 : 7 }}" class="py-8 text-center text-slate-400">
+                            <td colspan="{{ (Auth::user()->isKetuaTim() || Auth::user()->isKepala()) ? 8 : 7 }}" class="py-8 text-center text-slate-400">
                                 Tidak ada data alokasi pekerjaan untuk filter yang dipilih.
                             </td>
                         </tr>
@@ -258,7 +258,7 @@
         </div>
     </div>
 
-    @if(Auth::user()->isKetuaTim())
+    @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
     {{-- ==================== MODAL: PILIH METODE TAMBAH ==================== --}}
     <div x-show="pilihMetodeModal" x-cloak style="display:none;"
          class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -527,7 +527,7 @@
 
 </div>
 
-@if(Auth::user()->isKetuaTim())
+@if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
 @push('scripts')
 <script>
 const _pegawaisInputData = {!! json_encode(($pegawais ?? collect())->map(function($p) {

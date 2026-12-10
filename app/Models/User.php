@@ -250,6 +250,10 @@ class User extends Authenticatable
      */
     public function canAllocateTo(User $target): bool
     {
+        if ($this->isKepala()) {
+            return $target->is_active && !$target->isAdmin() && !$target->isKepala();
+        }
+
         if (!$this->isKetuaTim()) {
             return false;
         }

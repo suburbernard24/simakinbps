@@ -231,6 +231,21 @@
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 
+@if(session('session_expired') || request()->boolean('session_expired'))
+    <div id="sessionExpiredBanner" class="bg-amber-600 text-white px-4 py-3 text-xs sm:text-sm font-semibold shadow-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>{{ session('session_expired', 'Sesi login Anda telah berakhir karena tidak ada aktivitas selama 45 menit. Silakan login kembali.') }}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('login') }}" class="px-3 py-1 rounded-lg bg-white text-amber-800 font-bold text-xs hover:bg-amber-50 transition">Login</a>
+                <button type="button" onclick="document.getElementById('sessionExpiredBanner').remove()" class="text-white/80 hover:text-white p-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+    </div>
+@endif
+
 <!-- BEGIN: MainNavbar -->
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">

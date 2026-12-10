@@ -37,6 +37,40 @@
         </div>
     </div>
 
+    <!-- Shortcut Menu Cepat Kepala BPS -->
+    <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Menu Cepat</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.approval.index'),
+                'title' => 'Approve CKP',
+                'description' => 'Periksa dan setujui pengajuan CKP pegawai.',
+                'icon' => 'fa-solid fa-clipboard-check',
+                'color' => 'blue',
+                'badgeCount' => $pendingCkpApprovals ?? 0,
+                'badgeLabel' => 'Menunggu',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']),
+                'title' => 'Penilaian Kinerja',
+                'description' => 'Lakukan penilaian pekerjaan tambahan pegawai.',
+                'icon' => 'fa-solid fa-clipboard-list',
+                'color' => 'emerald',
+                'badgeCount' => $pendingTambahanCount ?? 0,
+                'badgeLabel' => 'Belum Dinilai',
+            ])
+            @include('dashboard.partials.shortcut-card', [
+                'href' => route('alokasi.tim'),
+                'title' => 'Alokasikan Pekerjaan',
+                'description' => 'Distribusikan pekerjaan Tim Kepala BPS kepada pegawai.',
+                'icon' => 'fa-solid fa-list-check',
+                'color' => 'indigo',
+            ])
+        </div>
+    </div>
+
     <!-- Executive Summary Metrics (7 Distinct Cards) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
         
