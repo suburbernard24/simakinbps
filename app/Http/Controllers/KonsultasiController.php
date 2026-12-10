@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\FrontendIndikator;
 use App\Models\KonsultasiAnswer;
 use App\Models\KonsultasiQuestion;
+use App\Models\Publikasi;
+use App\Models\PublikasiTabel;
 use Illuminate\Http\Request;
 
 class KonsultasiController extends Controller
@@ -68,17 +70,58 @@ class KonsultasiController extends Controller
             'total_jawaban'  => KonsultasiAnswer::whereHas('question', fn ($q) => $q->where('is_published', true))->count(),
         ];
 
-        $indikatorList  = FrontendIndikator::where('is_active', true)->orderBy('urutan')->get();
+        Publikasi::seedDefaultsIfEmpty();
+        PublikasiTabel::seedDefaultsIfEmpty();
+
+        $indikatorList = FrontendIndikator::where('is_active', true)->orderBy('urutan')->get();
+        $publikasiList = Publikasi::with('tabels')
+            ->where('is_active', true)
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $allFaqForSearch = KonsultasiQuestion::with('answers')
+            ->where('is_published', true)
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(function ($q) {
+                $firstAns = $q->answers->first();
+                return [
+                    'id'          => $q->id,
+                    'judul'       => $q->judul,
+                    'isi'         => $q->isi,
+                    'kategori'    => $q->kategori,
+                    'tanggal'     => $q->created_at->translatedFormat('d M Y, H:i'),
+                    'url'         => route('konsultasi.show', $q->id),
+                    'is_resolved' => $q->is_resolved,
+                    'jawaban'     => $firstAns ? $firstAns->isi : null,
+                ];
+            })
+            ->values();
+
+        $allPubForSearch = $publikasiList->map(function ($p) {
+            return [
+                'judul'     => $p->judul,
+                'sub_judul' => $p->sub_judul,
+                'katalog'   => $p->katalog,
+                'deskripsi' => $p->deskripsi,
+                'url'       => route('publikasi.tabel', $p->slug),
+                'tabels'    => $p->tabels->pluck('judul')->values()->all(),
+            ];
+        })->values();
 
         return view('frontend.konsultasi', [
-            'activeTab'      => $activeTab,
-            'questions'      => $questions,
-            'stats'          => $stats,
-            'kategoriList'   => self::KATEGORI_LIST,
-            'indikatorList'  => $indikatorList,
-            'search'         => $search,
-            'kategori'       => $kategori,
-            'filter'         => $filter,
+            'activeTab'       => $activeTab,
+            'questions'       => $questions,
+            'stats'           => $stats,
+            'kategoriList'    => self::KATEGORI_LIST,
+            'indikatorList'   => $indikatorList,
+            'publikasiList'   => $publikasiList,
+            'allFaqForSearch' => $allFaqForSearch,
+            'allPubForSearch' => $allPubForSearch,
+            'search'          => $search,
+            'kategori'        => $kategori,
+            'filter'          => $filter,
         ]);
     }
 
