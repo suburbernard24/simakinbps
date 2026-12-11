@@ -29,6 +29,8 @@ jobs:
         run: |
           rsync -az \
             --exclude='.env' \
+            --exclude='.git/' \
+            --exclude='.github/' \
             --exclude='storage/' \
             --exclude='vendor/' \
             --exclude='node_modules/' \
