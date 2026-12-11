@@ -44,9 +44,9 @@ jobs:
           htaccess_b64=$(printf '%b' '<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^(.*)$ public/$1 [L]\n</IfModule>\n' | base64 -w 0)
           ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "printf '%s' '$htaccess_b64' | base64 -d > /home/u852117452/domains/bpsmanggarai.id/public_html/.htaccess"
 
-      - name: Install dependencies and clear Laravel cache
+      - name: Install dependencies and validate routes
         run: |
-          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan config:cache'
+          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan route:list --path=login --except-vendor | grep -q "/login" && php artisan route:list --path=logout --except-vendor | grep -q "/logout" && php artisan config:cache'
 
       - name: Verify website responses
         shell: bash
