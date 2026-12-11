@@ -38,6 +38,15 @@ jobs:
             -e "ssh -p 65002" \
             ./ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/home/u852117452/domains/bpsmanggarai.id/public_html/"
 
+      - name: Create Laravel root rewrite
+        run: |
+          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "cat > /home/u852117452/domains/bpsmanggarai.id/public_html/.htaccess <<'HTACCESS'
+          <IfModule mod_rewrite.c>
+              RewriteEngine On
+              RewriteRule ^(.*)$ public/\$1 [L]
+          </IfModule>
+          HTACCESS"
+
       - name: Install dependencies and clear Laravel cache
         run: |
           ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan config:cache'
