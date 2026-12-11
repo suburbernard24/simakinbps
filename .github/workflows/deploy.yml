@@ -22,7 +22,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/.ssh
-          printf '%b\n' "${{ secrets.SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          printf '%s\n' "${{ secrets.SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       - name: Upload application files
@@ -41,7 +41,7 @@ jobs:
       - name: Create Laravel root rewrite
         shell: bash
         run: |
-          htaccess_b64=$(printf '%s' '<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^(.*)$ public/$1 [L]\n</IfModule>\n' | base64 -w 0)
+          htaccess_b64=$(printf '%b' '<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^(.*)$ public/$1 [L]\n</IfModule>\n' | base64 -w 0)
           ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "printf '%s' '$htaccess_b64' | base64 -d > /home/u852117452/domains/bpsmanggarai.id/public_html/.htaccess"
 
       - name: Install dependencies and clear Laravel cache
