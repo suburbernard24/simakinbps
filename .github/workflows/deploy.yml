@@ -46,7 +46,7 @@ jobs:
 
       - name: Install dependencies and validate routes
         run: |
-          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan route:list --path=login --except-vendor | grep -q "/login" && php artisan route:list --path=logout --except-vendor | grep -q "/logout" && php artisan config:cache'
+          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan route:list --path=login --except-vendor | grep -Eq "[[:space:]]login[[:space:]]" && php artisan route:list --path=logout --except-vendor | grep -Eq "[[:space:]]logout[[:space:]]" && php artisan config:cache'
 
       - name: Verify website responses
         shell: bash
