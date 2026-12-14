@@ -22,7 +22,7 @@
                 <a href="{{ url('/') }}" style="display: inline-block; margin-bottom: 16px;">
                     <img src="{{ asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="logo-simakin" style="height: 70px; width: auto; object-fit: contain;">
                 </a>
-                <h1 class="login-page-title">Sistem Informasi Manajemen Kinerja Pegawai</h1>
+                <h1 class="login-page-title">Sistem Informasi Manajemen Kinerja</h1>
                 <p class="login-page-sub">BPS Kabupaten Manggarai</p>
             </div>
 
