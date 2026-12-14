@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
@@ -12,6 +20,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # Hapus 2 langkah Node ini jika project TIDAK memakai Vite
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build aset
+        run: npm ci && npm run build
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.0
@@ -26,24 +44,53 @@ jobs:
           chmod 600 ~/.ssh/known_hosts
 
       - name: Upload application files
+        shell: bash
         run: |
-          rsync -az \
-            --exclude='/.htaccess' \
-            --exclude='.env' \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='storage/' \
-            --exclude='vendor/' \
-            --exclude='node_modules/' \
-            -e "ssh -p 65002" \
-            ./ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/home/u852117452/domains/bpsmanggarai.id/public_html/"
+          SSH_OPTIONS='-p 65002 -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3'
+          for attempt in 1 2 3; do
+            rsync -az \
+              --exclude='/.htaccess' \
+              --exclude='/.env' \
+              --exclude='/.git/' \
+              --exclude='/.github/' \
+              --exclude='/storage/' \
+              --exclude='/vendor/' \
+              --exclude='/node_modules/' \
+              -e "ssh ${SSH_OPTIONS}" \
+              ./ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/home/u852117452/domains/bpsmanggarai.id/public_html/" && exit 0
+            echo "SSH upload attempt ${attempt} failed; retrying..."
+            sleep 15
+          done
+          exit 1
 
       - name: Create Laravel root rewrite
         shell: bash
         run: |
-          htaccess_b64=$(printf '%b' '<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -f [OR]\n    RewriteCond %{DOCUMENT_ROOT}/public%{REQUEST_URI} -d\n    RewriteRule ^(.*)$ public/$1 [L]\n\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^ public/index.php [L]\n</IfModule>\n' | base64 -w 0)
-          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "printf '%s' '$htaccess_b64' | base64 -d > /home/u852117452/domains/bpsmanggarai.id/public_html/.htaccess"
+          htaccess_b64=$(printf '%b' '<IfModule mod_rewrite.c>\n    RewriteEngine On\n    RewriteCond %{REQUEST_URI} !^/public/\n    RewriteRule ^(.*)$ public/$1 [L]\n</IfModule>\n' | base64 -w 0)
+          ssh -p 65002 -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "printf '%s' '$htaccess_b64' | base64 -d > /home/u852117452/domains/bpsmanggarai.id/public_html/.htaccess"
 
-      - name: Install dependencies and clear Laravel cache
+      - name: Install dependencies and validate routes
         run: |
-          ssh -p 65002 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan config:cache'
+          ssh -p 65002 -o ConnectTimeout=30 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" 'cd /home/u852117452/domains/bpsmanggarai.id/public_html && composer install --no-dev --optimize-autoloader && php artisan optimize:clear && php artisan route:list --path=login --except-vendor | grep -Eq "[[:space:]]login[[:space:]]" && php artisan route:list --path=logout --except-vendor | grep -Eq "[[:space:]]logout[[:space:]]" && php artisan config:cache'
+
+      - name: Verify website responses
+        shell: bash
+        run: |
+          for path in / /login; do
+            status=$(curl -L -s -o /dev/null --max-time 30 -w "%{http_code}" "https://bpsmanggarai.id${path}")
+            echo "${path}: HTTP ${status}"
+            case "${status}" in
+              2*|3*) ;;
+              *) echo "Deployment verification failed for ${path}"; exit 1 ;;
+            esac
+          done
+
+          # File sensitif tidak boleh bisa diakses publik
+          for path in /.env /composer.json; do
+            status=$(curl -s -o /dev/null --max-time 30 -w "%{http_code}" "https://bpsmanggarai.id${path}")
+            echo "${path}: HTTP ${status} (harus 403/404)"
+            case "${status}" in
+              403|404) ;;
+              *) echo "BAHAYA: ${path} bisa diakses publik"; exit 1 ;;
+            esac
+          done
