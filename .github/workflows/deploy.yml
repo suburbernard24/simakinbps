@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
@@ -12,6 +20,16 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      # Hapus 2 langkah Node ini jika project TIDAK memakai Vite
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Build aset
+        run: npm ci && npm run build
 
       - name: Start SSH agent
         uses: webfactory/ssh-agent@v0.9.0
@@ -32,12 +50,12 @@ jobs:
           for attempt in 1 2 3; do
             rsync -az \
               --exclude='/.htaccess' \
-              --exclude='.env' \
-              --exclude='.git/' \
-              --exclude='.github/' \
-              --exclude='storage/' \
-              --exclude='vendor/' \
-              --exclude='node_modules/' \
+              --exclude='/.env' \
+              --exclude='/.git/' \
+              --exclude='/.github/' \
+              --exclude='/storage/' \
+              --exclude='/vendor/' \
+              --exclude='/node_modules/' \
               -e "ssh ${SSH_OPTIONS}" \
               ./ "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}:/home/u852117452/domains/bpsmanggarai.id/public_html/" && exit 0
             echo "SSH upload attempt ${attempt} failed; retrying..."
@@ -59,10 +77,20 @@ jobs:
         shell: bash
         run: |
           for path in / /login; do
-            status=$(curl -L -s -o /dev/null -w "%{http_code}" "https://bpsmanggarai.id${path}")
+            status=$(curl -L -s -o /dev/null --max-time 30 -w "%{http_code}" "https://bpsmanggarai.id${path}")
             echo "${path}: HTTP ${status}"
             case "${status}" in
               2*|3*) ;;
               *) echo "Deployment verification failed for ${path}"; exit 1 ;;
+            esac
+          done
+
+          # File sensitif tidak boleh bisa diakses publik
+          for path in /.env /composer.json; do
+            status=$(curl -s -o /dev/null --max-time 30 -w "%{http_code}" "https://bpsmanggarai.id${path}")
+            echo "${path}: HTTP ${status} (harus 403/404)"
+            case "${status}" in
+              403|404) ;;
+              *) echo "BAHAYA: ${path} bisa diakses publik"; exit 1 ;;
             esac
           done
