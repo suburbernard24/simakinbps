@@ -8,7 +8,7 @@
                 <div class="lg:col-span-8 p-8 sm:p-10 lg:p-12 space-y-4">
                     <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-200">
                         <span class="w-2 h-2 rounded-full bg-[#3686C8]" aria-hidden="true"></span>
-                        <span>Pelayanan Statistik Terpadu · Digilib BPS RI</span>
+                        <span>Pelayanan Statistik Terpadu · Digilib BPS Republik indonesia</span>
                     </div>
 
                     <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
