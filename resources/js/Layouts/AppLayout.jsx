@@ -149,15 +149,13 @@ export default function AppLayout({ title, children }) {
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
-                <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/70">
-                    <Link href="/dashboard" className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-[#0A2540] text-white flex items-center justify-center font-bold text-sm">
-                            S
-                        </div>
-                        <div className="leading-tight">
-                            <span className="block text-sm font-bold text-slate-900 tracking-tight">SIMAKINBPS</span>
-                            <span className="block text-[10px] font-medium text-slate-500">BPS Kab. Manggarai</span>
-                        </div>
+                <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200/70 bg-white">
+                    <Link href="/dashboard" className="flex items-center justify-center w-full">
+                        <img
+                            src="/images/simakin.png"
+                            alt="Logo SIMAKINBPS"
+                            className="h-11 w-auto max-w-[180px] object-contain"
+                        />
                     </Link>
                     <button
                         onClick={() => setSidebarOpen(false)}
