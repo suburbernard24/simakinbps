@@ -31,44 +31,71 @@ export default function AppLayout({ title, children }) {
     };
 
     const navGroups = [
-        {
-            label: 'Utama',
-            items: [
-                { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, inertia: true },
-            ],
-        },
         ...(isAdmin
             ? [
                   {
-                      label: 'Administrasi',
+                      label: 'Utama',
                       items: [
                           { label: 'Dashboard Admin', href: '/admin/dashboard', icon: LayoutDashboard, inertia: true },
-                          { label: 'Data Pegawai', href: '/admin/pegawai', icon: Users, inertia: false },
-                          { label: 'Tim Kerja', href: '/admin/tim', icon: Building2, inertia: false },
+                      ],
+                  },
+                  {
+                      label: 'Kelola Sistem',
+                      items: [
+                          { label: 'Kelola Pegawai', href: '/admin/pegawai', icon: Users, inertia: true },
+                          { label: 'Kelola Tim BPS', href: '/admin/tim', icon: Building2, inertia: true },
+                          { label: 'Hari Kerja Aktif', href: '/admin/hari-kerja', icon: ClipboardList, inertia: false },
+                          { label: 'Pengaturan Honor Mitra', href: '/admin/honor-mitra', icon: Award, inertia: false },
+                          { label: 'Pengaturan Tampilan', href: '/admin/tampilan', icon: FileCheck2, inertia: false },
+                          { label: 'Pengumuman', href: '/admin/pengumuman', icon: FileCheck2, inertia: false },
+                          { label: 'Front Office (NATAS)', href: '/admin/frontend', icon: Building2, inertia: false },
+                          { label: 'Antrian PST', href: '/admin/antrian', icon: Users, inertia: false },
+                          { label: 'Konsultasi Q&A', href: '/admin/konsultasi', icon: ClipboardList, inertia: false },
+                          { label: 'Katalog Publikasi', href: '/admin/publikasi', icon: FileCheck2, inertia: false },
+                      ],
+                  },
+                  {
+                      label: 'Layanan Surat',
+                      items: [
+                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: false },
                       ],
                   },
               ]
-            : []),
-        ...(!isAdmin
-            ? [
+            : [
+                  {
+                      label: 'Utama',
+                      items: [
+                          { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, inertia: true },
+                      ],
+                  },
                   {
                       label: 'Alokasi & Kinerja',
                       items: [
                           ...(isKepala || isKetua
-                              ? [{ label: 'Alokasi Tim', href: '/alokasi/tim', icon: ClipboardList, inertia: false }]
+                              ? [{ label: 'Alokasi Tim', href: '/alokasi/tim', icon: ClipboardList, inertia: true }]
                               : []),
                           { label: 'Alokasi Pegawai', href: '/alokasi/pegawai', icon: CheckSquare, inertia: true },
-                          { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: false },
+                          { label: 'Kalender Pekerjaan', href: '/alokasi/kalender', icon: ClipboardList, inertia: false },
+                          { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: true },
                           ...(isKepala || isKetua
-                              ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', icon: FileCheck2, inertia: false }]
+                              ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', icon: FileCheck2, inertia: true }]
                               : []),
                           ...(isKepala
                               ? [{ label: 'Approval CKP', href: '/ckp/approval', icon: FileCheck2, inertia: false }]
                               : []),
+                          { label: 'Laporan CKP', href: '/ckp/laporan', icon: FileCheck2, inertia: false },
                       ],
                   },
-              ]
-            : []),
+                  {
+                      label: 'Menu Lainnya',
+                      items: [
+                          { label: 'Data Pegawai', href: '/admin/pegawai', icon: Users, inertia: false },
+                          { label: 'Tim Kerja', href: '/admin/tim', icon: Building2, inertia: false },
+                          { label: 'Mitra Statistik', href: '/mitra', icon: Users, inertia: false },
+                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: false },
+                      ],
+                  },
+              ]),
         {
             label: 'Akun',
             items: [{ label: 'Profil Saya', href: '/profile', icon: UserCircle, inertia: false }],
