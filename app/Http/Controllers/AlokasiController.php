@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class AlokasiController extends Controller
 {
@@ -461,18 +462,13 @@ class AlokasiController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return view('alokasi.tim', compact(
-            'alokasi',
-            'daftarTim',
-            'daftarPegawai',
-            'pegawais',
-            'timSaya',
-            'selectedAsalTim',
-            'currentYear',
-            'currentMonth',
-            'daftarTahun',
-            'daftarBulan'
-        ));
+        return Inertia::render('Alokasi/Tim', [
+            'alokasi' => $alokasi,
+            'currentYear' => $currentYear,
+            'currentMonth' => $currentMonth,
+            'daftarTahun' => $daftarTahun,
+            'daftarBulan' => $daftarBulan,
+        ]);
     }
 
     // =========================================================================
@@ -511,18 +507,13 @@ class AlokasiController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return view('alokasi.pegawai', compact(
-            'rekapPegawai',
-            'daftarTim',
-            'daftarPegawai',
-            'currentYear',
-            'currentMonth',
-            'timId',
-            'jenisPekerjaan',
-            'pegawaiId',
-            'daftarTahun',
-            'daftarBulan'
-        ));
+        return Inertia::render('Alokasi/Pegawai', [
+            'rekapPegawai' => $rekapPegawai,
+            'currentYear' => $currentYear,
+            'currentMonth' => $currentMonth,
+            'daftarTahun' => $daftarTahun,
+            'daftarBulan' => $daftarBulan,
+        ]);
     }
 
     // =========================================================================

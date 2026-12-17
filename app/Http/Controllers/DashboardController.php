@@ -11,6 +11,7 @@ use App\Services\KinerjaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class DashboardController extends Controller
 {
@@ -144,33 +145,21 @@ class DashboardController extends Controller
                 $chartTimCkps[]   = $rt['avg_ckp'];
             }
 
-            return view('dashboard.kepala', compact(
-                'currentYear',
-                'currentMonth',
-                'totalPegawai',
-                'totalTim',
-                'totalPekerjaan',
-                'pekerjaanSelesai',
-                'pekerjaanBerjalan',
-                'pendingCkpApprovals',
-                'pendingTambahanCount',
-                'avgSkorKinerja',
-                'avgCkp',
-                'rekapPegawai',
-                'rekapTim',
-                'chartPegawaiLabels',
-                'chartPegawaiScores',
-                'chartPegawaiCkps',
-                'chartTimLabels',
-                'chartTimScores',
-                'chartTimCkps',
-                'daftarTahun',
-                'daftarBulan',
-                'calendarEvents',
-                'globalChartLabels',
-                'globalChartPekerjaan',
-                'globalChartKinerja'
-            ));
+            return Inertia::render('Dashboard/Index', [
+                'currentYear' => $currentYear,
+                'currentMonth' => $currentMonth,
+                'stats' => [
+                    'avgCkp' => $avgCkpNasional ?? '—',
+                    'totalTasks' => $totalPekerjaan ?? 0,
+                    'pendingApprovals' => $pendingCkpApprovals ?? 0,
+                    'activeUsers' => $totalPegawai ?? 0,
+                ],
+                'shortcuts' => [
+                    ['href' => route('ckp.approval.index'), 'title' => 'Approve CKP', 'description' => 'Periksa dan setujui pengajuan CKP pegawai.'],
+                    ['href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']), 'title' => 'Penilaian Kinerja', 'description' => 'Lakukan penilaian pekerjaan tambahan pegawai.'],
+                    ['href' => route('alokasi.tim'), 'title' => 'Alokasi Tim', 'description' => 'Pantau dan distribusikan pekerjaan tim.'],
+                ],
+            ]);
         }
 
         // 3. DASHBOARD KETUA TIM
@@ -236,32 +225,21 @@ class DashboardController extends Controller
                 $chartCkps[]   = $p['nilai_ckp'];
             }
 
-            return view('dashboard.ketua', compact(
-                'currentYear',
-                'currentMonth',
-                'tim',
-                'kinerja',
-                'personalTasks',
-                'totalUtama',
-                'totalTambahan',
-                'pekerjaanBerjalan',
-                'pekerjaanSelesai',
-                'totalTarget',
-                'totalRealisasi',
-                'timSkorKinerja',
-                'timCkp',
-                'pendingPenilaianKetua',
-                'rekapTimPegawai',
-                'chartLabels',
-                'chartScores',
-                'chartCkps',
-                'daftarTahun',
-                'daftarBulan',
-                'calendarEvents',
-                'globalChartLabels',
-                'globalChartPekerjaan',
-                'globalChartKinerja'
-            ));
+            return Inertia::render('Dashboard/Index', [
+                'currentYear' => $currentYear,
+                'currentMonth' => $currentMonth,
+                'stats' => [
+                    'avgCkp' => $kinerja['nilai_ckp'] ?? '—',
+                    'totalTasks' => $totalUtama ?? 0,
+                    'pendingApprovals' => 0,
+                    'activeUsers' => count($rekapTim ?? []),
+                ],
+                'shortcuts' => [
+                    ['href' => route('alokasi.tim'), 'title' => 'Alokasikan Pekerjaan', 'description' => 'Tambahkan dan distribusikan pekerjaan kepada anggota tim.'],
+                    ['href' => route('ckp.index'), 'title' => 'Isi Realisasi', 'description' => 'Input dan perbarui realisasi pekerjaan.'],
+                    ['href' => route('ckp.nilai'), 'title' => 'Penilaian Kinerja', 'description' => 'Lakukan penilaian terhadap pekerjaan utama anggota tim.'],
+                ],
+            ]);
         }
 
         // 4. DASHBOARD PEGAWAI / ANGGOTA TIM
@@ -273,18 +251,19 @@ class DashboardController extends Controller
         $timId = $tim ? $tim->id : null;
         $rekapTimPegawai = KinerjaService::rekapKinerjaSemuaPegawai($currentYear, $currentMonth, $timId);
 
-        return view('dashboard.pegawai', compact(
-            'currentYear',
-            'currentMonth',
-            'kinerja',
-            'personalTasks',
-            'rekapTimPegawai',
-            'daftarTahun',
-            'daftarBulan',
-            'calendarEvents',
-            'globalChartLabels',
-            'globalChartPekerjaan',
-            'globalChartKinerja'
-        ));
+        return Inertia::render('Dashboard/Index', [
+            'currentYear' => $currentYear,
+            'currentMonth' => $currentMonth,
+            'stats' => [
+                'avgCkp' => $kinerja['nilai_ckp'] ?? '—',
+                'totalTasks' => count($personalTasks ?? []),
+                'pendingApprovals' => 0,
+                'activeUsers' => count($rekapTimPegawai ?? []),
+            ],
+            'shortcuts' => [
+                ['href' => route('ckp.index'), 'title' => 'Isi Realisasi', 'description' => 'Input dan perbarui realisasi pekerjaan yang ditugaskan kepada Anda.'],
+                ['href' => route('alokasi.saya'), 'title' => 'Alokasi Saya', 'description' => 'Lihat daftar pekerjaan yang dialokasikan kepada Anda.'],
+            ],
+        ]);
     }
 }

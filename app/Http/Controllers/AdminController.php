@@ -16,6 +16,7 @@ use App\Models\TeamMembership;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -72,16 +73,16 @@ class AdminController extends Controller
             $availableYears = array_values($availableYears);
         }
 
-        return view('admin.dashboard', compact(
-            'totalPegawai',
-            'totalTim',
-            'hariKerjaBulanIni',
-            'recentUsers',
-            'teams',
-            'currentYear',
-            'currentMonth',
-            'availableYears'
-        ));
+        return Inertia::render('Admin/Dashboard', [
+            'totalPegawai' => $totalPegawai,
+            'totalTim' => $totalTim,
+            'hariKerjaBulanIni' => $hariKerjaBulanIni,
+            'recentUsers' => $recentUsers,
+            'teams' => $teams,
+            'currentYear' => $currentYear,
+            'currentMonth' => $currentMonth,
+            'availableYears' => $availableYears,
+        ]);
     }
 
     // =========================================================================
@@ -179,7 +180,14 @@ class AdminController extends Controller
         $jabatans = User::whereNotNull('jabatan')->where('jabatan', '!=', '')->distinct()->orderBy('jabatan')->pluck('jabatan');
         $pendidikans = User::whereNotNull('pendidikan_terakhir')->where('pendidikan_terakhir', '!=', '')->distinct()->orderBy('pendidikan_terakhir')->pluck('pendidikan_terakhir');
 
-        return view('admin.pegawai.index', compact('pegawais', 'teams', 'jabatans', 'pendidikans', 'sortBy', 'sortDir'));
+        return Inertia::render('Admin/Pegawai/Index', [
+            'pegawais' => $pegawais,
+            'teams' => $teams,
+            'filters' => [
+                'search' => $request->input('search', ''),
+                'role' => $request->input('role', ''),
+            ],
+        ]);
     }
 
     public function pegawaiCreate()
@@ -1095,15 +1103,11 @@ class AdminController extends Controller
 
         $hasAnyTeams = !empty($yearsWithTeams);
 
-        return view('admin.tim.index', compact(
-            'teams',
-            'ketuaCandidates',
-            'allPegawai',
-            'selectedTahun',
-            'availableYears',
-            'yearsWithTeams',
-            'hasAnyTeams'
-        ));
+        return Inertia::render('Admin/Tim/Index', [
+            'teams' => $teams,
+            'selectedTahun' => $selectedTahun,
+            'availableYears' => $availableYears,
+        ]);
     }
 
     public function timStore(Request $request)
