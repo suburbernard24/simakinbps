@@ -13,12 +13,14 @@ import {
     Menu,
     X,
     ChevronRight,
+    ChevronDown,
 } from 'lucide-react';
 
 export default function AppLayout({ title, children }) {
     const { auth } = usePage().props;
     const user = auth?.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [alokasiOpen, setAlokasiOpen] = useState(true);
 
     const role = user?.role || 'pegawai';
     const isAdmin = role === 'admin';
@@ -83,10 +85,17 @@ export default function AppLayout({ title, children }) {
                   {
                       label: 'Alokasi & Kinerja',
                       items: [
-                          ...(isKepala || isKetua
-                              ? [{ label: 'Alokasi Tim', href: '/alokasi/tim', icon: ClipboardList, inertia: true }]
-                              : []),
-                          { label: 'Alokasi Pegawai', href: '/alokasi/pegawai', icon: CheckSquare, inertia: true },
+                          {
+                              label: 'Alokasi Pekerjaan',
+                              icon: ClipboardList,
+                              isDropdown: true,
+                              open: alokasiOpen,
+                              onToggle: () => setAlokasiOpen(!alokasiOpen),
+                              children: [
+                                  { label: 'Alokasi Kinerja', href: '/alokasi/tim', inertia: true },
+                                  { label: 'Rekap Kinerja', href: '/alokasi/pegawai', inertia: true },
+                              ],
+                          },
                           { label: 'Kalender Pekerjaan', href: '/alokasi/kalender', icon: ClipboardList, inertia: true },
                           { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: true },
                           ...(isKepala || isKetua
@@ -156,6 +165,49 @@ export default function AppLayout({ title, children }) {
                             </p>
                             <div className="space-y-1">
                                 {group.items.map((item) => {
+                                    if (item.isDropdown) {
+                                        const Icon = item.icon;
+                                        return (
+                                            <div key={item.label} className="space-y-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={item.onToggle}
+                                                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                                                >
+                                                    <span className="flex items-center gap-2.5">
+                                                        <Icon className="w-4 h-4 shrink-0" />
+                                                        <span>{item.label}</span>
+                                                    </span>
+                                                    {item.open ? (
+                                                        <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                                                    ) : (
+                                                        <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                                                    )}
+                                                </button>
+                                                {item.open && (
+                                                    <div className="pl-7 space-y-1">
+                                                        {item.children.map((sub) => {
+                                                            const subActive = currentPath === sub.href;
+                                                            return (
+                                                                <Link
+                                                                    key={sub.href}
+                                                                    href={sub.href}
+                                                                    className={`block px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                                                                        subActive
+                                                                            ? 'bg-[#1565C0] text-white'
+                                                                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                                                                    }`}
+                                                                >
+                                                                    {sub.label}
+                                                                </Link>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    }
+
                                     const Icon = item.icon;
                                     const isActive = currentPath === item.href;
                                     const classes = `flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
