@@ -17,10 +17,15 @@ export default function AdminDashboard({
         router.get('/admin/dashboard', { tahun: year, bulan: currentMonth }, { preserveState: true });
     };
 
+    const hariKerjaValue =
+        typeof hariKerjaBulanIni === 'object' && hariKerjaBulanIni !== null
+            ? hariKerjaBulanIni.jumlah_hari_kerja ?? 0
+            : hariKerjaBulanIni ?? 0;
+
     const kpis = [
         { label: 'Total Pegawai', value: totalPegawai, icon: Users, tone: 'text-blue-600 bg-blue-50 border-blue-200/70' },
         { label: 'Total Tim Kerja', value: totalTim, icon: Building2, tone: 'text-teal-600 bg-teal-50 border-teal-200/70' },
-        { label: 'Hari Kerja Bulan Ini', value: hariKerjaBulanIni, icon: CalendarDays, tone: 'text-amber-600 bg-amber-50 border-amber-200/70' },
+        { label: 'Hari Kerja Bulan Ini', value: hariKerjaValue, icon: CalendarDays, tone: 'text-amber-600 bg-amber-50 border-amber-200/70' },
         { label: 'Status Sistem', value: 'Aktif', icon: ShieldCheck, tone: 'text-emerald-600 bg-emerald-50 border-emerald-200/70' },
     ];
 
