@@ -262,7 +262,7 @@ class DashboardController extends Controller
             ],
             'shortcuts' => [
                 ['href' => route('ckp.index'), 'title' => 'Isi Realisasi', 'description' => 'Input dan perbarui realisasi pekerjaan yang ditugaskan kepada Anda.'],
-                ['href' => route('alokasi.saya'), 'title' => 'Alokasi Saya', 'description' => 'Lihat daftar pekerjaan yang dialokasikan kepada Anda.'],
+                ['href' => route('alokasi.pegawai'), 'title' => 'Alokasi Pegawai', 'description' => 'Lihat daftar pekerjaan yang dialokasikan kepada Anda.'],
             ],
         ]);
     }

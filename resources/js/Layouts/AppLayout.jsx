@@ -57,7 +57,7 @@ export default function AppLayout({ title, children }) {
                           ...(isKepala || isKetua
                               ? [{ label: 'Alokasi Tim', href: '/alokasi/tim', icon: ClipboardList, inertia: false }]
                               : []),
-                          { label: 'Alokasi Saya', href: '/alokasi/saya', icon: CheckSquare, inertia: false },
+                          { label: 'Alokasi Pegawai', href: '/alokasi/pegawai', icon: CheckSquare, inertia: true },
                           { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: false },
                           ...(isKepala || isKetua
                               ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', icon: FileCheck2, inertia: false }]
