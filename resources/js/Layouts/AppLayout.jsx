@@ -87,15 +87,15 @@ export default function AppLayout({ title, children }) {
                               ? [{ label: 'Alokasi Tim', href: '/alokasi/tim', icon: ClipboardList, inertia: true }]
                               : []),
                           { label: 'Alokasi Pegawai', href: '/alokasi/pegawai', icon: CheckSquare, inertia: true },
-                          { label: 'Kalender Pekerjaan', href: '/alokasi/kalender', icon: ClipboardList, inertia: false },
+                          { label: 'Kalender Pekerjaan', href: '/alokasi/kalender', icon: ClipboardList, inertia: true },
                           { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: true },
                           ...(isKepala || isKetua
                               ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', icon: FileCheck2, inertia: true }]
                               : []),
                           ...(isKepala
-                              ? [{ label: 'Approval CKP', href: '/ckp/approval', icon: FileCheck2, inertia: false }]
+                              ? [{ label: 'Approval CKP', href: '/ckp/approval', icon: FileCheck2, inertia: true }]
                               : []),
-                          { label: 'Laporan CKP', href: '/ckp/laporan', icon: FileCheck2, inertia: false },
+                          { label: 'Laporan CKP', href: '/ckp/laporan', icon: FileCheck2, inertia: true },
                       ],
                   },
                   {
@@ -110,7 +110,7 @@ export default function AppLayout({ title, children }) {
               ]),
         {
             label: 'Akun',
-            items: [{ label: 'Profil Saya', href: '/profile', icon: UserCircle, inertia: false }],
+            items: [{ label: 'Profil Saya', href: '/profile', icon: UserCircle, inertia: true }],
         },
     ];
 

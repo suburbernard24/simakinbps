@@ -538,17 +538,13 @@ class CkpController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return view('ckp.laporan', compact(
-            'daftarTim',
-            'daftarPegawai',
-            'selectedUserId',
-            'timId',
-            'currentYear',
-            'currentMonth',
-            'rekapCkp',
-            'daftarTahun',
-            'daftarBulan'
-        ));
+        return Inertia::render('Ckp/Laporan', [
+            'kinerja' => ['items' => $rekapCkp ?? []],
+            'currentYear' => $currentYear,
+            'currentMonth' => $currentMonth,
+            'daftarTahun' => $daftarTahun,
+            'daftarBulan' => $daftarBulan,
+        ]);
     }
 
     /**

@@ -536,6 +536,8 @@ class AlokasiController extends Controller
 
         $alokasi = $query->get();
 
-        return view('alokasi.kalender', compact('alokasi'));
+        return Inertia::render('Alokasi/Kalender', [
+            'alokasi' => $alokasi,
+        ]);
     }
 }

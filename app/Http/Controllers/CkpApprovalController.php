@@ -9,6 +9,7 @@ use App\Services\CkpApprovalService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class CkpApprovalController extends Controller
 {
@@ -83,16 +84,13 @@ class CkpApprovalController extends Controller
             ->whereNotNull('jabatan')->where('jabatan', '!=', '')
             ->distinct()->orderBy('jabatan')->pluck('jabatan');
 
-        return view('ckp.approval.index', compact(
-            'approvals',
-            'summary',
-            'daftarTahun',
-            'daftarBulan',
-            'daftarTim',
-            'daftarJabatan',
-            'sortBy',
-            'sortDir'
-        ));
+        return Inertia::render('Ckp/Approval', [
+            'approvals' => $approvals,
+            'currentYear' => (int) ($request->tahun ?? date('Y')),
+            'currentMonth' => (int) ($request->bulan ?? date('n')),
+            'daftarTahun' => $daftarTahun,
+            'daftarBulan' => $daftarBulan,
+        ]);
     }
 
     /**
