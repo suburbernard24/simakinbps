@@ -21,6 +21,7 @@ export default function AppLayout({ title, children }) {
     const user = auth?.user;
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [alokasiOpen, setAlokasiOpen] = useState(true);
+    const [ckpOpen, setCkpOpen] = useState(true);
 
     const role = user?.role || 'pegawai';
     const isAdmin = role === 'admin';
@@ -97,14 +98,23 @@ export default function AppLayout({ title, children }) {
                               ],
                           },
                           { label: 'Kalender Pekerjaan', href: '/alokasi/kalender', icon: ClipboardList, inertia: true },
-                          { label: 'Capaian Kinerja (CKP)', href: '/ckp', icon: Award, inertia: true },
-                          ...(isKepala || isKetua
-                              ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', icon: FileCheck2, inertia: true }]
-                              : []),
-                          ...(isKepala
-                              ? [{ label: 'Approval CKP', href: '/ckp/approval', icon: FileCheck2, inertia: true }]
-                              : []),
-                          { label: 'Laporan CKP', href: '/ckp/laporan', icon: FileCheck2, inertia: true },
+                          {
+                              label: 'Capaian Kinerja (CKP)',
+                              icon: Award,
+                              isDropdown: true,
+                              open: ckpOpen,
+                              onToggle: () => setCkpOpen(!ckpOpen),
+                              children: [
+                                  { label: 'CKP Saya', href: '/ckp', inertia: true },
+                                  ...(isKepala || isKetua
+                                      ? [{ label: 'Penilaian Kinerja', href: '/ckp/nilai', inertia: true }]
+                                      : []),
+                                  ...(isKepala
+                                      ? [{ label: 'Approval CKP', href: '/ckp/approval', inertia: true }]
+                                      : []),
+                                  { label: 'Laporan CKP', href: '/ckp/laporan', inertia: true },
+                              ],
+                          },
                       ],
                   },
                   {
