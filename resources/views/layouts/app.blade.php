@@ -408,12 +408,12 @@
            class="fixed inset-y-0 left-0 z-50 w-72 sidebar-surface border-r border-slate-200/80 transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-xl lg:shadow-none">
         
         <!-- Sidebar Brand Header & Collapse Toggle -->
-        <div class="py-4 px-4 flex items-center justify-between gap-2 border-b border-white/10 relative bg-transparent">
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-2 group min-w-0">
-                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-11 w-auto max-w-[175px] object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
+        <div style="background: transparent !important; background-color: transparent !important;" class="py-4 px-4 flex items-center justify-center border-b border-white/10 relative">
+            <a href="{{ route('dashboard') }}" class="flex items-center justify-center group">
+                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-11 w-auto max-w-[165px] object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             </a>
 
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1 absolute right-3 top-1/2 -translate-y-1/2">
                 <button type="button" @click="toggleSb()" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-white hover:bg-white/15 transition" :title="sbCollapsed ? 'Perluas menu' : 'Ciutkan menu'" aria-label="Ciutkan atau perluas menu">
                     <i class="fa-solid text-sm text-white" :class="sbCollapsed ? 'fa-angles-right' : 'fa-angles-left'"></i>
                 </button>
