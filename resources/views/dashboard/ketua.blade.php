@@ -6,31 +6,30 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Header Hero Banner (Ketua Tim Command Center) -->
-    <div class="p-6 sm:p-8 rounded-3xl shadow-xl relative overflow-hidden border border-blue-200/60 dark:border-slate-800"
-         style="background: linear-gradient(135deg, #EEF4FC 0%, #E0EDFD 35%, #1E40AF 85%, #0D47A1 100%);">
-        <div class="absolute -right-8 -bottom-8 w-72 h-72 bg-blue-400/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div class="space-y-2">
-                <h2 class="text-2xl sm:text-3xl font-black tracking-tight flex items-center flex-wrap min-h-[36px]" style="color: #0A2540;">
-                    <span class="typewriter-greeting" style="color: #0A2540;" data-text="Halo, {{ Auth::user()->name }}!"></span><span class="typewriter-cursor title-cursor inline-block w-[3px] h-[0.85em] bg-bps-blue ml-1.5 align-middle"></span>
+    <!-- Header & Period Filter -->
+    <div class="ui-surface p-5 sm:p-6 bg-linear-to-r from-[#0A2540] to-[#1565C0] text-white border-0">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">SIMAKINBPS • Ketua Tim</p>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    Halo, {{ Auth::user()->name }}
                 </h2>
-                <p class="text-xs sm:text-sm max-w-2xl leading-relaxed min-h-[22px] font-medium" style="color: #334155;">
-                    <span class="typewriter-desc" data-text="Selamat Datang di SIMAKINBPS - Sistem Manajemen Kinerja BPS Manggarai"></span><span class="typewriter-cursor desc-cursor inline-block w-[2px] h-[0.85em] bg-slate-500 ml-1 align-middle hidden"></span>
+                <p class="text-xs sm:text-sm text-blue-100/90 max-w-2xl leading-relaxed">
+                    Kelola alokasi pekerjaan tim, pantau realisasi, dan lakukan penilaian kinerja anggota tim.
                 </p>
             </div>
 
             <!-- Filter Periode -->
-            <form method="GET" action="{{ route('dashboard') }}" class="filter-card-periode flex flex-wrap items-center gap-2 bg-white/15 dark:bg-slate-900/60 backdrop-blur-md p-2 rounded-2xl border border-white/20 dark:border-slate-700 shadow-sm">
-                <select name="bulan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+            <form method="GET" action="{{ route('dashboard') }}" class="filter-card-periode flex flex-wrap items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/15">
+                <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
                     @foreach($daftarBulan as $blnNum => $blnName)
-                        <option value="{{ $blnNum }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
+                        <option value="{{ $blnNum }}" class="bg-[#0A2540] text-white" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
                     @endforeach
                 </select>
 
-                <select name="tahun" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
                     @foreach($daftarTahun as $th)
-                        <option value="{{ $th }}" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
+                        <option value="{{ $th }}" class="bg-[#0A2540] text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
                     @endforeach
                 </select>
             </form>

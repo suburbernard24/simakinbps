@@ -399,24 +399,24 @@
 
     <!-- SIDEBAR -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 w-72 sidebar-surface transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl lg:shadow-sm">
+           class="fixed inset-y-0 left-0 z-50 w-72 sidebar-surface border-r border-slate-200/80 transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-xl lg:shadow-none">
         
         <!-- Sidebar Brand Header -->
-        <div class="py-5 px-6 flex items-center justify-center border-b border-slate-100 dark:border-slate-800 relative bg-white dark:bg-slate-900">
+        <div class="py-4 px-5 flex items-center justify-center border-b border-slate-200/70 dark:border-slate-800 relative bg-white dark:bg-slate-900">
             <a href="{{ route('dashboard') }}" class="flex items-center justify-center group w-full">
-                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-14 w-auto max-w-[210px] object-contain transition-transform duration-300 group-hover:scale-105" />
+                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-12 w-auto max-w-[200px] object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             </a>
 
             <!-- Close button for mobile -->
-            <button @click="sidebarOpen = false" class="lg:hidden absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <button @click="sidebarOpen = false" class="lg:hidden absolute top-3.5 right-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
 
         <!-- Sidebar User Mini Badge -->
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
+        <div class="px-4 py-3 border-b border-slate-200/70 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
             <a href="{{ route('profile.show') }}" title="Lihat Profil Saya" 
-               class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80 flex items-center gap-3 shadow-xs hover:border-bps-blue/50 hover:shadow-sm transition-all group">
+               class="p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 flex items-center gap-3 hover:border-bps-blue/50 transition-all group">
                 <div class="relative flex-shrink-0">
                     <img src="{{ Auth::user()->avatar_url ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=1565C0&color=ffffff' }}" 
                          alt="{{ Auth::user()->name }}" 

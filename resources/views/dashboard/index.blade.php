@@ -6,32 +6,27 @@
 @section('content')
 <div class="space-y-8">
     
-    <!-- HERO WELCOME BANNER (IKN Forest Aesthetic with Glass Card) -->
-    <div class="relative overflow-hidden rounded-3xl bg-linear-to-r from-emerald-900 via-emerald-800 to-emerald-950 text-white p-6 sm:p-8 shadow-xl border border-emerald-700/40">
-        <!-- Decorative Glow & Background Details -->
-        <div class="absolute -right-10 -bottom-10 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
-        <div class="absolute top-0 right-1/4 w-80 h-80 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
-        
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div class="space-y-2 max-w-2xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-emerald-200">
-                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                    <span>Sistem Informasi Manajemen Kinerja Terintegrasi</span>
-                </div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                    Selamat Datang, {{ Auth::user()->name }}!
+    <!-- INSTITUTIONAL HEADER & PERIOD FILTER -->
+    <div class="ui-surface p-5 sm:p-6 bg-linear-to-r from-[#0A2540] to-[#1565C0] text-white border-0">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1 max-w-2xl">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">
+                    SIMAKINBPS • BPS Kabupaten Manggarai
+                </p>
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    Selamat Datang, {{ Auth::user()->name }}
                 </h2>
-                <p class="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
-                    Pantau capaian target, alokasi beban kerja (IBK), dan kualitas capaian kinerja (CKP) di lingkungan Badan Pusat Statistik Kabupaten Manggarai secara terstruktur dan transparan.
+                <p class="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+                    Ringkasan capaian target, alokasi beban kerja (IBK), dan kualitas capaian kinerja (CKP) periode berjalan.
                 </p>
             </div>
 
             <!-- Quick Period Selector Filter Form -->
-            <div class="shrink-0 bg-white/10 backdrop-blur-xl p-4 rounded-2xl border border-white/20 shadow-inner">
+            <div class="shrink-0 bg-white/10 p-3 rounded-xl border border-white/15">
                 <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-3">
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-200 mb-1">Tahun</label>
-                        <select name="tahun" onchange="this.form.submit()" class="bg-emerald-950/80 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-emerald-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-blue-100 mb-1">Tahun</label>
+                        <select name="tahun" onchange="this.form.submit()" class="bg-[#0A2540]/80 text-white text-xs font-semibold rounded-lg px-3 py-1.5 border border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
                             @foreach(range(date('Y') + 1, date('Y') - 3) as $y)
                                 <option value="{{ $y }}" {{ $currentYear == $y ? 'selected' : '' }}>{{ $y }}</option>
                             @endforeach
@@ -39,8 +34,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-200 mb-1">Bulan</label>
-                        <select name="bulan" onchange="this.form.submit()" class="bg-emerald-950/80 text-white text-xs font-semibold rounded-xl px-3 py-2 border border-emerald-500/40 focus:outline-none focus:ring-2 focus:ring-amber-400 cursor-pointer">
+                        <label class="block text-[10px] font-semibold uppercase tracking-wider text-blue-100 mb-1">Bulan</label>
+                        <select name="bulan" onchange="this.form.submit()" class="bg-[#0A2540]/80 text-white text-xs font-semibold rounded-lg px-3 py-1.5 border border-white/20 focus:outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
                             @php
                                 $bulanNama = [
                                     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -58,23 +53,21 @@
         </div>
     </div>
 
-    <!-- 3 MAIN SUMMARY CARDS (SPECIFICATION HIGHLIGHT) -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- 3 MAIN SUMMARY CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         
         <!-- CARD 1: Rata-Rata CKP Bulan Ini -->
-        <div class="glass-panel p-6 rounded-3xl shadow-glass hover-lift border border-white/80 relative overflow-hidden group">
-            <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-all duration-500"></div>
-            
+        <div class="ui-surface p-5">
             <div class="flex items-start justify-between">
                 <div>
-                    <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-100/80 px-2.5 py-1 rounded-lg border border-amber-200">
+                    <span class="ui-badge bg-amber-50 text-amber-700 border border-amber-200">
                         <i class="fa-solid fa-award text-amber-600"></i>
                         Capaian Kinerja
                     </span>
-                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mt-3">Rata-rata CKP Bulan Ini</h3>
+                    <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mt-3">Rata-rata CKP Bulan Ini</h3>
                 </div>
-                <div class="w-12 h-12 rounded-2xl bg-linear-to-br from-amber-400 to-amber-600 flex items-center justify-center text-white shadow-lg shadow-amber-500/25 group-hover:scale-110 transition-transform">
-                    <i class="fa-solid fa-gauge-high text-xl"></i>
+                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center">
+                    <i class="fa-solid fa-gauge-high text-base"></i>
                 </div>
             </div>
 
