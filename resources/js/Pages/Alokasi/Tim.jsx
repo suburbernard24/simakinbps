@@ -33,30 +33,38 @@ export default function AlokasiTim({
                             Daftar pekerjaan yang dialokasikan kepada anggota tim pada periode berjalan.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 self-start sm:self-auto">
-                        <Calendar className="w-4 h-4 text-slate-400" />
-                        <select
-                            value={currentMonth}
-                            onChange={(e) => handleFilter('bulan', e.target.value)}
-                            className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                            <Calendar className="w-4 h-4 text-slate-400" />
+                            <select
+                                value={currentMonth}
+                                onChange={(e) => handleFilter('bulan', e.target.value)}
+                                className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                            >
+                                {Object.entries(daftarBulan).map(([num, nama]) => (
+                                    <option key={num} value={num}>
+                                        {nama}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={currentYear}
+                                onChange={(e) => handleFilter('tahun', e.target.value)}
+                                className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                            >
+                                {daftarTahun.map((y) => (
+                                    <option key={y} value={y}>
+                                        {y}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <a
+                            href="/alokasi/template"
+                            className="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
                         >
-                            {Object.entries(daftarBulan).map(([num, nama]) => (
-                                <option key={num} value={num}>
-                                    {nama}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            value={currentYear}
-                            onChange={(e) => handleFilter('tahun', e.target.value)}
-                            className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
-                        >
-                            {daftarTahun.map((y) => (
-                                <option key={y} value={y}>
-                                    {y}
-                                </option>
-                            ))}
-                        </select>
+                            Download Template
+                        </a>
                     </div>
                 </div>
 

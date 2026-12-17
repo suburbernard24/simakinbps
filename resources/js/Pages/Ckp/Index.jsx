@@ -41,30 +41,46 @@ export default function CkpIndex({
                             Daftar pekerjaan utama dan tambahan serta realisasi capaian kinerja Anda.
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5 self-start sm:self-auto">
-                        <Calendar className="w-4 h-4 text-slate-400" />
-                        <select
-                            value={currentMonth}
-                            onChange={(e) => handleFilter('bulan', Number(e.target.value))}
-                            className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                    <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                        <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-1.5">
+                            <Calendar className="w-4 h-4 text-slate-400" />
+                            <select
+                                value={currentMonth}
+                                onChange={(e) => handleFilter('bulan', Number(e.target.value))}
+                                className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                            >
+                                {months.map((m, idx) => (
+                                    <option key={idx + 1} value={idx + 1}>
+                                        {m}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={currentYear}
+                                onChange={(e) => handleFilter('tahun', Number(e.target.value))}
+                                className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                            >
+                                {years.map((y) => (
+                                    <option key={y} value={y}>
+                                        {y}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <a
+                            href={`/ckp/tambah-tambahan?tahun=${currentYear}&bulan=${currentMonth}`}
+                            className="px-3 py-2 rounded-lg bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-semibold"
                         >
-                            {months.map((m, idx) => (
-                                <option key={idx + 1} value={idx + 1}>
-                                    {m}
-                                </option>
-                            ))}
-                        </select>
-                        <select
-                            value={currentYear}
-                            onChange={(e) => handleFilter('tahun', Number(e.target.value))}
-                            className="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none"
+                            + Pekerjaan Tambahan
+                        </a>
+                        <a
+                            href={`/ckp/cetak?tahun=${currentYear}&bulan=${currentMonth}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold"
                         >
-                            {years.map((y) => (
-                                <option key={y} value={y}>
-                                    {y}
-                                </option>
-                            ))}
-                        </select>
+                            Cetak CKP
+                        </a>
                     </div>
                 </div>
 

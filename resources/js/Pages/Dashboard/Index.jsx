@@ -30,6 +30,7 @@ export default function DashboardIndex({
     currentYear = new Date().getFullYear(),
     stats = {},
     shortcuts = [],
+    rekapPegawai = [],
 }) {
     const { auth } = usePage().props;
     const user = auth?.user;
@@ -162,6 +163,37 @@ export default function DashboardIndex({
                                     <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#1565C0] shrink-0" />
                                 </a>
                             ))}
+                        </div>
+                    </section>
+                )}
+                {rekapPegawai.length > 0 && (
+                    <section className="bg-white border border-slate-200/80 rounded-xl overflow-hidden">
+                        <div className="px-5 py-4 border-b border-slate-200/70">
+                            <h3 className="text-sm font-semibold text-slate-900">Rekap Kinerja Pegawai</h3>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                        <th className="px-4 py-3">Pegawai</th>
+                                        <th className="px-4 py-3">Skor Kinerja</th>
+                                        <th className="px-4 py-3">Nilai CKP</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 text-xs">
+                                    {rekapPegawai.map((row, idx) => (
+                                        <tr key={row.pegawai?.id || idx} className="hover:bg-slate-50/70">
+                                            <td className="px-4 py-3 font-semibold text-slate-900">
+                                                {row.pegawai?.name || row.nama || '—'}
+                                            </td>
+                                            <td className="px-4 py-3 text-slate-600">{row.skor_kinerja ?? '—'}</td>
+                                            <td className="px-4 py-3 font-semibold text-[#1565C0]">
+                                                {row.nilai_ckp ?? '—'}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
                     </section>
                 )}
