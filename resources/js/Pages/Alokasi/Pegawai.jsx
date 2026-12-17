@@ -78,19 +78,19 @@ export default function AlokasiPegawai({
                                     </tr>
                                 ) : (
                                     rekapPegawai.map((row, idx) => (
-                                        <tr key={row.id || idx} className="hover:bg-slate-50/70">
+                                        <tr key={row.id || row.pegawai?.id || idx} className="hover:bg-slate-50/70">
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <Users className="w-4 h-4 text-[#1565C0] shrink-0" />
                                                     <span className="font-semibold text-slate-900">
-                                                        {row.name || row.nama || '—'}
+                                                        {row.pegawai?.name || row.name || row.nama || '—'}
                                                     </span>
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 text-slate-700">{row.total_pekerjaan ?? row.total ?? 0}</td>
-                                            <td className="px-4 py-3 text-slate-700">{row.selesai ?? 0}</td>
+                                            <td className="px-4 py-3 text-slate-700">{row.selesai ?? row.pekerjaan_selesai ?? 0}</td>
                                             <td className="px-4 py-3 font-semibold text-[#1565C0]">
-                                                {row.avg_capaian ?? row.nilai_ckp ?? '—'}
+                                                {row.rata_rata_capaian ?? row.avg_capaian ?? row.nilai_ckp ?? '—'}
                                             </td>
                                         </tr>
                                     ))

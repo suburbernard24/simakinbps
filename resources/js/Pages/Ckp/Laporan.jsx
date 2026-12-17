@@ -79,10 +79,10 @@ export default function CkpLaporan({
                         <table className="w-full text-left border-collapse">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                                    <th className="px-4 py-3">Kegiatan</th>
+                                    <th className="px-4 py-3">Pegawai / Kegiatan</th>
                                     <th className="px-4 py-3">Target</th>
                                     <th className="px-4 py-3">Realisasi</th>
-                                    <th className="px-4 py-3">Kualitas</th>
+                                    <th className="px-4 py-3">Nilai CKP / Kualitas</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 text-xs">
@@ -94,18 +94,18 @@ export default function CkpLaporan({
                                     </tr>
                                 ) : (
                                     items.map((item, idx) => (
-                                        <tr key={item.id || idx} className="hover:bg-slate-50/70">
+                                        <tr key={item.id || item.pegawai?.id || idx} className="hover:bg-slate-50/70">
                                             <td className="px-4 py-3 font-semibold text-slate-900">
-                                                {item.nama_pekerjaan || item.kegiatan || '—'}
+                                                {item.pegawai?.name || item.nama_pekerjaan || item.kegiatan || '—'}
                                             </td>
                                             <td className="px-4 py-3 text-slate-600">
-                                                {item.target ?? 0} {item.satuan || ''}
+                                                {item.kinerja?.total_target ?? item.target ?? 0} {item.satuan || ''}
                                             </td>
                                             <td className="px-4 py-3 text-slate-600">
-                                                {item.realisasi ?? 0} {item.satuan || ''}
+                                                {item.kinerja?.total_realisasi ?? item.realisasi ?? 0} {item.satuan || ''}
                                             </td>
                                             <td className="px-4 py-3 font-semibold text-[#1565C0]">
-                                                {item.kualitas ?? item.nilai_kualitas ?? '—'}
+                                                {item.kinerja?.nilai_ckp ?? item.kualitas ?? item.nilai_kualitas ?? '—'}
                                             </td>
                                         </tr>
                                     ))
