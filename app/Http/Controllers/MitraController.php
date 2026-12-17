@@ -6,6 +6,7 @@ use App\Models\AlokasiMitra;
 use App\Models\Mitra;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -45,7 +46,12 @@ class MitraController extends Controller
 
         $mitras = $query->orderBy('nama')->paginate(12)->withQueryString();
 
-        return view('mitra.index', compact('mitras'));
+        return Inertia::render('Mitra/Index', [
+            'mitras' => $mitras,
+            'filters' => [
+                'search' => $request->input('search', ''),
+            ],
+        ]);
     }
 
     /**
