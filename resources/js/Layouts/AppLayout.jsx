@@ -72,7 +72,7 @@ export default function AppLayout({ title, children }) {
                   {
                       label: 'Layanan Surat',
                       items: [
-                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: false },
+                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: true },
                       ],
                   },
               ]
@@ -123,7 +123,7 @@ export default function AppLayout({ title, children }) {
                           { label: 'Data Pegawai', href: '/admin/pegawai', icon: Users, inertia: false },
                           { label: 'Tim Kerja', href: '/admin/tim', icon: Building2, inertia: false },
                           { label: 'Mitra Statistik', href: '/mitra', icon: Users, inertia: true },
-                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: false },
+                          { label: 'e-Surat BPS', href: '/surat/dashboard', icon: FileCheck2, inertia: true },
                       ],
                   },
               ]),

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { router } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
-import { Calendar, FileCheck2 } from 'lucide-react';
+import { Calendar, FileCheck2, Check } from 'lucide-react';
 
 export default function CkpNilai({
     ckp = [],
@@ -12,6 +12,12 @@ export default function CkpNilai({
     daftarBulan = {},
 }) {
     const allItems = [...(Array.isArray(ckp) ? ckp : []), ...(Array.isArray(ckp_tambahan) ? ckp_tambahan : [])];
+    const [scores, setScores] = useState({});
+
+    const handleSaveScore = (id, currentVal) => {
+        const nilai = scores[id] ?? currentVal ?? 100;
+        router.post(`/ckp/nilai/${id}`, { nilai_kualitas: nilai }, { preserveScroll: true });
+    };
 
     const handleFilter = (key, val) => {
         router.get(
@@ -96,8 +102,25 @@ export default function CkpNilai({
                                             <td className="px-4 py-3 text-slate-600">
                                                 {item.realisasi ?? 0} / {item.target ?? 0} {item.satuan || ''}
                                             </td>
-                                            <td className="px-4 py-3 font-semibold text-[#1565C0]">
-                                                {item.kualitas ?? item.nilai_kualitas ?? 'Belum dinilai'}
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-2">
+                                                    <input
+                                                        type="number"
+                                                        min="0"
+                                                        max="100"
+                                                        defaultValue={item.kualitas ?? item.nilai_kualitas ?? ''}
+                                                        onChange={(e) => setScores({ ...scores, [item.id]: e.target.value })}
+                                                        placeholder="0-100"
+                                                        className="w-20 px-2 py-1 text-xs border border-slate-200 rounded-md focus:outline-none focus:border-[#1565C0]"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleSaveScore(item.id, item.kualitas ?? item.nilai_kualitas)}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-semibold"
+                                                    >
+                                                        <Check className="w-3 h-3" /> Simpan
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
