@@ -1,16 +1,36 @@
-import React from 'react';
-import { router } from '@inertiajs/react';
+import React, { useState } from 'react';
+import { router, useForm } from '@inertiajs/react';
 import AppLayout from '../../Layouts/AppLayout';
-import { Calendar, ClipboardList } from 'lucide-react';
+import { Calendar, ClipboardList, Plus, X } from 'lucide-react';
 
 export default function AlokasiTim({
     alokasi = [],
+    pegawais = [],
     currentYear,
     currentMonth,
     daftarTahun = [],
     daftarBulan = {},
 }) {
     const items = Array.isArray(alokasi) ? alokasi : alokasi?.data || [];
+    const [showModal, setShowModal] = useState(false);
+    const { data, setData, post, processing, reset } = useForm({
+        user_id: '',
+        nama_pekerjaan: '',
+        target: 1,
+        satuan: 'Dokumen',
+        tahun: currentYear,
+        bulan: currentMonth,
+    });
+
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        post('/alokasi', {
+            onSuccess: () => {
+                reset();
+                setShowModal(false);
+            },
+        });
+    };
 
     const handleFilter = (key, val) => {
         router.get(
@@ -65,6 +85,13 @@ export default function AlokasiTim({
                         >
                             Download Template
                         </a>
+                        <button
+                            type="button"
+                            onClick={() => setShowModal(true)}
+                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-semibold"
+                        >
+                            <Plus className="w-4 h-4" /> Alokasikan Pekerjaan
+                        </button>
                     </div>
                 </div>
 
@@ -118,6 +145,86 @@ export default function AlokasiTim({
                     </div>
                 </div>
             </div>
+
+            {showModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+                    <div className="bg-white rounded-xl border border-slate-200 w-full max-w-md p-5 space-y-4">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                            <h3 className="text-sm font-bold text-slate-900">Alokasikan Pekerjaan</h3>
+                            <button onClick={() => setShowModal(false)} className="text-slate-400 hover:text-slate-600">
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+                        <form onSubmit={handleSubmit} className="space-y-3">
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Pegawai</label>
+                                <select
+                                    required
+                                    value={data.user_id}
+                                    onChange={(e) => setData('user_id', e.target.value)}
+                                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                                >
+                                    <option value="">Pilih Pegawai...</option>
+                                    {pegawais.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Pekerjaan</label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={data.nama_pekerjaan}
+                                    onChange={(e) => setData('nama_pekerjaan', e.target.value)}
+                                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1">Target</label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        required
+                                        value={data.target}
+                                        onChange={(e) => setData('target', e.target.value)}
+                                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={data.satuan}
+                                        onChange={(e) => setData('satuan', e.target.value)}
+                                        className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowModal(false)}
+                                    className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600"
+                                >
+                                    Batal
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="px-4 py-2 rounded-lg bg-[#1565C0] hover:bg-[#0D47A1] text-white text-xs font-semibold disabled:opacity-50"
+                                >
+                                    {processing ? 'Menyimpan...' : 'Simpan'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AppLayout>
     );
 }

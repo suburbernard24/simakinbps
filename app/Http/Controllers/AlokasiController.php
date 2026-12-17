@@ -464,6 +464,7 @@ class AlokasiController extends Controller
 
         return Inertia::render('Alokasi/Tim', [
             'alokasi' => $alokasi,
+            'pegawais' => $pegawais ?? [],
             'currentYear' => $currentYear,
             'currentMonth' => $currentMonth,
             'daftarTahun' => $daftarTahun,
