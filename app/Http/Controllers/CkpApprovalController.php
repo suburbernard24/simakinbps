@@ -84,13 +84,16 @@ class CkpApprovalController extends Controller
             ->whereNotNull('jabatan')->where('jabatan', '!=', '')
             ->distinct()->orderBy('jabatan')->pluck('jabatan');
 
-        return Inertia::render('Ckp/Approval', [
-            'approvals' => $approvals,
-            'currentYear' => (int) ($request->tahun ?? date('Y')),
-            'currentMonth' => (int) ($request->bulan ?? date('n')),
-            'daftarTahun' => $daftarTahun,
-            'daftarBulan' => $daftarBulan,
-        ]);
+        return view('ckp.approval.index', compact(
+            'approvals',
+            'summary',
+            'daftarTahun',
+            'daftarBulan',
+            'daftarTim',
+            'daftarJabatan',
+            'sortBy',
+            'sortDir'
+        ));
     }
 
     /**

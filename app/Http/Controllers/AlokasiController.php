@@ -462,14 +462,18 @@ class AlokasiController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return Inertia::render('Alokasi/Tim', [
-            'alokasi' => $alokasi,
-            'pegawais' => $pegawais ?? [],
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'daftarTahun' => $daftarTahun,
-            'daftarBulan' => $daftarBulan,
-        ]);
+        return view('alokasi.tim', compact(
+            'alokasi',
+            'daftarTim',
+            'daftarPegawai',
+            'pegawais',
+            'timSaya',
+            'selectedAsalTim',
+            'currentYear',
+            'currentMonth',
+            'daftarTahun',
+            'daftarBulan'
+        ));
     }
 
     // =========================================================================
@@ -508,13 +512,18 @@ class AlokasiController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return Inertia::render('Alokasi/Pegawai', [
-            'rekapPegawai' => $rekapPegawai,
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'daftarTahun' => $daftarTahun,
-            'daftarBulan' => $daftarBulan,
-        ]);
+        return view('alokasi.pegawai', compact(
+            'rekapPegawai',
+            'daftarTim',
+            'daftarPegawai',
+            'currentYear',
+            'currentMonth',
+            'timId',
+            'jenisPekerjaan',
+            'pegawaiId',
+            'daftarTahun',
+            'daftarBulan'
+        ));
     }
 
     // =========================================================================
@@ -537,8 +546,6 @@ class AlokasiController extends Controller
 
         $alokasi = $query->get();
 
-        return Inertia::render('Alokasi/Kalender', [
-            'alokasi' => $alokasi,
-        ]);
+        return view('alokasi.kalender', compact('alokasi'));
     }
 }

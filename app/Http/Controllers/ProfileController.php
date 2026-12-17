@@ -17,9 +17,7 @@ class ProfileController extends Controller
     public function show()
     {
         $user = Auth::user();
-        return Inertia::render('Profile/Show', [
-            'user' => $user,
-        ]);
+        return view('profile.show', compact('user'));
     }
 
     /**

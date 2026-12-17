@@ -96,15 +96,31 @@ class CkpController extends Controller
         $approvalTarget = CkpApprovalService::syncValidity($approvalTarget);
         $approvalRealisasi = CkpApprovalService::syncValidity($approvalRealisasi);
 
-        return Inertia::render('Ckp/Index', [
-            'ckp' => $ckp,
-            'ckp_tambahan' => $ckp_tambahan,
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'avgNilaiCkp' => $avgNilaiCkp,
-            'totalTarget' => $totalTarget,
-            'totalRealisasi' => $totalRealisasi,
-        ]);
+        return view('ckp.index', compact(
+            'ckp',
+            'ckp_tambahan',
+            'currentYear',
+            'currentMonth',
+            'approvalBulan',
+            'approvalTarget',
+            'approvalRealisasi',
+            'totalTarget',
+            'totalRealisasi',
+            'avgPersentaseKuantitas',
+            'avgKualitas',
+            'avgNilaiCkp',
+            'skorKinerja',
+            'totalEstimasiJam',
+            'jamKerjaAktif',
+            'hariKerjaAktif',
+            'countBelumDinilai',
+            'countSudahDinilai',
+            'daftarTahun',
+            'daftarBulan',
+            'daftarTim',
+            'selectedAsalTim',
+            'selectedJenisPekerjaan'
+        ));
     }
 
     /**
@@ -415,14 +431,19 @@ class CkpController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return Inertia::render('Ckp/Nilai', [
-            'ckp' => $ckp,
-            'ckp_tambahan' => $ckp_tambahan,
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'daftarTahun' => $daftarTahun,
-            'daftarBulan' => $daftarBulan,
-        ]);
+        return view('ckp.nilai', compact(
+            'ckp',
+            'ckp_tambahan',
+            'users',
+            'selectedUserId',
+            'selectedAsalTim',
+            'selectedJenisPekerjaan',
+            'daftarTim',
+            'currentYear',
+            'currentMonth',
+            'daftarTahun',
+            'daftarBulan'
+        ));
     }
 
     /**
@@ -538,13 +559,17 @@ class CkpController extends Controller
         $daftarTahun = $this->getDaftarTahun();
         $daftarBulan = $this->getDaftarBulan();
 
-        return Inertia::render('Ckp/Laporan', [
-            'kinerja' => ['items' => $rekapCkp ?? []],
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'daftarTahun' => $daftarTahun,
-            'daftarBulan' => $daftarBulan,
-        ]);
+        return view('ckp.laporan', compact(
+            'daftarTim',
+            'daftarPegawai',
+            'selectedUserId',
+            'timId',
+            'currentYear',
+            'currentMonth',
+            'rekapCkp',
+            'daftarTahun',
+            'daftarBulan'
+        ));
     }
 
     /**

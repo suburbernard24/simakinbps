@@ -73,16 +73,16 @@ class AdminController extends Controller
             $availableYears = array_values($availableYears);
         }
 
-        return Inertia::render('Admin/Dashboard', [
-            'totalPegawai' => $totalPegawai,
-            'totalTim' => $totalTim,
-            'hariKerjaBulanIni' => $hariKerjaBulanIni,
-            'recentUsers' => $recentUsers,
-            'teams' => $teams,
-            'currentYear' => $currentYear,
-            'currentMonth' => $currentMonth,
-            'availableYears' => $availableYears,
-        ]);
+        return view('admin.dashboard', compact(
+            'totalPegawai',
+            'totalTim',
+            'hariKerjaBulanIni',
+            'recentUsers',
+            'teams',
+            'currentYear',
+            'currentMonth',
+            'availableYears'
+        ));
     }
 
     // =========================================================================
@@ -180,14 +180,7 @@ class AdminController extends Controller
         $jabatans = User::whereNotNull('jabatan')->where('jabatan', '!=', '')->distinct()->orderBy('jabatan')->pluck('jabatan');
         $pendidikans = User::whereNotNull('pendidikan_terakhir')->where('pendidikan_terakhir', '!=', '')->distinct()->orderBy('pendidikan_terakhir')->pluck('pendidikan_terakhir');
 
-        return Inertia::render('Admin/Pegawai/Index', [
-            'pegawais' => $pegawais,
-            'teams' => $teams,
-            'filters' => [
-                'search' => $request->input('search', ''),
-                'role' => $request->input('role', ''),
-            ],
-        ]);
+        return view('admin.pegawai.index', compact('pegawais', 'teams', 'jabatans', 'pendidikans', 'sortBy', 'sortDir'));
     }
 
     public function pegawaiCreate()
@@ -1103,11 +1096,15 @@ class AdminController extends Controller
 
         $hasAnyTeams = !empty($yearsWithTeams);
 
-        return Inertia::render('Admin/Tim/Index', [
-            'teams' => $teams,
-            'selectedTahun' => $selectedTahun,
-            'availableYears' => $availableYears,
-        ]);
+        return view('admin.tim.index', compact(
+            'teams',
+            'ketuaCandidates',
+            'allPegawai',
+            'selectedTahun',
+            'availableYears',
+            'yearsWithTeams',
+            'hasAnyTeams'
+        ));
     }
 
     public function timStore(Request $request)

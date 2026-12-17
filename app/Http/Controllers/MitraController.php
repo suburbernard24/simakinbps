@@ -46,12 +46,7 @@ class MitraController extends Controller
 
         $mitras = $query->orderBy('nama')->paginate(12)->withQueryString();
 
-        return Inertia::render('Mitra/Index', [
-            'mitras' => $mitras,
-            'filters' => [
-                'search' => $request->input('search', ''),
-            ],
-        ]);
+        return view('mitra.index', compact('mitras'));
     }
 
     /**
