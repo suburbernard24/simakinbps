@@ -6,131 +6,24 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Header & Period Filter -->
-    <div class="ui-surface p-5 sm:p-6 bg-linear-to-r from-[#0A2540] to-[#1565C0] text-white border-0">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="space-y-1">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">SIMAKINBPS • Ruang Kerja Pegawai</p>
-                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Halo, {{ Auth::user()->name }}
-                </h2>
-                <p class="text-xs sm:text-sm text-blue-100/90 max-w-2xl leading-relaxed">
-                    Pantau daftar pekerjaan, isi realisasi, kelola pekerjaan tambahan, dan cetak CKP Anda.
-                </p>
-            </div>
+    @include('dashboard.partials.page-head', [
+        'eyebrow' => 'Ruang Kerja Pegawai',
+        'sub' => 'Pantau daftar pekerjaan, isi realisasi, kelola pekerjaan tambahan, dan cetak CKP Anda.',
+        'bulanList' => $daftarBulan, 'tahunList' => $daftarTahun,
+    ])
 
-            <!-- Filter Periode -->
-            <form method="GET" action="{{ route('dashboard') }}" class="filter-card-periode flex flex-wrap items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/15">
-                <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
-                    @foreach($daftarBulan as $blnNum => $blnName)
-                        <option value="{{ $blnNum }}" class="bg-[#0A2540] text-white" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
-                    @endforeach
-                </select>
+    @include('dashboard.partials.quick-links', ['links' => [
+        ['href' => route('ckp.index'), 'label' => 'Isi Realisasi', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Input dan perbarui realisasi pekerjaan yang ditugaskan kepada Anda.'],
+        ['href' => route('ckp.index'), 'label' => 'Cetak CKP', 'icon' => 'fa-solid fa-print', 'desc' => 'Periksa status persetujuan dan cetak dokumen CKP-T serta CKP-R.'],
+    ]])
 
-                <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
-                    @foreach($daftarTahun as $th)
-                        <option value="{{ $th }}" class="bg-[#0A2540] text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
-                    @endforeach
-                </select>
-            </form>
-        </div>
-    </div>
-
-    <!-- Shortcut Menu Cepat Anggota Tim -->
-    <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Menu Cepat</h2>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('ckp.index'),
-                'title' => 'Isi Realisasi',
-                'description' => 'Input dan perbarui realisasi pekerjaan yang ditugaskan kepada Anda.',
-                'icon' => 'fa-solid fa-clipboard-check',
-                'color' => 'blue',
-            ])
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('ckp.index'),
-                'title' => 'Cetak CKP',
-                'description' => 'Periksa status persetujuan dan cetak dokumen CKP-T serta CKP-R.',
-                'icon' => 'fa-solid fa-print',
-                'color' => 'emerald',
-            ])
-        </div>
-    </div>
-
-    <!-- Personal Metrics Grid (6 Distinct Cards) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        
-        <!-- 1. Pekerjaan Utama -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Pekerjaan Utama</span>
-                <div class="w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-bps-blue dark:text-blue-300 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-briefcase"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-slate-900 dark:text-white mt-2">{{ $kinerja['jumlah_utama'] }}</p>
-        </div>
-
-        <!-- 2. Pekerjaan Tambahan -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Pekerjaan Tambahan</span>
-                <div class="w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-300 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-layer-group"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">{{ $kinerja['jumlah_tambahan'] }}</p>
-        </div>
-
-        <!-- 3. Berjalan -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Berjalan</span>
-                <div class="w-7 h-7 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-spinner fa-spin-pulse"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-2">{{ $kinerja['berjalan'] }}</p>
-
-        </div>
-
-        <!-- 4. Selesai -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Selesai</span>
-                <div class="w-7 h-7 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-circle-check"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">{{ $kinerja['selesai'] }}</p>
-
-        </div>
-
-        <!-- 5. Skor Kinerja -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Skor Kinerja</span>
-                <div class="w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-bps-blue dark:text-blue-300 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-gauge-high"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-bps-blue dark:text-blue-400 mt-2">{{ $kinerja['skor_kinerja'] }}%</p>
-        </div>
-
-        <!-- 6. CKP Bulanan -->
-        <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-            <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">CKP Saya</span>
-                <div class="w-7 h-7 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-500 flex items-center justify-center text-xs">
-                    <i class="fa-solid fa-award"></i>
-                </div>
-            </div>
-            <p class="text-2xl font-black text-amber-500 mt-2">{{ $kinerja['nilai_ckp'] }}</p>
-        </div>
-
-    </div>
+    @include('dashboard.partials.stat-strip', ['items' => [
+        ['label' => 'Pekerjaan Utama', 'value' => $kinerja['jumlah_utama'], 'note' => 'Tambahan '.$kinerja['jumlah_tambahan']],
+        ['label' => 'Berjalan', 'value' => $kinerja['berjalan']],
+        ['label' => 'Selesai', 'value' => $kinerja['selesai']],
+        ['label' => 'Skor Kinerja', 'value' => $kinerja['skor_kinerja'].'%'],
+        ['label' => 'CKP Saya', 'value' => $kinerja['nilai_ckp'], 'accent' => true],
+    ]])
 
     <!-- Main Layout: Chart & Employee List -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

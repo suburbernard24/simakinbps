@@ -59,17 +59,17 @@
         font-size: 11px !important;
         padding: 3px 6px !important;
         border-radius: 8px !important;
-        border: 1px solid #BEDAF0 !important;
-        background-color: #E8F1FD !important;
-        color: #1565C0 !important;
+        border: 1px solid #C9D9EA !important;
+        background-color: #EAF1F8 !important;
+        color: #1D4F91 !important;
         font-weight: 700 !important;
         text-align: center;
         transition: all 0.2s ease;
     }
     .fc-event:hover {
-        background-color: #1565C0 !important;
+        background-color: #1D4F91 !important;
         color: #ffffff !important;
-        border-color: #1565C0 !important;
+        border-color: #1D4F91 !important;
     }
     html.dark .fc-event {
         background-color: rgba(30, 58, 138, 0.35) !important;
@@ -109,9 +109,9 @@
         background-color: #f1f5f9 !important;
     }
     .fc-button-active {
-        background-color: #1565C0 !important;
+        background-color: #1D4F91 !important;
         color: white !important;
-        border-color: #1565C0 !important;
+        border-color: #1D4F91 !important;
     }
 </style>
 @endpush

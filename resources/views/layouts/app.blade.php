@@ -374,6 +374,9 @@
         }
     </style>
 
+    <!-- SIMAKINBPS UI layer (design system terpusat) -->
+    <link rel="stylesheet" href="{{ asset('css/simakin-ui.css') }}?v=2">
+
     @stack('styles')
 </head>
 @php
@@ -383,7 +386,10 @@
     $autoOpenPengumuman    = $justLoggedIn && request()->routeIs('dashboard', 'admin.dashboard') && $jumlahPengumumanAktif > 0;
 @endphp
 <body class="h-full font-sans antialiased text-slate-800 dark:text-slate-100 selection:bg-bps-blue selection:text-white bg-[#F4F7FC] dark:bg-[#0B1120]" 
-      x-data="{ sidebarOpen: false, profileDropdown: false, pengumumanOpen: {{ $autoOpenPengumuman ? 'true' : 'false' }} }">
+      x-data="{ sidebarOpen: false, profileDropdown: false, pengumumanOpen: {{ $autoOpenPengumuman ? 'true' : 'false' }},
+               sbCollapsed: (() => { try { return localStorage.getItem('simakin-sb') === '1'; } catch (e) { return false; } })(),
+               toggleSb() { this.sbCollapsed = !this.sbCollapsed; try { localStorage.setItem('simakin-sb', this.sbCollapsed ? '1' : '0'); } catch (e) {} } }"
+      :class="{ 'sk-collapsed': sbCollapsed }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" 
@@ -927,12 +933,15 @@
     </aside>
 
     <!-- MAIN CONTENT WRAPPER -->
-    <div class="lg:pl-72 flex flex-col min-h-screen">
+    <div class="sk-main flex flex-col min-h-screen">
         
         <!-- TOP NAVBAR -->
         <header class="sticky top-0 z-30 h-16 glass-navbar flex items-center justify-between px-4 sm:px-8 shadow-xs">
             
             <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" @click="toggleSb()" class="sk-collapse-btn" :title="sbCollapsed ? 'Perluas menu' : 'Ciutkan menu'" aria-label="Ciutkan atau perluas menu">
+                    <i class="fa-solid" :class="sbCollapsed ? 'fa-angles-right' : 'fa-angles-left'"></i>
+                </button>
                 <button @click="sidebarOpen = true" 
                         class="lg:hidden p-2 rounded-xl text-slate-600 hover:text-bps-blue hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none transition">
                     <i class="fa-solid fa-bars text-lg"></i>

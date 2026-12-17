@@ -3,8 +3,7 @@
     <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 items-center justify-between">
         <div>
             <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>
-                <h3 class="text-base font-black text-slate-900 dark:text-white">
+                                <h3 class="sk-panel-title">
                     Visualisasi Alokasi &amp; Skor Kinerja Pegawai
                 </h3>
             </div>
@@ -44,16 +43,16 @@
                         {
                             label: 'Total Pekerjaan',
                             data: {!! json_encode($globalChartPekerjaan ?? []) !!},
-                            backgroundColor: '#1565C0',
-                            borderRadius: 6,
+                            backgroundColor: '#1D4F91',
+                            borderRadius: 4,
                             barPercentage: 0.75,
                             categoryPercentage: 0.8,
                         },
                         {
                             label: 'Skor Kinerja (%)',
                             data: {!! json_encode($globalChartKinerja ?? []) !!},
-                            backgroundColor: '#6366F1',
-                            borderRadius: 6,
+                            backgroundColor: '#0F8B8D',
+                            borderRadius: 4,
                             barPercentage: 0.75,
                             categoryPercentage: 0.8,
                         }
@@ -85,7 +84,7 @@
                             titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
                             bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
                             padding: 12,
-                            cornerRadius: 10,
+                            cornerRadius: 8,
                             boxPadding: 6,
                         }
                     },

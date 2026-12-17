@@ -6,169 +6,47 @@
 @section('content')
 <div class="space-y-6">
 
-    <!-- Header & Period Filter -->
-    <div class="ui-surface p-5 sm:p-6 bg-linear-to-r from-[#0A2540] to-[#1565C0] text-white border-0">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div class="space-y-1">
-                <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">SIMAKINBPS • Ketua Tim</p>
-                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Halo, {{ Auth::user()->name }}
-                </h2>
-                <p class="text-xs sm:text-sm text-blue-100/90 max-w-2xl leading-relaxed">
-                    Kelola alokasi pekerjaan tim, pantau realisasi, dan lakukan penilaian kinerja anggota tim.
-                </p>
-            </div>
+    @include('dashboard.partials.page-head', [
+        'eyebrow' => 'Ketua Tim' . ($tim ? ' · ' . $tim->nama_tim : ''),
+        'sub' => 'Kelola alokasi pekerjaan tim, pantau realisasi, dan lakukan penilaian kinerja anggota tim.',
+        'bulanList' => $daftarBulan, 'tahunList' => $daftarTahun,
+    ])
 
-            <!-- Filter Periode -->
-            <form method="GET" action="{{ route('dashboard') }}" class="filter-card-periode flex flex-wrap items-center gap-2 bg-white/10 p-2 rounded-xl border border-white/15">
-                <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
-                    @foreach($daftarBulan as $blnNum => $blnName)
-                        <option value="{{ $blnNum }}" class="bg-[#0A2540] text-white" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
-                    @endforeach
-                </select>
+    @include('dashboard.partials.quick-links', ['links' => [
+        ['href' => route('alokasi.tim'), 'label' => 'Alokasikan Pekerjaan', 'icon' => 'fa-solid fa-circle-plus', 'desc' => 'Tambahkan dan distribusikan pekerjaan kepada anggota tim.'],
+        ['href' => route('ckp.index'), 'label' => 'Isi Realisasi', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Input dan perbarui realisasi pekerjaan.'],
+        ['href' => route('ckp.nilai'), 'label' => 'Penilaian Kinerja', 'icon' => 'fa-solid fa-file-circle-check', 'badge' => $pendingPenilaianKetua ?? 0, 'badgeLabel' => 'belum dinilai', 'desc' => 'Lakukan penilaian terhadap pekerjaan utama anggota tim.'],
+        ['href' => route('ckp.index'), 'label' => 'Cetak CKP', 'icon' => 'fa-solid fa-print', 'desc' => 'Lihat status persetujuan dan cetak dokumen CKP-T serta CKP-R.'],
+    ]])
 
-                <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0A2540]/80 text-white border border-white/20 outline-none focus:ring-2 focus:ring-blue-300 cursor-pointer">
-                    @foreach($daftarTahun as $th)
-                        <option value="{{ $th }}" class="bg-[#0A2540] text-white" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
-                    @endforeach
-                </select>
-            </form>
+    <!-- Statistik tim -->
+    <section class="space-y-3">
+        <div class="flex items-baseline justify-between gap-3 flex-wrap">
+            <h3 class="sk-panel-title">Statistik Tim{{ $tim ? ' ' . $tim->nama_tim : '' }}</h3>
+            <span class="text-xs text-slate-500">{{ $daftarBulan[$currentMonth] }} {{ $currentYear }} · {{ count($rekapTimPegawai) }} anggota</span>
         </div>
-    </div>
+        @include('dashboard.partials.stat-strip', ['items' => [
+            ['label' => 'Total Pekerjaan Tim', 'value' => $totalUtama + $totalTambahan, 'note' => 'Utama <strong>'.$totalUtama.'</strong> · Tambahan <strong>'.$totalTambahan.'</strong>'],
+            ['label' => 'Berjalan', 'value' => $pekerjaanBerjalan],
+            ['label' => 'Selesai', 'value' => $pekerjaanSelesai],
+            ['label' => 'Rata-rata Skor Tim', 'value' => $timSkorKinerja.'%'],
+            ['label' => 'Rata-rata CKP Tim', 'value' => $timCkp, 'accent' => true],
+        ]])
+    </section>
 
-    <!-- Shortcut Menu Cepat Ketua Tim -->
-    <div class="space-y-2.5">
-        <div class="flex items-center justify-between">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Menu Cepat</h2>
+    <!-- Capaian pribadi ketua tim -->
+    <section class="space-y-3">
+        <div class="flex items-baseline justify-between gap-3 flex-wrap">
+            <h3 class="sk-panel-title">Capaian Pribadi</h3>
+            <a href="{{ route('ckp.index') }}" class="sk-panel-link">Kelola CKP pribadi &rarr;</a>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('alokasi.tim'),
-                'title' => 'Alokasikan Pekerjaan',
-                'description' => 'Tambahkan dan distribusikan pekerjaan kepada anggota tim.',
-                'icon' => 'fa-solid fa-circle-plus',
-                'color' => 'blue',
-            ])
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('ckp.index'),
-                'title' => 'Isi Realisasi',
-                'description' => 'Input dan perbarui realisasi pekerjaan.',
-                'icon' => 'fa-solid fa-clipboard-check',
-                'color' => 'indigo',
-            ])
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('ckp.nilai'),
-                'title' => 'Penilaian Kinerja',
-                'description' => 'Lakukan penilaian terhadap pekerjaan utama anggota tim.',
-                'icon' => 'fa-solid fa-file-circle-check',
-                'color' => 'emerald',
-                'badgeCount' => $pendingPenilaianKetua ?? 0,
-                'badgeLabel' => 'Belum Dinilai',
-            ])
-            @include('dashboard.partials.shortcut-card', [
-                'href' => route('ckp.index'),
-                'title' => 'Cetak CKP',
-                'description' => 'Lihat status persetujuan dan cetak dokumen CKP-T serta CKP-R.',
-                'icon' => 'fa-solid fa-print',
-                'color' => 'amber',
-            ])
-        </div>
-    </div>
-
-    <!-- SECTION 1: RINGKASAN KINERJA TIM KERJA (TIM COMMAND STATS) -->
-    <div>
-        <div class="flex items-center justify-between mb-3 px-1">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>
-                <h3 class="text-xs font-extrabold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                    Statistik Tim: {{ $tim ? $tim->nama_tim : 'Tim Kerja' }} (Periode {{ $daftarBulan[$currentMonth] }} {{ $currentYear }})
-                </h3>
-            </div>
-            <span class="text-[11px] font-bold text-bps-blue dark:text-blue-400">Total Anggota: {{ count($rekapTimPegawai) }} Pegawai</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            
-            <!-- 1. Total Tugas Tim -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Total Pekerjaan Tim</span>
-                <p class="text-2xl font-black text-slate-900 dark:text-white mt-2">{{ $totalUtama + $totalTambahan }}</p>
-                <p class="text-[10px] text-slate-500 mt-1">Utama: <strong>{{ $totalUtama }}</strong> | Tambahan: <strong>{{ $totalTambahan }}</strong></p>
-            </div>
-
-            <!-- 2. Tim: Berjalan -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-amber-200/80 dark:border-amber-900/40 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Total Pekerjaan Tim Berjalan</span>
-                <p class="text-2xl font-black text-amber-500 mt-2">{{ $pekerjaanBerjalan }}</p>
-
-            </div>
-
-            <!-- 3. Tim: Selesai -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/40 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Total Pekerjaan Tim Selesai</span>
-                <p class="text-2xl font-black text-emerald-600 mt-2">{{ $pekerjaanSelesai }}</p>
-
-            </div>
-
-
-            <!-- 5. Rata-rata Skor Tim -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Rata-rata Skor Tim</span>
-                <p class="text-2xl font-black text-bps-blue mt-2">{{ $timSkorKinerja }}%</p>
-            </div>
-
-            <!-- 6. Rata-rata Nilai CKP Tim -->
-            <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm saas-card">
-                <span class="text-[10px] font-extrabold uppercase text-slate-400 dark:text-slate-500 tracking-wider">Rata-rata CKP Tim</span>
-                <p class="text-2xl font-black text-amber-500 mt-2">{{ $timCkp }}</p>
-            </div>
-
-        </div>
-    </div>
-
-    <!-- SECTION 2: KINERJA PRIBADI KETUA TIM (INDIVIDUAL RESPONSIBILITY) -->
-    <div class="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/60">
-        <div class="flex items-center justify-between mb-3 px-1">
-            <h4 class="text-xs font-black text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                <i class="fa-solid fa-user-check text-bps-blue"></i>
-                <span>Capaian Pribadi Ketua Tim ({{ Auth::user()->name }})</span>
-            </h4>
-            <a href="{{ route('ckp.index') }}" class="text-[11px] font-bold text-bps-blue hover:underline">
-                Kelola CKP Pribadi &rarr;
-            </a>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                <span class="text-[10px] font-bold text-slate-400 uppercase">Pekerjaan Saya</span>
-                <p class="text-lg font-black text-slate-900 dark:text-white mt-1">{{ $kinerja['jumlah_utama'] + $kinerja['jumlah_tambahan'] }}</p>
-                <p class="text-[10px] text-slate-400">Utama: {{ $kinerja['jumlah_utama'] }} &bull; Tambahan: {{ $kinerja['jumlah_tambahan'] }}</p>
-            </div>
-            <div class="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                <span class="text-[10px] font-bold text-slate-400 uppercase">Status Saya</span>
-                @php
-                    $sSelesai = $kinerja['selesai'];
-                    $sBerjalan = $kinerja['berjalan'];
-                @endphp
-                <div class="flex items-center gap-2 mt-1">
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800">
-                        <i class="fa-solid fa-circle-check text-[9px] mr-0.5"></i> {{ $sSelesai }} Selesai
-                    </span>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800">
-                        <i class="fa-solid fa-spinner text-[9px] mr-0.5"></i> {{ $sBerjalan }} Jalan
-                    </span>
-                </div>
-
-            </div>
-            <div class="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                <span class="text-[10px] font-bold text-slate-400 uppercase">Skor Kinerja Saya</span>
-                <p class="text-lg font-black text-bps-blue mt-1">{{ $kinerja['skor_kinerja'] }}%</p>
-            </div>
-            <div class="p-3.5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-                <span class="text-[10px] font-bold text-slate-400 uppercase">Nilai CKP Saya</span>
-                <p class="text-lg font-black text-amber-500 mt-1">{{ $kinerja['nilai_ckp'] }}</p>
-            </div>
-        </div>
-    </div>
+        @include('dashboard.partials.stat-strip', ['items' => [
+            ['label' => 'Pekerjaan Saya', 'value' => $kinerja['jumlah_utama'] + $kinerja['jumlah_tambahan'], 'note' => 'Utama '.$kinerja['jumlah_utama'].' · Tambahan '.$kinerja['jumlah_tambahan']],
+            ['label' => 'Status Saya', 'value' => $kinerja['selesai'], 'unit' => 'selesai', 'note' => $kinerja['berjalan'].' berjalan'],
+            ['label' => 'Skor Kinerja Saya', 'value' => $kinerja['skor_kinerja'].'%'],
+            ['label' => 'Nilai CKP Saya', 'value' => $kinerja['nilai_ckp'], 'accent' => true],
+        ]])
+    </section>
 
     <!-- Main Layout: Chart & Employee List -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
