@@ -27,7 +27,19 @@ export default function AppLayout({ title, children }) {
 
     const handleLogout = (e) => {
         e.preventDefault();
-        router.post('/logout');
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/logout';
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (token) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = '_token';
+            input.value = token;
+            form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
     };
 
     const navGroups = [
