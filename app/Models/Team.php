@@ -32,7 +32,7 @@ class Team extends Model
     {
         $kepalaId = User::where('role', 'kepala_bps')->where('is_active', true)->value('id');
 
-        return static::firstOrCreate(
+        $team = static::firstOrCreate(
             [
                 'special_code' => 'tim_kepala_bps',
                 'tahun'        => $tahun,
@@ -46,6 +46,12 @@ class Team extends Model
                 'is_special' => true,
             ]
         );
+
+        if ($kepalaId && (int) $team->ketua_id !== (int) $kepalaId) {
+            $team->update(['ketua_id' => $kepalaId]);
+        }
+
+        return $team;
     }
 
     // ─── Scopes ──────────────────────────────────────────────────────────────
