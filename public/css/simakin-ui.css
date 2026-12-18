@@ -358,3 +358,30 @@ footer { background: transparent !important; border-top: 1px solid var(--sk-line
 @media (min-width: 1024px) { .sk-main { padding-left: var(--sk-sidebar-w); } }
 
 main table th { text-align: left; }
+
+/* ---------- Modal & Dialog Seragam (Seluruh Role) ---------- */
+[x-show].fixed.inset-0 > div.bg-white,
+.fixed.inset-0 .rounded-3xl.bg-white,
+.fixed.inset-0 .rounded-2xl.bg-white {
+  border-radius: var(--sk-radius) !important;
+  border: 1px solid var(--sk-line) !important;
+  box-shadow: var(--sk-shadow-pop) !important;
+}
+
+/* ---------- Tombol & Input Konsisten ---------- */
+main button[type="submit"],
+main .bg-bps-blue {
+  border-radius: var(--sk-radius-sm) !important;
+  font-weight: 600 !important;
+  transition: background-color .15s ease, box-shadow .15s ease !important;
+}
+main input[type="text"],
+main input[type="email"],
+main input[type="password"],
+main input[type="number"],
+main input[type="date"],
+main select,
+main textarea {
+  border-radius: var(--sk-radius-sm) !important;
+  border-color: var(--sk-line-strong) !important;
+}
