@@ -4,10 +4,6 @@
 
 <div class="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs space-y-8">
     <div class="space-y-1">
-        <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <i class="fa-solid fa-house"></i>
-            <span>Home</span>
-        </div>
         <p class="text-sm font-bold text-slate-700">Halo, {{ Auth::user()->name }}</p>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             Selamat Datang di <span class="text-emerald-600">SIMAKINBPS</span>
@@ -16,7 +12,6 @@
 
     @if(count($cards) > 0)
     <div class="space-y-3">
-        <h3 class="text-sm font-bold text-slate-700">Dashboard</h3>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             @foreach($cards as $card)
                 @php
