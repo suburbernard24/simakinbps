@@ -373,7 +373,11 @@ main button[type="submit"],
 main .bg-bps-blue {
   border-radius: var(--sk-radius-sm) !important;
   font-weight: 600 !important;
-  transition: background-color .15s ease, box-shadow .15s ease !important;
+  transition: background-color .15s ease, box-shadow .15s ease, transform .12s ease !important;
+}
+main button[type="submit"]:hover,
+main .bg-bps-blue:hover {
+  box-shadow: 0 4px 12px rgba(29, 79, 145, .20) !important;
 }
 main input[type="text"],
 main input[type="email"],
@@ -384,4 +388,15 @@ main select,
 main textarea {
   border-radius: var(--sk-radius-sm) !important;
   border-color: var(--sk-line-strong) !important;
+}
+
+/* ---------- Aksen Visual & Keterbacaan Tabel ---------- */
+main .sk-panel {
+  border-top: 3px solid var(--sk-primary) !important;
+}
+main table thead tr {
+  background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%) !important;
+}
+main table tbody tr:hover {
+  background-color: #F4F8FD !important;
 }
