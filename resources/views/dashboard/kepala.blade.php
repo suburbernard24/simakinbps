@@ -32,13 +32,12 @@
         ['href' => route('alokasi.tim'), 'label' => 'Alokasikan Pekerjaan', 'icon' => 'fa-solid fa-list-check', 'desc' => 'Distribusikan pekerjaan Tim Kepala BPS kepada pegawai.'],
     ]])
 
-    <!-- Ringkasan angka utama -->
-    @include('dashboard.partials.stat-strip', ['items' => [
-        ['label' => 'Total Pegawai', 'value' => $totalPegawai],
-        ['label' => 'Tim Kerja', 'value' => $totalTim],
-        ['label' => 'Total Pekerjaan', 'value' => $totalPekerjaan, 'note' => $pekerjaanBerjalan.' berjalan · '.$pekerjaanSelesai.' selesai'],
-        ['label' => 'Rata-rata Skor Kinerja', 'value' => $avgSkorKinerja.'%'],
-        ['label' => 'Rata-rata Capaian CKP', 'value' => $avgCkp, 'accent' => true],
+    @include('dashboard.partials.kipapp-hero', ['cards' => [
+        ['value' => $pendingCkpApprovals ?? 0, 'label' => 'Pengajuan CKP menunggu persetujuan', 'href' => route('ckp.approval.index'), 'tone' => ($pendingCkpApprovals ?? 0) > 0 ? 'amber' : 'green'],
+        ['value' => $pendingTambahanCount ?? 0, 'label' => 'Pekerjaan tambahan belum dinilai', 'href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']), 'tone' => ($pendingTambahanCount ?? 0) > 0 ? 'amber' : 'green'],
+        ['value' => $pekerjaanBerjalan ?? 0, 'label' => 'Pekerjaan sedang berjalan', 'href' => route('alokasi.tim'), 'tone' => 'green'],
+        ['value' => $pekerjaanSelesai ?? 0, 'label' => 'Pekerjaan telah selesai', 'href' => route('alokasi.pegawai'), 'tone' => 'green'],
+        ['value' => '+', 'label' => 'Alokasikan pekerjaan baru', 'href' => route('alokasi.tim'), 'tone' => 'green'],
     ]])
 
     <!-- Komparasi antar tim: tabel ringkas -->

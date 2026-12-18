@@ -17,12 +17,12 @@
         ['href' => route('ckp.index'), 'label' => 'Cetak CKP', 'icon' => 'fa-solid fa-print', 'desc' => 'Periksa status persetujuan dan cetak dokumen CKP-T serta CKP-R.'],
     ]])
 
-    @include('dashboard.partials.stat-strip', ['items' => [
-        ['label' => 'Pekerjaan Utama', 'value' => $kinerja['jumlah_utama'], 'note' => 'Tambahan '.$kinerja['jumlah_tambahan']],
-        ['label' => 'Berjalan', 'value' => $kinerja['berjalan']],
-        ['label' => 'Selesai', 'value' => $kinerja['selesai']],
-        ['label' => 'Skor Kinerja', 'value' => $kinerja['skor_kinerja'].'%'],
-        ['label' => 'CKP Saya', 'value' => $kinerja['nilai_ckp'], 'accent' => true],
+    @include('dashboard.partials.kipapp-hero', ['cards' => [
+        ['value' => $kinerja['berjalan'] ?? 0, 'label' => 'Pekerjaan Anda sedang berjalan', 'href' => route('ckp.index'), 'tone' => ($kinerja['berjalan'] ?? 0) > 0 ? 'amber' : 'green'],
+        ['value' => $kinerja['selesai'] ?? 0, 'label' => 'Pekerjaan Anda telah selesai', 'href' => route('ckp.index'), 'tone' => 'green'],
+        ['value' => $kinerja['jumlah_utama'] ?? 0, 'label' => 'Total pekerjaan utama', 'href' => route('ckp.index'), 'tone' => 'green'],
+        ['value' => $kinerja['jumlah_tambahan'] ?? 0, 'label' => 'Total pekerjaan tambahan', 'href' => route('ckp.index'), 'tone' => 'green'],
+        ['value' => '+', 'label' => 'Tambah kegiatan hari ini', 'href' => route('ckp.tambah'), 'tone' => 'green'],
     ]])
 
     <!-- Main Layout: Chart & Employee List -->

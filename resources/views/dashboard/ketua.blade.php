@@ -19,34 +19,13 @@
         ['href' => route('ckp.index'), 'label' => 'Cetak CKP', 'icon' => 'fa-solid fa-print', 'desc' => 'Lihat status persetujuan dan cetak dokumen CKP-T serta CKP-R.'],
     ]])
 
-    <!-- Statistik tim -->
-    <section class="space-y-3">
-        <div class="flex items-baseline justify-between gap-3 flex-wrap">
-            <h3 class="sk-panel-title">Statistik Tim{{ $tim ? ' ' . $tim->nama_tim : '' }}</h3>
-            <span class="text-xs text-slate-500">{{ $daftarBulan[$currentMonth] }} {{ $currentYear }} · {{ count($rekapTimPegawai) }} anggota</span>
-        </div>
-        @include('dashboard.partials.stat-strip', ['items' => [
-            ['label' => 'Total Pekerjaan Tim', 'value' => $totalUtama + $totalTambahan, 'note' => 'Utama <strong>'.$totalUtama.'</strong> · Tambahan <strong>'.$totalTambahan.'</strong>'],
-            ['label' => 'Berjalan', 'value' => $pekerjaanBerjalan],
-            ['label' => 'Selesai', 'value' => $pekerjaanSelesai],
-            ['label' => 'Rata-rata Skor Tim', 'value' => $timSkorKinerja.'%'],
-            ['label' => 'Rata-rata CKP Tim', 'value' => $timCkp, 'accent' => true],
-        ]])
-    </section>
-
-    <!-- Capaian pribadi ketua tim -->
-    <section class="space-y-3">
-        <div class="flex items-baseline justify-between gap-3 flex-wrap">
-            <h3 class="sk-panel-title">Capaian Pribadi</h3>
-            <a href="{{ route('ckp.index') }}" class="sk-panel-link">Kelola CKP pribadi &rarr;</a>
-        </div>
-        @include('dashboard.partials.stat-strip', ['items' => [
-            ['label' => 'Pekerjaan Saya', 'value' => $kinerja['jumlah_utama'] + $kinerja['jumlah_tambahan'], 'note' => 'Utama '.$kinerja['jumlah_utama'].' · Tambahan '.$kinerja['jumlah_tambahan']],
-            ['label' => 'Status Saya', 'value' => $kinerja['selesai'], 'unit' => 'selesai', 'note' => $kinerja['berjalan'].' berjalan'],
-            ['label' => 'Skor Kinerja Saya', 'value' => $kinerja['skor_kinerja'].'%'],
-            ['label' => 'Nilai CKP Saya', 'value' => $kinerja['nilai_ckp'], 'accent' => true],
-        ]])
-    </section>
+    @include('dashboard.partials.kipapp-hero', ['cards' => [
+        ['value' => $pendingPenilaianKetua ?? 0, 'label' => 'Rencana kinerja perlu dinilai', 'href' => route('ckp.nilai'), 'tone' => ($pendingPenilaianKetua ?? 0) > 0 ? 'amber' : 'green'],
+        ['value' => $pekerjaanBerjalan ?? 0, 'label' => 'Pekerjaan tim sedang berjalan', 'href' => route('alokasi.tim'), 'tone' => 'green'],
+        ['value' => $pekerjaanSelesai ?? 0, 'label' => 'Pekerjaan tim selesai', 'href' => route('alokasi.pegawai'), 'tone' => 'green'],
+        ['value' => $kinerja['berjalan'] ?? 0, 'label' => 'Pekerjaan pribadi berjalan', 'href' => route('ckp.index'), 'tone' => 'green'],
+        ['value' => '+', 'label' => 'Alokasikan pekerjaan tim', 'href' => route('alokasi.tim'), 'tone' => 'green'],
+    ]])
 
     <!-- Main Layout: Chart & Employee List -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
