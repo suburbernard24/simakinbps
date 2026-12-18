@@ -922,11 +922,6 @@
                     <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         @yield('page_title', 'Dashboard')
                     </h1>
-                    <nav class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 font-semibold">
-                        <a href="{{ route('dashboard') }}" class="hover:text-bps-blue transition">SIMAKINBPS</a>
-                        <span>/</span>
-                        <span class="text-bps-blue dark:text-blue-400 font-bold truncate max-w-[200px]">@yield('page_title', 'Dashboard')</span>
-                    </nav>
                 </div>
             </div>
 

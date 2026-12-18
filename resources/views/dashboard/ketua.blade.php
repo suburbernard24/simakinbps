@@ -6,19 +6,6 @@
 @section('content')
 <div class="space-y-6">
 
-    @include('dashboard.partials.page-head', [
-        'eyebrow' => 'Ketua Tim' . ($tim ? ' · ' . $tim->nama_tim : ''),
-        'sub' => 'Kelola alokasi pekerjaan tim, pantau realisasi, dan lakukan penilaian kinerja anggota tim.',
-        'bulanList' => $daftarBulan, 'tahunList' => $daftarTahun,
-    ])
-
-    @include('dashboard.partials.quick-links', ['links' => [
-        ['href' => route('alokasi.tim'), 'label' => 'Alokasikan Pekerjaan', 'icon' => 'fa-solid fa-circle-plus', 'desc' => 'Tambahkan dan distribusikan pekerjaan kepada anggota tim.'],
-        ['href' => route('ckp.index'), 'label' => 'Isi Realisasi', 'icon' => 'fa-solid fa-clipboard-check', 'desc' => 'Input dan perbarui realisasi pekerjaan.'],
-        ['href' => route('ckp.nilai'), 'label' => 'Penilaian Kinerja', 'icon' => 'fa-solid fa-file-circle-check', 'badge' => $pendingPenilaianKetua ?? 0, 'badgeLabel' => 'belum dinilai', 'desc' => 'Lakukan penilaian terhadap pekerjaan utama anggota tim.'],
-        ['href' => route('ckp.index'), 'label' => 'Cetak CKP', 'icon' => 'fa-solid fa-print', 'desc' => 'Lihat status persetujuan dan cetak dokumen CKP-T serta CKP-R.'],
-    ]])
-
     @include('dashboard.partials.kipapp-hero', ['cards' => [
         ['value' => $pendingPenilaianKetua ?? 0, 'label' => 'Rencana kinerja perlu dinilai', 'href' => route('ckp.nilai'), 'tone' => ($pendingPenilaianKetua ?? 0) > 0 ? 'amber' : 'green'],
         ['value' => $pekerjaanBerjalan ?? 0, 'label' => 'Pekerjaan tim sedang berjalan', 'href' => route('alokasi.tim'), 'tone' => 'green'],
@@ -26,6 +13,22 @@
         ['value' => $kinerja['berjalan'] ?? 0, 'label' => 'Pekerjaan pribadi berjalan', 'href' => route('ckp.index'), 'tone' => 'green'],
         ['value' => '+', 'label' => 'Alokasikan pekerjaan tim', 'href' => route('alokasi.tim'), 'tone' => 'green'],
     ]])
+
+    <!-- Filter Periode -->
+    <div class="flex justify-end">
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white border border-slate-200/80 rounded-xl p-2 shadow-xs">
+            <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarBulan as $blnNum => $blnName)
+                    <option value="{{ $blnNum }}" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
+                @endforeach
+            </select>
+            <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarTahun as $th)
+                    <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
+                @endforeach
+            </select>
+        </form>
+    </div>
 
     <!-- Main Layout: Chart & Employee List -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -8,6 +8,7 @@
             <i class="fa-solid fa-house"></i>
             <span>Home</span>
         </div>
+        <p class="text-sm font-bold text-slate-700">Halo, {{ Auth::user()->name }}</p>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             Selamat Datang di <span class="text-emerald-600">SIMAKINBPS</span>
         </h2>
@@ -52,13 +53,9 @@
             </p>
         </div>
         <div class="lg:col-span-5 flex justify-center">
-            <div class="w-full max-w-xs rounded-2xl bg-slate-50 border border-slate-200/70 p-6 flex flex-col items-center text-center gap-3">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
-                    <i class="fa-solid fa-chart-line"></i>
-                </div>
-                <p class="text-sm font-bold text-slate-800">Manajemen Kinerja Terintegrasi</p>
-                <p class="text-xs text-slate-500">BPS Kabupaten Manggarai</p>
-            </div>
+            <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}"
+                 alt="Logo SIMAKINBPS"
+                 class="w-full max-w-[240px] h-auto object-contain" />
         </div>
     </div>
 </div>

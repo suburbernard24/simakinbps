@@ -6,12 +6,6 @@
 @section('content')
 <div class="space-y-6">
 
-    @include('dashboard.partials.page-head', [
-        'eyebrow' => 'Kepala BPS Kabupaten Manggarai',
-        'sub' => 'Ringkasan persetujuan CKP, penilaian kinerja, dan capaian seluruh pegawai pada periode terpilih.',
-        'bulanList' => $daftarBulan, 'tahunList' => $daftarTahun,
-    ])
-
     @if(($pendingCkpApprovals ?? 0) > 0 || ($pendingTambahanCount ?? 0) > 0)
     <!-- Perlu tindakan pimpinan -->
     <div class="sk-action">
@@ -24,13 +18,6 @@
         <a href="{{ ($pendingCkpApprovals ?? 0) > 0 ? route('ckp.approval.index') : route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']) }}">Tindak lanjuti</a>
     </div>
     @endif
-
-    <!-- Akses cepat -->
-    @include('dashboard.partials.quick-links', ['links' => [
-        ['href' => route('ckp.approval.index'), 'label' => 'Approve CKP', 'icon' => 'fa-solid fa-clipboard-check', 'badge' => $pendingCkpApprovals ?? 0, 'badgeLabel' => 'menunggu', 'desc' => 'Periksa dan setujui pengajuan CKP pegawai.'],
-        ['href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']), 'label' => 'Penilaian Kinerja', 'icon' => 'fa-solid fa-clipboard-list', 'badge' => $pendingTambahanCount ?? 0, 'badgeLabel' => 'belum dinilai', 'desc' => 'Lakukan penilaian pekerjaan tambahan pegawai.'],
-        ['href' => route('alokasi.tim'), 'label' => 'Alokasikan Pekerjaan', 'icon' => 'fa-solid fa-list-check', 'desc' => 'Distribusikan pekerjaan Tim Kepala BPS kepada pegawai.'],
-    ]])
 
     @include('dashboard.partials.kipapp-hero', ['cards' => [
         ['value' => $pendingCkpApprovals ?? 0, 'label' => 'Pengajuan CKP menunggu persetujuan', 'href' => route('ckp.approval.index'), 'tone' => ($pendingCkpApprovals ?? 0) > 0 ? 'amber' : 'green'],
@@ -64,6 +51,22 @@
         </div>
     </div>
     @endif
+
+    <!-- Filter Periode -->
+    <div class="flex justify-end">
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white border border-slate-200/80 rounded-xl p-2 shadow-xs">
+            <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarBulan as $blnNum => $blnName)
+                    <option value="{{ $blnNum }}" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
+                @endforeach
+            </select>
+            <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarTahun as $th)
+                    <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
+                @endforeach
+            </select>
+        </form>
+    </div>
 
     <!-- Global Stats & Calendar (All Roles) -->
     @include('dashboard.partials.global-stats')
