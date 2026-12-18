@@ -45,64 +45,6 @@
         $total_jam = $alokasi->sum('estimasi_waktu');
     @endphp
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Total Alokasi</span>
-            <p class="text-2xl font-black text-slate-900 mt-1">{{ $total_alokasi }}</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Total Pegawai</span>
-            <p class="text-2xl font-black text-slate-900 mt-1">{{ $total_pegawai }}</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Sedang Berjalan</span>
-            <p class="text-2xl font-black text-amber-500 mt-1">{{ $berjalan }}</p>
-        </div>
-
-        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/80">
-            <span class="text-[10px] font-extrabold uppercase text-slate-400">Selesai Dikerjakan</span>
-            <p class="text-2xl font-black text-emerald-600 mt-1">{{ $selesai }}</p>
-        </div>
-    </div>
-
-    <!-- Kotak Penjelasan Formula Skor Kinerja -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/70 shadow-sm">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-bps-blue text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-calculator text-sm"></i>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Rumus Skor Kinerja Per Pekerjaan</span>
-                    <span class="px-2 py-0.5 rounded-full bg-bps-blue text-white text-[10px] font-bold">Formula</span>
-                </h4>
-                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Skor kinerja setiap pekerjaan dihitung berdasarkan <strong>persentase capaian kuantitas</strong> (realisasi vs target) yang ditimbang dengan <strong>porsi estimasi waktu</strong> pekerjaan tersebut terhadap total jam kerja aktif bulan berjalan.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 Rumus Skor Per Pekerjaan</p>
-                        <code class="block text-xs font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            Skor = (Realisasi / Target) × 100%
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Dibatasi maksimal 100% (tidak melebihi target)</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📊 Contoh Perhitungan</p>
-                        <div class="text-xs text-slate-700 space-y-1">
-                            <p>Target: <strong>10 dokumen</strong>, Realisasi: <strong>8 dokumen</strong></p>
-                            <p class="font-mono text-bps-blue font-bold">→ Skor = (8/10) × 100% = 80%</p>
-                            <p class="text-[10px] text-slate-400 italic">Jika realisasi ≥ target, skor = 100%</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Filter Bar (Sesuai Spesifikasi Bagian I) -->
     <div class="p-5 rounded-3xl bg-white border border-slate-200/80 shadow-sm">
         <form method="GET" action="{{ route('alokasi.tim') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
