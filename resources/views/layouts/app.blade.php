@@ -375,7 +375,7 @@
     </style>
 
     <!-- SIMAKINBPS UI layer (design system terpusat) -->
-    <link rel="stylesheet" href="{{ asset('css/simakin-ui.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/simakin-ui.css') }}?v=3">
 
     @stack('styles')
 </head>
