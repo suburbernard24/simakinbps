@@ -1,16 +1,16 @@
 <!-- resources/views/dashboard/partials/global-calendar.blade.php -->
-<div class="p-6 rounded-3xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-4 h-full">
-    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-700">
+<div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3 h-full max-w-3xl">
+    <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
         <div>
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <h3 class="text-xs font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <i class="fa-solid fa-calendar-days text-bps-blue"></i>
                 <span>Kalender Pekerjaan</span>
             </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Klik tanggal untuk melihat daftar pegawai yang bertugas</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Klik tanggal untuk melihat daftar pegawai yang bertugas</p>
         </div>
     </div>
 
-    <div id="calendar" class="w-full text-xs"></div>
+    <div id="calendar" class="w-full text-[11px]"></div>
     
     <!-- Tabel Pegawai Bekerja pada Tanggal Terpilih -->
     <div id="workingEmployeesContainer" class="hidden mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-700 transition-all duration-300">

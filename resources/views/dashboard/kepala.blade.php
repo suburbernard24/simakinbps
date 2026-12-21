@@ -52,24 +52,10 @@
     </div>
     @endif
 
-    <!-- Filter Periode -->
-    <div class="flex justify-end">
-        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2 bg-white border border-slate-200/80 rounded-xl p-2 shadow-xs">
-            <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
-                @foreach($daftarBulan as $blnNum => $blnName)
-                    <option value="{{ $blnNum }}" {{ $currentMonth == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
-                @endforeach
-            </select>
-            <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
-                @foreach($daftarTahun as $th)
-                    <option value="{{ $th }}" {{ $currentYear == $th ? 'selected' : '' }}>{{ $th }}</option>
-                @endforeach
-            </select>
-        </form>
-    </div>
-
     <!-- Global Stats & Calendar (All Roles) -->
     @include('dashboard.partials.global-stats')
+
+    @include('dashboard.partials.about-app')
 
     <!-- Peringkat & Ringkasan Kinerja Seluruh Pegawai Table -->
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden saas-card">
