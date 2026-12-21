@@ -1,24 +1,33 @@
 <!-- resources/views/dashboard/partials/global-calendar.blade.php -->
-<style>
-    #calendar .fc-theme-standard td,
-    #calendar .fc-theme-standard th,
-    #calendar .fc-theme-standard .fc-scrollgrid { border: none !important; }
-    #calendar .fc-toolbar { margin-bottom: 0.65rem !important; gap: 0.25rem; }
-    #calendar .fc-toolbar-title { font-size: 0.85rem !important; font-weight: 700 !important; color: #0B2545; }
-    #calendar .fc-button { padding: 0.2rem 0.45rem !important; font-size: 0.68rem !important; font-weight: 600 !important; background-color: #FFFFFF !important; color: #475569 !important; border: 1px solid #E2E8F0 !important; border-radius: 0.375rem !important; box-shadow: none !important; text-transform: capitalize !important; }
-    #calendar .fc-button:hover { background-color: #F8FAFC !important; color: #0B2545 !important; border-color: #CBD5E1 !important; }
-    #calendar .fc-col-header-cell { background: transparent !important; padding: 3px 0 !important; font-size: 0.62rem !important; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-    #calendar .fc-daygrid-day-frame { min-height: 1.75rem !important; display: flex; align-items: center; justify-content: center; padding: 1px !important; cursor: pointer; }
-    #calendar .fc-daygrid-day-top { flex-direction: row !important; justify-content: center; }
-    #calendar .fc-daygrid-day-number { font-size: 0.72rem !important; font-weight: 500; color: #1E293B; width: 1.65rem; height: 1.65rem; display: flex; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 !important; }
-    #calendar .fc-daygrid-day-frame:hover .fc-daygrid-day-number { background-color: #F1F5F9; }
-    #calendar .fc-day-other .fc-daygrid-day-number { color: #CBD5E1 !important; }
-    #calendar .fc-day-today { background-color: transparent !important; }
-    #calendar .fc-day-today .fc-daygrid-day-number { background-color: #1D4F91 !important; color: #FFFFFF !important; font-weight: 700; }
-</style>
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-    <div class="lg:col-span-4 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs w-full max-w-sm">
-        <div id="calendar" class="w-full"></div>
+    <!-- Card Kalender Minimalis (Kiri) -->
+    <div class="lg:col-span-4 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs w-full max-w-xs">
+        <div class="flex items-center justify-between mb-3">
+            <h3 id="miniCalTitle" class="text-sm font-bold text-[#0B2545] dark:text-slate-100 tracking-tight"></h3>
+            <div class="flex items-center gap-1">
+                <button type="button" id="miniCalToday" class="px-2 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-md transition">
+                    Hari Ini
+                </button>
+                <button type="button" id="miniCalPrev" class="w-7 h-7 flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition" aria-label="Bulan sebelumnya">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                </button>
+                <button type="button" id="miniCalNext" class="w-7 h-7 flex items-center justify-center rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition" aria-label="Bulan berikutnya">
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-7 text-center mb-1.5">
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Sen</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Sel</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Rab</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Kam</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Jum</span>
+            <span class="text-[10px] font-bold uppercase text-slate-400 py-1">Sab</span>
+            <span class="text-[10px] font-bold uppercase text-rose-400 py-1">Min</span>
+        </div>
+
+        <div id="miniCalGrid" class="grid grid-cols-7 gap-y-1 text-center"></div>
     </div>
 
     <!-- Tabel Pegawai Bekerja pada Tanggal Terpilih (Terpisah dari Card Kalender) -->
@@ -213,25 +222,93 @@
                 container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
 
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                locale: 'id',
-                firstDay: 1,
-                dayHeaderFormat: { weekday: 'short' },
-                buttonText: { today: 'Hari Ini' },
-                headerToolbar: {
-                    left: 'title',
-                    center: '',
-                    right: 'today prev,next'
-                },
-                height: 'auto',
-                events: [],
-                dateClick: function(info) {
-                    showDateTable(info.dateStr);
+            const gridEl = document.getElementById('miniCalGrid');
+            const titleEl = document.getElementById('miniCalTitle');
+            const prevBtn = document.getElementById('miniCalPrev');
+            const nextBtn = document.getElementById('miniCalNext');
+            const todayBtn = document.getElementById('miniCalToday');
+
+            if (!gridEl || !titleEl) return;
+
+            const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const now = new Date();
+            let viewYear = now.getFullYear();
+            let viewMonth = now.getMonth();
+            let selectedStr = null;
+
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+            function toStr(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
+            function hasEventOn(dateStr) {
+                return calendarEvents.some(ev => dateStr >= ev.start && dateStr < ev.end);
+            }
+
+            function renderMiniCal() {
+                titleEl.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+                gridEl.innerHTML = '';
+
+                const firstDay = new Date(viewYear, viewMonth, 1);
+                const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+                const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+                const todayStr = toStr(now.getFullYear(), now.getMonth(), now.getDate());
+
+                for (let i = startOffset - 1; i >= 0; i--) {
+                    const d = prevMonthDays - i;
+                    const cell = document.createElement('div');
+                    cell.className = 'h-8 flex items-center justify-center text-[11px] text-slate-300 dark:text-slate-600 select-none';
+                    cell.textContent = d;
+                    gridEl.appendChild(cell);
                 }
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dateStr = toStr(viewYear, viewMonth, d);
+                    const isToday = dateStr === todayStr;
+                    const isSelected = dateStr === selectedStr;
+                    const hasTask = hasEventOn(dateStr);
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'relative h-8 w-8 mx-auto flex flex-col items-center justify-center rounded-full text-[11px] font-medium transition cursor-pointer ' +
+                        (isSelected
+                            ? 'bg-[#0F8B8D] text-white font-bold'
+                            : isToday
+                                ? 'bg-[#1D4F91] text-white font-bold'
+                                : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700');
+                    btn.textContent = d;
+
+                    if (hasTask && !isToday && !isSelected) {
+                        const dot = document.createElement('span');
+                        dot.className = 'absolute bottom-0.5 w-1 h-1 rounded-full bg-[#1D4F91]';
+                        btn.appendChild(dot);
+                    }
+
+                    btn.addEventListener('click', function () {
+                        selectedStr = dateStr;
+                        renderMiniCal();
+                        showDateTable(dateStr);
+                    });
+
+                    gridEl.appendChild(btn);
+                }
+            }
+
+            if (prevBtn) prevBtn.addEventListener('click', function () {
+                viewMonth--;
+                if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+                renderMiniCal();
             });
-            
-            calendar.render();
+            if (nextBtn) nextBtn.addEventListener('click', function () {
+                viewMonth++;
+                if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+                renderMiniCal();
+            });
+            if (todayBtn) todayBtn.addEventListener('click', function () {
+                viewYear = now.getFullYear();
+                viewMonth = now.getMonth();
+                renderMiniCal();
+            });
+
+            renderMiniCal();
         }
     });
 </script>
