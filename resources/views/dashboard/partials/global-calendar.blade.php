@@ -139,8 +139,7 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/locales-all.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        if (document.getElementById('calendar')) {
-            var calendarEl = document.getElementById('calendar');
+        if (document.getElementById('miniCalGrid')) {
             var rawTasksData = {!! json_encode($calendarEvents ?? []) !!};
             
             // Buat pemetaan per tanggal (YYYY-MM-DD) -> daftar pegawai & tugasnya
