@@ -1,30 +1,44 @@
 <!-- resources/views/dashboard/partials/global-calendar.blade.php -->
 <style>
-    #calendar .fc-toolbar-title { font-size: 0.9rem !important; font-weight: 800 !important; color: #0B2545; }
-    #calendar .fc-button { padding: 0.25rem 0.55rem !important; font-size: 0.7rem !important; font-weight: 700 !important; background-color: #1D4F91 !important; border-color: #1D4F91 !important; border-radius: 0.45rem !important; }
-    #calendar .fc-button:hover { background-color: #163F75 !important; }
-    #calendar .fc-col-header-cell { background: #EAF1F8; padding: 4px 0 !important; font-size: 0.68rem !important; color: #1D4F91; font-weight: 700; }
-    #calendar .fc-daygrid-day-frame { min-height: 2.3rem !important; padding: 2px !important; }
-    #calendar .fc-daygrid-day-number { font-size: 0.7rem !important; font-weight: 600; padding: 2px 4px !important; }
+    #calendar .fc-toolbar { margin-bottom: 0.5rem !important; }
+    #calendar .fc-toolbar-title { font-size: 0.8rem !important; font-weight: 800 !important; color: #0B2545; cursor: pointer; }
+    #calendar .fc-button { padding: 0.2rem 0.45rem !important; font-size: 0.68rem !important; font-weight: 700 !important; background-color: #FFFFFF !important; color: #0B2545 !important; border: 1px solid #CBD5E1 !important; border-radius: 0.4rem !important; box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important; }
+    #calendar .fc-button:hover { background-color: #F8FAFC !important; border-color: #94A3B8 !important; }
+    #calendar .fc-col-header-cell { background: #EAF1F8; padding: 3px 0 !important; font-size: 0.64rem !important; color: #1D4F91; font-weight: 700; }
+    #calendar .fc-daygrid-day-frame { min-height: 1.85rem !important; padding: 1px !important; }
+    #calendar .fc-daygrid-day-number { font-size: 0.66rem !important; font-weight: 600; padding: 1px 3px !important; }
     #calendar .fc-day-today { background-color: #E3F4F4 !important; }
     #calendar .fc-day-today .fc-daygrid-day-number { background: #0F8B8D; color: #fff; border-radius: 9999px; }
-    #calendar .fc-event { font-size: 0.62rem !important; padding: 1px 4px !important; border-radius: 4px !important; }
 </style>
-<div class="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 border-t-3 border-t-[#0F8B8D] shadow-sm space-y-2.5 max-w-xl">
-    <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
-        <div>
-            <h3 class="text-xs font-extrabold text-[#0B2545] dark:text-slate-100 flex items-center gap-1.5">
-                <i class="fa-solid fa-calendar-days text-[#0F8B8D]"></i>
-                <span>Kalender Pekerjaan</span>
-            </h3>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Klik tanggal untuk melihat daftar pegawai yang bertugas</p>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-5 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 border-t-3 border-t-[#0F8B8D] shadow-sm space-y-2 max-w-sm">
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100 dark:border-slate-700">
+            <div>
+                <h3 class="text-xs font-extrabold text-[#0B2545] dark:text-slate-100">
+                    Kalender Pekerjaan
+                </h3>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400">Klik tanggal untuk melihat tugas</p>
+            </div>
+            <div class="flex items-center gap-1">
+                <select id="calMonthSelect" class="text-[10px] font-semibold px-1.5 py-1 rounded border border-slate-200 bg-slate-50 text-slate-700 outline-none cursor-pointer">
+                    <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+                    <option value="3">Apr</option><option value="4">Mei</option><option value="5">Jun</option>
+                    <option value="6">Jul</option><option value="7">Agu</option><option value="8">Sep</option>
+                    <option value="9">Okt</option><option value="10">Nov</option><option value="11">Des</option>
+                </select>
+                <select id="calYearSelect" class="text-[10px] font-semibold px-1.5 py-1 rounded border border-slate-200 bg-slate-50 text-slate-700 outline-none cursor-pointer">
+                    @foreach(range(date('Y') - 2, date('Y') + 2) as $yr)
+                        <option value="{{ $yr }}" {{ $yr == date('Y') ? 'selected' : '' }}>{{ $yr }}</option>
+                    @endforeach
+                </select>
+            </div>
         </div>
+
+        <div id="calendar" class="w-full text-[10px]"></div>
     </div>
 
-    <div id="calendar" class="w-full text-[11px]"></div>
-    
-    <!-- Tabel Pegawai Bekerja pada Tanggal Terpilih -->
-    <div id="workingEmployeesContainer" class="hidden mt-4 pt-4 border-t border-slate-200/80 dark:border-slate-700 transition-all duration-300">
+    <!-- Tabel Pegawai Bekerja pada Tanggal Terpilih (Terpisah dari Card Kalender) -->
+    <div id="workingEmployeesContainer" class="hidden lg:col-span-7 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm transition-all duration-300">
         <div class="flex items-center justify-between mb-3">
             <div>
                 <h4 class="text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
@@ -219,18 +233,35 @@
                 initialView: 'dayGridMonth',
                 locale: 'id',
                 headerToolbar: {
-                    left: 'prev,next today',
+                    left: 'prev',
                     center: 'title',
-                    right: 'dayGridMonth'
+                    right: 'next'
                 },
                 height: 'auto',
                 events: [], // Polos tanpa tulisan/event apapun di tanggal
                 dateClick: function(info) {
                     showDateTable(info.dateStr);
+                },
+                datesSet: function(info) {
+                    const mSel = document.getElementById('calMonthSelect');
+                    const ySel = document.getElementById('calYearSelect');
+                    const mid = new Date((info.start.getTime() + info.end.getTime()) / 2);
+                    if (mSel) mSel.value = mid.getMonth();
+                    if (ySel) ySel.value = mid.getFullYear();
                 }
             });
             
             calendar.render();
+
+            const mSel = document.getElementById('calMonthSelect');
+            const ySel = document.getElementById('calYearSelect');
+            function jumpToSelected() {
+                if (mSel && ySel) {
+                    calendar.gotoDate(new Date(Number(ySel.value), Number(mSel.value), 1));
+                }
+            }
+            if (mSel) mSel.addEventListener('change', jumpToSelected);
+            if (ySel) ySel.addEventListener('change', jumpToSelected);
         }
     });
 </script>
