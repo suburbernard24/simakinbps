@@ -1,12 +1,23 @@
 <!-- resources/views/dashboard/partials/global-calendar.blade.php -->
-<div class="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-sm space-y-3 h-full max-w-3xl">
+<style>
+    #calendar .fc-toolbar-title { font-size: 0.9rem !important; font-weight: 800 !important; color: #0B2545; }
+    #calendar .fc-button { padding: 0.25rem 0.55rem !important; font-size: 0.7rem !important; font-weight: 700 !important; background-color: #1D4F91 !important; border-color: #1D4F91 !important; border-radius: 0.45rem !important; }
+    #calendar .fc-button:hover { background-color: #163F75 !important; }
+    #calendar .fc-col-header-cell { background: #EAF1F8; padding: 4px 0 !important; font-size: 0.68rem !important; color: #1D4F91; font-weight: 700; }
+    #calendar .fc-daygrid-day-frame { min-height: 2.3rem !important; padding: 2px !important; }
+    #calendar .fc-daygrid-day-number { font-size: 0.7rem !important; font-weight: 600; padding: 2px 4px !important; }
+    #calendar .fc-day-today { background-color: #E3F4F4 !important; }
+    #calendar .fc-day-today .fc-daygrid-day-number { background: #0F8B8D; color: #fff; border-radius: 9999px; }
+    #calendar .fc-event { font-size: 0.62rem !important; padding: 1px 4px !important; border-radius: 4px !important; }
+</style>
+<div class="p-3.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 border-t-3 border-t-[#0F8B8D] shadow-sm space-y-2.5 max-w-xl">
     <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-700">
         <div>
-            <h3 class="text-xs font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                <i class="fa-solid fa-calendar-days text-bps-blue"></i>
+            <h3 class="text-xs font-extrabold text-[#0B2545] dark:text-slate-100 flex items-center gap-1.5">
+                <i class="fa-solid fa-calendar-days text-[#0F8B8D]"></i>
                 <span>Kalender Pekerjaan</span>
             </h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Klik tanggal untuk melihat daftar pegawai yang bertugas</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Klik tanggal untuk melihat daftar pegawai yang bertugas</p>
         </div>
     </div>
 
