@@ -245,7 +245,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Logo Web Front Office (NATAS)</label>
                             <div class="mb-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 inline-block">
@@ -253,6 +253,15 @@
                             </div>
                             <input type="file" name="img_logo_natas" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                             <p class="text-[11px] text-slate-400 mt-1">Logo utama portal NATAS. Standar default: <code>LogoFE_natas.webp</code>.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Logo PST / PSTP</label>
+                            <div class="mb-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 inline-block">
+                                <img src="{{ !empty($settings['img_logo_pst']['value']) ? asset('storage/' . $settings['img_logo_pst']['value']) : asset('images/logo_pst.png') }}" alt="Logo PSTP" class="h-10 w-auto object-contain">
+                            </div>
+                            <input type="file" name="img_logo_pst" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                            <p class="text-[11px] text-slate-400 mt-1">Logo PSTP di samping logo NATAS. Standar default: <code>logo_pst.png</code>.</p>
                         </div>
 
                         <div>

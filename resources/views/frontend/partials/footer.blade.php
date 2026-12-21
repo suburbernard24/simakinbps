@@ -9,7 +9,7 @@
                     <a href="{{ url('/') }}" class="inline-flex items-center gap-2 bg-white px-2.5 py-1.5 rounded-md hover:opacity-95 transition-opacity">
                         <img src="{{ $logoNatas ?? asset('images/LogoFE_natas.webp') }}" alt="{{ $brandName ?? 'NATAS BPS MANGGARAI' }}" width="150" height="34" loading="lazy" decoding="async" class="h-8 w-auto max-w-[180px] object-contain">
                         <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
-                        <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="28" height="34" loading="lazy" decoding="async" class="h-7 w-auto object-contain">
+                        <img src="{{ $logoPst ?? asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="28" height="34" loading="lazy" decoding="async" class="h-7 w-auto object-contain">
                     </a>
                     <p class="text-xs text-slate-300 mt-3 leading-relaxed">
                         <strong>{{ $brandName ?? 'NATAS BPS MANGGARAI' }}</strong> ({{ $brandSub ?? 'Navigasi Akses Terpadu Layanan Statistik BPS Manggarai' }}): Portal resmi penyebarluasan data statistik dan layanan publik BPS Kabupaten Manggarai.

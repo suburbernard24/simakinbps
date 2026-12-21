@@ -2158,6 +2158,7 @@ class AdminController extends Controller
 
             // ── GAMBAR ───────────────────────────────────────────────────────────
             ['key' => 'img_logo_natas',   'label' => 'Logo Front Office (NATAS)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
+            ['key' => 'img_logo_pst',     'label' => 'Logo PST / PSTP',                'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_logo_simakin', 'label' => 'Logo SIMAKIN (Panel Kiri)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_logo_bps',     'label' => 'Logo BPS (Panel Kanan Atas)',    'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_kantor',       'label' => 'Gambar Gedung / Kantor',         'type' => 'image',    'group' => 'gambar', 'default' => null],

@@ -124,6 +124,7 @@
         $logoBps       = !empty($fs['img_logo_bps']) ? asset('storage/' . $fs['img_logo_bps']) : asset('images/logo_bps.png');
         $logoSimakin   = !empty($fs['img_logo_simakin']) ? asset('storage/' . $fs['img_logo_simakin']) : asset('images/simakin.png');
         $logoNatas     = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
+        $logoPst       = !empty($fs['img_logo_pst']) ? asset('storage/' . $fs['img_logo_pst']) : asset('images/logo_pst.png');
 
         // Navigasi Menu Halaman Utama
         $navMenus       = FrontendSetting::getNavMenu();
@@ -253,7 +254,7 @@
         <a class="flex items-center gap-2.5 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
             <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="180" height="44" class="h-9 sm:h-11 w-auto max-w-[200px] object-contain">
             <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
-            <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="36" height="44" class="h-8 sm:h-10 w-auto object-contain">
+            <img src="{{ $logoPst }}" alt="Logo PST BPS" width="36" height="44" class="h-8 sm:h-10 w-auto object-contain">
         </a>
 
         <!-- Primary Navigation Links (Dynamic dari Dashboard Admin) -->
@@ -353,7 +354,7 @@
                 <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white p-6 sm:p-7 flex items-center justify-center gap-3 shadow-sm">
                     <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="160" height="80" fetchpriority="high" class="w-[62%] h-auto object-contain">
                     <span class="h-12 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
-                    <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="60" height="80" fetchpriority="high" class="w-[24%] h-auto object-contain">
+                    <img src="{{ $logoPst }}" alt="Logo PST BPS" width="60" height="80" fetchpriority="high" class="w-[24%] h-auto object-contain">
                 </div>
             </div>
         </div>
