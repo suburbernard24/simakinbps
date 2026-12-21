@@ -27,31 +27,6 @@
         ['value' => '+', 'label' => 'Alokasikan pekerjaan baru', 'href' => route('alokasi.tim'), 'tone' => 'green'],
     ]])
 
-    <!-- Komparasi antar tim: tabel ringkas -->
-    @if(isset($rekapTim) && count($rekapTim) > 0)
-    <div class="sk-panel">
-        <div class="sk-panel-head">
-            <h3 class="sk-panel-title">Perbandingan Kinerja Antar Tim</h3>
-            <span class="text-xs text-slate-500">Periode {{ $daftarBulan[$currentMonth] }} {{ $currentYear }}</span>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="text-left">
-                <thead><tr><th>Tim</th><th>Ketua</th><th class="text-center">Skor Kinerja</th><th class="text-center">Rata-rata CKP</th></tr></thead>
-                <tbody>
-                    @foreach($rekapTim as $rt)
-                        <tr>
-                            <td class="font-semibold">{{ $rt['tim']->singkatan ?? $rt['tim']->nama_tim }}</td>
-                            <td>{{ $rt['tim']->ketua ? $rt['tim']->ketua->name : '-' }}</td>
-                            <td class="text-center">{{ $rt['skor_kinerja'] }}%</td>
-                            <td class="text-center font-semibold">{{ $rt['avg_ckp'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    </div>
-    @endif
-
     @include('dashboard.partials.global-chart')
 
     @include('dashboard.partials.about-app')

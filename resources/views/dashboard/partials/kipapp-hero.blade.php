@@ -15,10 +15,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             @foreach($cards as $card)
                 @php
-                    $isAmber = ($card['tone'] ?? 'green') === 'amber';
-                    $bgClass = $isAmber
-                        ? 'bg-amber-500 hover:bg-amber-600'
-                        : 'bg-lime-600 hover:bg-lime-700';
+                    $tone = $card['tone'] ?? 'green';
+                    $bgClass = match($tone) {
+                        'amber'  => 'bg-amber-500 hover:bg-amber-600',
+                        'blue'   => 'bg-blue-600 hover:bg-blue-700',
+                        'orange' => 'bg-orange-500 hover:bg-orange-600',
+                        default  => 'bg-lime-600 hover:bg-lime-700',
+                    };
                 @endphp
                 <a href="{{ $card['href'] ?? '#' }}"
                    class="{{ $bgClass }} text-white rounded-xl p-5 flex flex-col items-center justify-center text-center min-h-[116px] shadow-xs transition-colors">
