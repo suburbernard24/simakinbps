@@ -238,7 +238,7 @@
             function pad(n) { return n < 10 ? '0' + n : '' + n; }
             function toStr(y, m, d) { return `${y}-${pad(m + 1)}-${pad(d)}`; }
             function hasEventOn(dateStr) {
-                return calendarEvents.some(ev => dateStr >= ev.start && dateStr < ev.end);
+                return rawTasksData.some(ev => dateStr >= ev.start && dateStr < ev.end);
             }
 
             function renderMiniCal() {
@@ -273,11 +273,11 @@
                             : isToday
                                 ? 'bg-[#1D4F91] text-white font-bold'
                                 : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700');
-                    btn.textContent = d;
+                    btn.textContent = String(d);
 
                     if (hasTask && !isToday && !isSelected) {
                         const dot = document.createElement('span');
-                        dot.className = 'absolute bottom-0.5 w-1 h-1 rounded-full bg-[#1D4F91]';
+                        dot.className = 'w-1 h-1 rounded-full bg-[#1D4F91] mt-0.5';
                         btn.appendChild(dot);
                     }
 
