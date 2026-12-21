@@ -7,8 +7,8 @@
     #calendar .fc-toolbar-title { font-size: 0.85rem !important; font-weight: 700 !important; color: #0B2545; }
     #calendar .fc-button { padding: 0.2rem 0.45rem !important; font-size: 0.68rem !important; font-weight: 600 !important; background-color: #FFFFFF !important; color: #475569 !important; border: 1px solid #E2E8F0 !important; border-radius: 0.375rem !important; box-shadow: none !important; text-transform: capitalize !important; }
     #calendar .fc-button:hover { background-color: #F8FAFC !important; color: #0B2545 !important; border-color: #CBD5E1 !important; }
-    #calendar .fc-col-header-cell { background: transparent !important; padding: 4px 0 !important; font-size: 0.65rem !important; color: #64748B; font-weight: 600; }
-    #calendar .fc-daygrid-day-frame { min-height: 1.9rem !important; display: flex; align-items: center; justify-content: center; padding: 1px !important; cursor: pointer; }
+    #calendar .fc-col-header-cell { background: transparent !important; padding: 3px 0 !important; font-size: 0.62rem !important; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    #calendar .fc-daygrid-day-frame { min-height: 1.75rem !important; display: flex; align-items: center; justify-content: center; padding: 1px !important; cursor: pointer; }
     #calendar .fc-daygrid-day-top { flex-direction: row !important; justify-content: center; }
     #calendar .fc-daygrid-day-number { font-size: 0.72rem !important; font-weight: 500; color: #1E293B; width: 1.65rem; height: 1.65rem; display: flex; align-items: center; justify-content: center; border-radius: 9999px; padding: 0 !important; }
     #calendar .fc-daygrid-day-frame:hover .fc-daygrid-day-number { background-color: #F1F5F9; }
@@ -23,27 +23,27 @@
 
     <!-- Tabel Pegawai Bekerja pada Tanggal Terpilih (Terpisah dari Card Kalender) -->
     <div id="workingEmployeesContainer" class="hidden lg:col-span-8 p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 shadow-xs transition-all duration-300">
-        <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-700">
             <div>
-                <h4 class="text-xs font-black text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                    <i class="fa-solid fa-clipboard-user text-bps-blue"></i>
-                    <span>Daftar Pegawai yang Bekerja:</span>
+                <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clipboard-user text-[#1D4F91] text-[11px]"></i>
+                    <span>Daftar Pegawai yang Bekerja</span>
                 </h4>
-                <p id="selectedDateLabel" class="text-[11px] font-bold text-bps-blue mt-0.5"></p>
+                <p id="selectedDateLabel" class="text-[11px] font-medium text-slate-500 mt-0.5"></p>
             </div>
-            <button type="button" onclick="document.getElementById('workingEmployeesContainer').classList.add('hidden')" class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 hover:text-slate-700 dark:text-slate-300 flex items-center justify-center transition" title="Tutup Tabel">
-                <i class="fa-solid fa-xmark text-xs"></i>
+            <button type="button" onclick="document.getElementById('workingEmployeesContainer').classList.add('hidden')" class="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-500 hover:text-slate-700 dark:text-slate-300 flex items-center justify-center transition" title="Tutup Tabel">
+                <i class="fa-solid fa-xmark text-[11px]"></i>
             </button>
         </div>
 
-        <div id="tableWrapper" class="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-xs">
+        <div id="tableWrapper" class="overflow-x-auto rounded-lg border border-slate-200/80 dark:border-slate-700">
             <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
-                <thead class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
+                <thead class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200/80 dark:border-slate-700 text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
                     <tr>
-                        <th class="py-2.5 px-3 text-center w-12">No</th>
-                        <th class="py-2.5 px-3">Nama Pegawai</th>
-                        <th class="py-2.5 px-3">Asal Penugasan</th>
-                        <th class="py-2.5 px-3">Tugas / Kegiatan Aktif</th>
+                        <th class="py-2 px-3 text-center w-10">No</th>
+                        <th class="py-2 px-3">Nama Pegawai</th>
+                        <th class="py-2 px-3">Asal Penugasan</th>
+                        <th class="py-2 px-3">Tugas / Kegiatan Aktif</th>
                     </tr>
                 </thead>
                 <tbody id="workingEmployeesTableBody" class="divide-y divide-slate-100 dark:divide-slate-700/60 bg-white dark:bg-slate-800">
