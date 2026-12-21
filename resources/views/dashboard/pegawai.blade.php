@@ -18,6 +18,8 @@
 
     @include('dashboard.partials.about-app')
 
+    @include('dashboard.partials.global-calendar')
+
     <!-- Main Layout: Employee List (optional) -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 

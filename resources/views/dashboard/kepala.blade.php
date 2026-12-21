@@ -52,10 +52,11 @@
     </div>
     @endif
 
-    <!-- Global Stats & Calendar (All Roles) -->
-    @include('dashboard.partials.global-stats')
+    @include('dashboard.partials.global-chart')
 
     @include('dashboard.partials.about-app')
+
+    @include('dashboard.partials.global-calendar')
 
     <!-- Peringkat & Ringkasan Kinerja Seluruh Pegawai Table -->
     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden saas-card">
