@@ -23,11 +23,8 @@ use App\Http\Controllers\BpsApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Redirect root: landing page for guests, dashboard for authenticated
-Route::get('/', function (Request $request) {
-    if (auth()->check() && !$request->has('preview') && !$request->has('portal')) {
-        return redirect()->route('dashboard');
-    }
+// Root route: always show public landing page
+Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
