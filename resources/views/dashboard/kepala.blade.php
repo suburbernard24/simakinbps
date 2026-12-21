@@ -20,11 +20,11 @@
     @endif
 
     @include('dashboard.partials.kipapp-hero', ['cards' => [
-        ['value' => $pendingCkpApprovals ?? 0, 'label' => 'Pengajuan CKP menunggu persetujuan', 'href' => route('ckp.approval.index'), 'tone' => ($pendingCkpApprovals ?? 0) > 0 ? 'amber' : 'green'],
-        ['value' => $pendingTambahanCount ?? 0, 'label' => 'Pekerjaan tambahan belum dinilai', 'href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']), 'tone' => ($pendingTambahanCount ?? 0) > 0 ? 'amber' : 'green'],
-        ['value' => $pekerjaanBerjalan ?? 0, 'label' => 'Pekerjaan sedang berjalan', 'href' => route('alokasi.tim'), 'tone' => 'green'],
-        ['value' => $pekerjaanSelesai ?? 0, 'label' => 'Pekerjaan telah selesai', 'href' => route('alokasi.pegawai'), 'tone' => 'green'],
-        ['value' => '+', 'label' => 'Alokasikan pekerjaan baru', 'href' => route('alokasi.tim'), 'tone' => 'green'],
+        ['value' => $pendingCkpApprovals ?? 0, 'label' => 'Pengajuan CKP menunggu persetujuan', 'href' => route('ckp.approval.index'), 'tone' => ($pendingCkpApprovals ?? 0) > 0 ? 'amber' : 'blue'],
+        ['value' => $pendingTambahanCount ?? 0, 'label' => 'Pekerjaan tambahan belum dinilai', 'href' => route('ckp.nilai', ['jenis_pekerjaan' => 'tambahan']), 'tone' => ($pendingTambahanCount ?? 0) > 0 ? 'amber' : 'blue'],
+        ['value' => $pekerjaanBerjalan ?? 0, 'label' => 'Pekerjaan sedang berjalan', 'href' => route('alokasi.tim'), 'tone' => ($pekerjaanBerjalan ?? 0) > 0 ? 'amber' : 'blue'],
+        ['value' => $pekerjaanSelesai ?? 0, 'label' => 'Pekerjaan telah selesai', 'href' => route('alokasi.pegawai'), 'tone' => ($pekerjaanSelesai ?? 0) > 0 ? 'green' : 'blue'],
+        ['value' => '+', 'label' => 'Alokasikan pekerjaan baru', 'href' => route('alokasi.tim'), 'tone' => 'orange'],
     ]])
 
     @include('dashboard.partials.global-chart')
