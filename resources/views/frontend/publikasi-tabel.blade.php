@@ -143,43 +143,74 @@
                 @endforeach
             </div>
 
-            <!-- Tabel Daftar Tabel Dinamis -->
+            <!-- Tabel Daftar Tabel Dinamis (Format Katalog Tabel Dinamis BPS) -->
             <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead class="bg-[#123B63] text-white font-bold uppercase tracking-wider text-[11px]">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-[#123B63] text-white font-bold uppercase tracking-wider text-[10px]">
                             <tr>
-                                <th class="p-4 w-14 text-center">No</th>
-                                <th class="p-4 min-w-[300px]">Judul</th>
-                                <th class="p-4 w-32 text-center">Halaman</th>
-                                <th class="p-4 w-36 text-center">Sudah Muncul</th>
-                                <th class="p-4 w-36 text-center">Link</th>
+                                <th class="p-3.5 w-24 text-center border-r border-blue-800/50">Nomor Tabel</th>
+                                <th class="p-3.5 min-w-[260px] border-r border-blue-800/50">Judul Tabel</th>
+                                <th class="p-3.5 w-36 text-center border-r border-blue-800/50">Sudah menjadi Tabel Dinamis?</th>
+                                <th class="p-3.5 w-32 text-center border-r border-blue-800/50">Perkiraan Tahun Data</th>
+                                <th class="p-3.5 w-32 text-center border-r border-blue-800/50">Metode Kompilasi</th>
+                                <th class="p-3.5 w-20 text-center border-r border-blue-800/50">Wajib DDA</th>
+                                <th class="p-3.5 w-24 text-center border-r border-blue-800/50">Entri Simdasi</th>
+                                <th class="p-3.5 min-w-[180px] border-r border-blue-800/50">Keterangan</th>
+                                <th class="p-3.5 w-36 text-center">Kondisi / Link</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-slate-100">
+                        <tbody class="divide-y divide-slate-200">
                             @forelse($tabels as $idx => $row)
                                 <tr class="hover:bg-slate-50/70 transition-colors">
-                                    <td class="p-4 text-center font-semibold text-slate-500 tabular-nums">{{ $idx + 1 }}</td>
-                                    <td class="p-4 font-semibold text-[#123B63]">{{ $row->judul }}</td>
-                                    <td class="p-4 text-center text-slate-600 tabular-nums">{{ $row->halaman ?: '-' }}</td>
-                                    <td class="p-4 text-center">
+                                    <td class="p-3.5 text-center font-bold text-slate-700 tabular-nums border-r border-slate-100">{{ $row->nomor_tabel ?: ($idx + 1) }}</td>
+                                    <td class="p-3.5 font-semibold text-[#123B63] border-r border-slate-100">
+                                        <div>{{ $row->judul }}</div>
+                                        @if($row->halaman)
+                                            <div class="text-[10px] font-normal text-slate-400 mt-0.5">Halaman: {{ $row->halaman }}</div>
+                                        @endif
+                                    </td>
+                                    <td class="p-3.5 text-center border-r border-slate-100">
                                         @if($row->sudah_muncul)
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                 <i class="fa-solid fa-check text-[9px]" aria-hidden="true"></i>
-                                                <span>Sudah Muncul</span>
+                                                <span>Sudah</span>
                                             </span>
                                         @else
                                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200">
-                                                Belum Muncul
+                                                Belum
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="p-4 text-center">
+                                    <td class="p-3.5 text-center text-slate-600 tabular-nums border-r border-slate-100">{{ $row->tahun_data ?: '-' }}</td>
+                                    <td class="p-3.5 text-center text-slate-600 border-r border-slate-100">{{ $row->metode_kompilasi ?: '-' }}</td>
+                                    <td class="p-3.5 text-center font-bold border-r border-slate-100">
+                                        @if(strtolower((string) $row->wajib_dda) === 'v')
+                                            <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-emerald-50 text-emerald-700">v</span>
+                                        @elseif(strtolower((string) $row->wajib_dda) === 'x')
+                                            <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-slate-100 text-slate-500">x</span>
+                                        @else
+                                            <span class="text-slate-400">{{ $row->wajib_dda ?: '-' }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="p-3.5 text-center font-bold border-r border-slate-100">
+                                        @if(strtolower((string) $row->entri_simdasi) === 'v')
+                                            <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-emerald-50 text-emerald-700">v</span>
+                                        @elseif(strtolower((string) $row->entri_simdasi) === 'x')
+                                            <span class="inline-flex items-center justify-center w-6 h-6 rounded bg-slate-100 text-slate-500">x</span>
+                                        @else
+                                            <span class="text-slate-400">{{ $row->entri_simdasi ?: '-' }}</span>
+                                        @endif
+                                    </td>
+                                    <td class="p-3.5 text-slate-600 text-[11px] leading-relaxed border-r border-slate-100">{{ $row->keterangan ?: '-' }}</td>
+                                    <td class="p-3.5 text-center">
                                         @if($row->sudah_muncul && $row->link_url)
                                             <a href="{{ $row->link_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-[11px] font-semibold transition-colors">
                                                 <span>Buka Tabel</span>
                                                 <i class="fa-solid fa-arrow-up-right-from-square text-[9px]" aria-hidden="true"></i>
                                             </a>
+                                        @elseif($row->kondisi)
+                                            <span class="text-[11px] font-medium text-slate-600">{{ $row->kondisi }}</span>
                                         @else
                                             <span class="text-slate-400">-</span>
                                         @endif
@@ -187,7 +218,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="p-8 text-center text-slate-500">
+                                    <td colspan="9" class="p-8 text-center text-slate-500">
                                         Tidak ada tabel yang cocok dengan pencarian Anda.
                                     </td>
                                 </tr>

@@ -158,11 +158,18 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
                 <h3 class="text-sm font-extrabold text-slate-900">Daftar Tabel Dinamis Publikasi</h3>
-                <p class="text-xs text-slate-500">Pilih publikasi di bawah untuk melihat dan menambah tabel khusus pada publikasi tersebut.</p>
+                <p class="text-xs text-slate-500">Pilih publikasi di bawah untuk melihat, menambah, atau edit masal (copy-paste Google Sheets/Excel).</p>
             </div>
-            <button type="button" @click="if (filterSlug !== 'all') { tabelAddSlug = filterSlug; } modalTabelAdd = true" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
-                + Tambah Tabel
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <a :href="`/admin/publikasi/tabel/bulk-edit?slug=${filterSlug === 'all' ? tabelAddSlug : filterSlug}`"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Edit Masal (Copy-Paste Sheets)</span>
+                </a>
+                <button type="button" @click="if (filterSlug !== 'all') { tabelAddSlug = filterSlug; } modalTabelAdd = true" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                    + Tambah Tabel
+                </button>
+            </div>
         </div>
 
         <!-- Filter per Publikasi -->

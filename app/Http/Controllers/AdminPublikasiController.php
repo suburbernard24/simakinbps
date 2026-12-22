@@ -12,6 +12,7 @@ class AdminPublikasiController extends Controller
     public function index()
     {
         Publikasi::ensureCoverColumn();
+        PublikasiTabel::ensureDataColumns();
         Publikasi::seedDefaultsIfEmpty();
         PublikasiTabel::seedDefaultsIfEmpty();
 
@@ -156,21 +157,37 @@ class AdminPublikasiController extends Controller
 
     public function storeTabel(Request $request)
     {
+        PublikasiTabel::ensureDataColumns();
+
         $validated = $request->validate([
-            'publikasi_slug' => 'required|string|exists:publikasis,slug',
-            'judul'          => 'required|string|max:255',
-            'halaman'        => 'nullable|string|max:40',
-            'link_url'       => 'nullable|string|max:500',
-            'urutan'         => 'nullable|integer|min:0',
+            'publikasi_slug'   => 'required|string|exists:publikasis,slug',
+            'nomor_tabel'      => 'nullable|string|max:40',
+            'judul'            => 'required|string|max:255',
+            'halaman'          => 'nullable|string|max:40',
+            'link_url'         => 'nullable|string|max:500',
+            'tahun_data'       => 'nullable|string|max:120',
+            'metode_kompilasi' => 'nullable|string|max:60',
+            'wajib_dda'        => 'nullable|string|max:10',
+            'entri_simdasi'    => 'nullable|string|max:10',
+            'keterangan'       => 'nullable|string|max:1000',
+            'kondisi'          => 'nullable|string|max:255',
+            'urutan'           => 'nullable|integer|min:0',
         ]);
 
         PublikasiTabel::create([
-            'publikasi_slug' => $validated['publikasi_slug'],
-            'judul'          => $validated['judul'],
-            'halaman'        => $validated['halaman'] ?? null,
-            'sudah_muncul'   => $request->boolean('sudah_muncul', false),
-            'link_url'       => $validated['link_url'] ?? null,
-            'urutan'         => $validated['urutan'] ?? 0,
+            'publikasi_slug'   => $validated['publikasi_slug'],
+            'nomor_tabel'      => $validated['nomor_tabel'] ?? null,
+            'judul'            => $validated['judul'],
+            'halaman'          => $validated['halaman'] ?? null,
+            'sudah_muncul'     => $request->boolean('sudah_muncul', false),
+            'link_url'         => $validated['link_url'] ?? null,
+            'tahun_data'       => $validated['tahun_data'] ?? null,
+            'metode_kompilasi' => $validated['metode_kompilasi'] ?? null,
+            'wajib_dda'        => $validated['wajib_dda'] ?? null,
+            'entri_simdasi'    => $validated['entri_simdasi'] ?? null,
+            'keterangan'       => $validated['keterangan'] ?? null,
+            'kondisi'          => $validated['kondisi'] ?? null,
+            'urutan'           => $validated['urutan'] ?? 0,
         ]);
 
         return redirect()->route('admin.publikasi.index', ['tab' => 'tabel'])
@@ -179,27 +196,145 @@ class AdminPublikasiController extends Controller
 
     public function updateTabel(Request $request, $id)
     {
+        PublikasiTabel::ensureDataColumns();
         $tabel = PublikasiTabel::findOrFail($id);
 
         $validated = $request->validate([
-            'publikasi_slug' => 'required|string|exists:publikasis,slug',
-            'judul'          => 'required|string|max:255',
-            'halaman'        => 'nullable|string|max:40',
-            'link_url'       => 'nullable|string|max:500',
-            'urutan'         => 'nullable|integer|min:0',
+            'publikasi_slug'   => 'required|string|exists:publikasis,slug',
+            'nomor_tabel'      => 'nullable|string|max:40',
+            'judul'            => 'required|string|max:255',
+            'halaman'          => 'nullable|string|max:40',
+            'link_url'         => 'nullable|string|max:500',
+            'tahun_data'       => 'nullable|string|max:120',
+            'metode_kompilasi' => 'nullable|string|max:60',
+            'wajib_dda'        => 'nullable|string|max:10',
+            'entri_simdasi'    => 'nullable|string|max:10',
+            'keterangan'       => 'nullable|string|max:1000',
+            'kondisi'          => 'nullable|string|max:255',
+            'urutan'           => 'nullable|integer|min:0',
         ]);
 
         $tabel->update([
-            'publikasi_slug' => $validated['publikasi_slug'],
-            'judul'          => $validated['judul'],
-            'halaman'        => $validated['halaman'] ?? null,
-            'sudah_muncul'   => $request->boolean('sudah_muncul', false),
-            'link_url'       => $validated['link_url'] ?? null,
-            'urutan'         => $validated['urutan'] ?? $tabel->urutan,
+            'publikasi_slug'   => $validated['publikasi_slug'],
+            'nomor_tabel'      => $validated['nomor_tabel'] ?? null,
+            'judul'            => $validated['judul'],
+            'halaman'          => $validated['halaman'] ?? null,
+            'sudah_muncul'     => $request->boolean('sudah_muncul', false),
+            'link_url'         => $validated['link_url'] ?? null,
+            'tahun_data'       => $validated['tahun_data'] ?? null,
+            'metode_kompilasi' => $validated['metode_kompilasi'] ?? null,
+            'wajib_dda'        => $validated['wajib_dda'] ?? null,
+            'entri_simdasi'    => $validated['entri_simdasi'] ?? null,
+            'keterangan'       => $validated['keterangan'] ?? null,
+            'kondisi'          => $validated['kondisi'] ?? null,
+            'urutan'           => $validated['urutan'] ?? $tabel->urutan,
         ]);
 
         return redirect()->route('admin.publikasi.index', ['tab' => 'tabel'])
             ->with('success', 'Tabel dinamis berhasil diperbarui.');
+    }
+
+    public function bulkEditTabel(Request $request)
+    {
+        Publikasi::ensureCoverColumn();
+        PublikasiTabel::ensureDataColumns();
+        Publikasi::seedDefaultsIfEmpty();
+        PublikasiTabel::seedDefaultsIfEmpty();
+
+        $publikasis   = Publikasi::orderBy('urutan')->orderBy('id')->get();
+        $selectedSlug = (string) $request->query('slug', $publikasis->first()->slug ?? 'dda');
+        if ($publikasis->isNotEmpty() && !$publikasis->contains('slug', $selectedSlug)) {
+            $selectedSlug = $publikasis->first()->slug;
+        }
+
+        $tabels = PublikasiTabel::where('publikasi_slug', $selectedSlug)
+            ->orderBy('urutan')
+            ->orderBy('id')
+            ->get();
+
+        $rowsData = $tabels->map(fn($t) => [
+            'id'               => $t->id,
+            'nomor_tabel'      => $t->nomor_tabel ?? '',
+            'judul'            => $t->judul ?? '',
+            'sudah_label'      => $t->sudah_muncul ? 'Sudah' : 'Belum',
+            'tahun_data'       => $t->tahun_data ?? '',
+            'metode_kompilasi' => $t->metode_kompilasi ?? '',
+            'wajib_dda'        => $t->wajib_dda ?? '',
+            'entri_simdasi'    => $t->entri_simdasi ?? '',
+            'keterangan'       => $t->keterangan ?? '',
+            'kondisi'          => $t->kondisi ?? '',
+            'link_url'         => $t->link_url ?? '',
+        ])->values()->all();
+
+        return view('admin.publikasi.tabel-bulk-edit', [
+            'publikasis'   => $publikasis,
+            'selectedSlug' => $selectedSlug,
+            'rowsData'     => $rowsData,
+        ]);
+    }
+
+    public function bulkSaveTabel(Request $request)
+    {
+        PublikasiTabel::ensureDataColumns();
+
+        $validated = $request->validate([
+            'publikasi_slug' => 'required|string|exists:publikasis,slug',
+            'rows_json'      => 'required|string',
+        ]);
+
+        $decoded = json_decode($validated['rows_json'], true);
+        if (!is_array($decoded)) {
+            return back()->withErrors(['rows_json' => 'Format data tabel tidak valid.']);
+        }
+
+        $slug    = $validated['publikasi_slug'];
+        $keptIds = [];
+        $order   = 1;
+
+        foreach ($decoded as $row) {
+            $judul = trim((string) ($row['judul'] ?? ''));
+            if ($judul === '') {
+                continue;
+            }
+
+            $sudahRaw    = strtolower(trim((string) ($row['sudah_label'] ?? '')));
+            $sudahMuncul = in_array($sudahRaw, ['sudah', 'ya', 'yes', '1', 'true', 'v', 'ada'], true);
+
+            $payload = [
+                'publikasi_slug'   => $slug,
+                'nomor_tabel'      => trim((string) ($row['nomor_tabel'] ?? '')) ?: null,
+                'judul'            => mb_substr($judul, 0, 255),
+                'sudah_muncul'     => $sudahMuncul,
+                'tahun_data'       => mb_substr(trim((string) ($row['tahun_data'] ?? '')), 0, 120) ?: null,
+                'metode_kompilasi' => mb_substr(trim((string) ($row['metode_kompilasi'] ?? '')), 0, 60) ?: null,
+                'wajib_dda'        => mb_substr(trim((string) ($row['wajib_dda'] ?? '')), 0, 10) ?: null,
+                'entri_simdasi'    => mb_substr(trim((string) ($row['entri_simdasi'] ?? '')), 0, 10) ?: null,
+                'keterangan'       => trim((string) ($row['keterangan'] ?? '')) ?: null,
+                'kondisi'          => mb_substr(trim((string) ($row['kondisi'] ?? '')), 0, 255) ?: null,
+                'link_url'         => mb_substr(trim((string) ($row['link_url'] ?? '')), 0, 500) ?: null,
+                'urutan'           => $order++,
+            ];
+
+            $existingId = !empty($row['id']) ? (int) $row['id'] : null;
+            if ($existingId) {
+                $existing = PublikasiTabel::where('id', $existingId)->where('publikasi_slug', $slug)->first();
+                if ($existing) {
+                    $existing->update($payload);
+                    $keptIds[] = $existing->id;
+                    continue;
+                }
+            }
+
+            $created = PublikasiTabel::create($payload);
+            $keptIds[] = $created->id;
+        }
+
+        PublikasiTabel::where('publikasi_slug', $slug)
+            ->when(!empty($keptIds), fn($q) => $q->whereNotIn('id', $keptIds))
+            ->delete();
+
+        return redirect()->route('admin.publikasi.tabel.bulk_edit', ['slug' => $slug])
+            ->with('success', 'Seluruh daftar tabel dinamis berhasil disimpan.');
     }
 
     public function editTabelMatrix($id)

@@ -8,11 +8,17 @@ class PublikasiTabel extends Model
 {
     protected $fillable = [
         'publikasi_slug',
+        'nomor_tabel',
         'judul',
         'halaman',
         'sudah_muncul',
         'link_url',
         'tahun_data',
+        'metode_kompilasi',
+        'wajib_dda',
+        'entri_simdasi',
+        'keterangan',
+        'kondisi',
         'data_json',
         'urutan',
     ];
@@ -25,19 +31,48 @@ class PublikasiTabel extends Model
 
     public static function ensureDataColumns(): void
     {
-        if (
-            !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'tahun_data') ||
-            !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'data_json')
-        ) {
-            \Illuminate\Support\Facades\Schema::table('publikasi_tabels', function (\Illuminate\Database\Schema\Blueprint $table) {
-                if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'tahun_data')) {
-                    $table->string('tahun_data', 20)->nullable()->after('link_url');
-                }
-                if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'data_json')) {
-                    $table->longText('data_json')->nullable()->after('tahun_data');
-                }
-            });
+        $needed = [
+            'tahun_data',
+            'data_json',
+            'nomor_tabel',
+            'metode_kompilasi',
+            'wajib_dda',
+            'entri_simdasi',
+            'keterangan',
+            'kondisi',
+        ];
+
+        $missing = array_filter($needed, fn($col) => !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', $col));
+        if (empty($missing)) {
+            return;
         }
+
+        \Illuminate\Support\Facades\Schema::table('publikasi_tabels', function (\Illuminate\Database\Schema\Blueprint $table) use ($missing) {
+            if (in_array('tahun_data', $missing, true)) {
+                $table->string('tahun_data', 120)->nullable()->after('link_url');
+            }
+            if (in_array('data_json', $missing, true)) {
+                $table->longText('data_json')->nullable()->after('tahun_data');
+            }
+            if (in_array('nomor_tabel', $missing, true)) {
+                $table->string('nomor_tabel', 40)->nullable()->after('publikasi_slug');
+            }
+            if (in_array('metode_kompilasi', $missing, true)) {
+                $table->string('metode_kompilasi', 60)->nullable()->after('tahun_data');
+            }
+            if (in_array('wajib_dda', $missing, true)) {
+                $table->string('wajib_dda', 10)->nullable()->after('metode_kompilasi');
+            }
+            if (in_array('entri_simdasi', $missing, true)) {
+                $table->string('entri_simdasi', 10)->nullable()->after('wajib_dda');
+            }
+            if (in_array('keterangan', $missing, true)) {
+                $table->text('keterangan')->nullable()->after('entri_simdasi');
+            }
+            if (in_array('kondisi', $missing, true)) {
+                $table->string('kondisi', 255)->nullable()->after('keterangan');
+            }
+        });
     }
 
     public static function seedDefaultsIfEmpty(): void
