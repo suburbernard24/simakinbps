@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\KinerjaService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class AlokasiController extends Controller
 {

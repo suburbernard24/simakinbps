@@ -120,11 +120,12 @@
         $bpsApiKey     = $fs['bps_api_key']     ?? '';
 
         // Favicon & Gambar
-        $logoFavicon   = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
+        $natasPath     = !empty($fs['img_logo_natas']) ? $fs['img_logo_natas'] : null;
+        $hasNatasFile  = $natasPath && file_exists(public_path('storage/' . $natasPath));
+        $logoFavicon   = $hasNatasFile ? asset('storage/' . $natasPath) : asset('images/LogoFE_natas.webp');
         $logoBps       = !empty($fs['img_logo_bps']) ? asset('storage/' . $fs['img_logo_bps']) : asset('images/logo_bps.png');
         $logoSimakin   = !empty($fs['img_logo_simakin']) ? asset('storage/' . $fs['img_logo_simakin']) : asset('images/simakin.png');
         $logoNatas     = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
-        $logoPst       = !empty($fs['img_logo_pst']) ? asset('storage/' . $fs['img_logo_pst']) : asset('images/logo_pst.png');
 
         // Navigasi Menu Halaman Utama
         $navMenus       = FrontendSetting::getNavMenu();

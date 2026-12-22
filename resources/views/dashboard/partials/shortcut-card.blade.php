@@ -19,17 +19,17 @@
 @endphp
 
 <a href="{{ $href }}"
-   class="group p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 {{ $t['border'] }} shadow-sm hover:shadow-md transition-all duration-200 flex items-start gap-4 cursor-pointer transform hover:-translate-y-0.5">
-    <div class="w-11 h-11 rounded-2xl {{ $t['bg'] }} {{ $t['text'] }} flex items-center justify-center text-base shrink-0 transition-transform duration-200 group-hover:scale-105">
+   class="group p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 {{ $t['border'] }} shadow-xs hover:shadow-sm transition-all duration-150 flex items-start gap-3.5 cursor-pointer">
+    <div class="w-10 h-10 rounded-lg {{ $t['bg'] }} {{ $t['text'] }} flex items-center justify-center text-sm shrink-0">
         <i class="{{ $icon }}"></i>
     </div>
     <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-2">
-            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-bps-blue dark:group-hover:text-blue-400 transition-colors truncate">
+            <h4 class="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-bps-blue dark:group-hover:text-blue-400 transition-colors truncate">
                 {{ $title }}
             </h4>
             @if($badgeCount !== null)
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black shrink-0 {{ $badgeCount > 0 ? 'bg-rose-600 text-white animate-pulse' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 {{ $badgeCount > 0 ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400' }}">
                     {{ $badgeCount }} {{ $badgeLabel }}
                 </span>
             @endif

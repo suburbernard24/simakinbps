@@ -374,6 +374,9 @@
         }
     </style>
 
+    <!-- SIMAKINBPS UI layer (design system terpusat) -->
+    <link rel="stylesheet" href="{{ asset('css/simakin-ui.css') }}?v=4">
+
     @stack('styles')
 </head>
 @php
@@ -383,7 +386,10 @@
     $autoOpenPengumuman    = $justLoggedIn && request()->routeIs('dashboard', 'admin.dashboard') && $jumlahPengumumanAktif > 0;
 @endphp
 <body class="h-full font-sans antialiased text-slate-800 dark:text-slate-100 selection:bg-bps-blue selection:text-white bg-[#F4F7FC] dark:bg-[#0B1120]" 
-      x-data="{ sidebarOpen: false, profileDropdown: false, pengumumanOpen: {{ $autoOpenPengumuman ? 'true' : 'false' }} }">
+      x-data="{ sidebarOpen: false, profileDropdown: false, pengumumanOpen: {{ $autoOpenPengumuman ? 'true' : 'false' }},
+               sbCollapsed: (() => { try { return localStorage.getItem('simakin-sb') === '1'; } catch (e) { return false; } })(),
+               toggleSb() { this.sbCollapsed = !this.sbCollapsed; try { localStorage.setItem('simakin-sb', this.sbCollapsed ? '1' : '0'); } catch (e) {} } }"
+      :class="{ 'sk-collapsed': sbCollapsed }">
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="sidebarOpen" 
@@ -399,49 +405,23 @@
 
     <!-- SIDEBAR -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 w-72 sidebar-surface transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-2xl lg:shadow-sm">
+           class="fixed inset-y-0 left-0 z-50 w-72 sidebar-surface border-r border-slate-200/80 transition-transform duration-300 ease-in-out lg:translate-x-0 flex flex-col shadow-xl lg:shadow-none">
         
-        <!-- Sidebar Brand Header -->
-        <div class="py-5 px-6 flex items-center justify-center border-b border-slate-100 dark:border-slate-800 relative bg-white dark:bg-slate-900">
-            <a href="{{ route('dashboard') }}" class="flex items-center justify-center group w-full">
-                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-14 w-auto max-w-[210px] object-contain transition-transform duration-300 group-hover:scale-105" />
+        <!-- Sidebar Brand Header & Collapse Toggle -->
+        <div style="background: transparent !important; background-color: transparent !important;" class="py-4 px-4 flex items-center justify-center border-b border-white/10 relative">
+            <a href="{{ route('dashboard') }}" class="flex items-center justify-center group">
+                <img src="{{ !empty($appSettings['logo_path']) ? Storage::url($appSettings['logo_path']) : asset('images/simakin.png') }}" alt="Logo SIMAKINBPS" class="h-11 w-auto max-w-[165px] object-contain transition-transform duration-200 group-hover:scale-[1.02]" />
             </a>
 
-            <!-- Close button for mobile -->
-            <button @click="sidebarOpen = false" class="lg:hidden absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-        </div>
-
-        <!-- Sidebar User Mini Badge -->
-        <div class="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
-            <a href="{{ route('profile.show') }}" title="Lihat Profil Saya" 
-               class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/70 dark:border-slate-700/80 flex items-center gap-3 shadow-xs hover:border-bps-blue/50 hover:shadow-sm transition-all group">
-                <div class="relative flex-shrink-0">
-                    <img src="{{ Auth::user()->avatar_url ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&background=1565C0&color=ffffff' }}" 
-                         alt="{{ Auth::user()->name }}" 
-                         class="w-10 h-10 rounded-xl object-cover ring-2 ring-bps-blue/20 dark:ring-blue-500/30 group-hover:ring-bps-blue transition" />
-                    <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-800"></span>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate group-hover:text-bps-blue transition">{{ Auth::user()->name }}</p>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="text-[10px] font-bold text-bps-blue dark:text-blue-400 tracking-wide uppercase truncate">
-                            @php
-                                $roleLabel = match(Auth::user()->role) {
-                                    'admin'                  => 'Administrator',
-                                    'kepala_bps'             => 'Kepala BPS',
-                                    'ketua_tim'              => 'Ketua Tim',
-                                    'anggota_tim', 'pegawai' => 'Anggota Tim',
-                                    default                  => ucfirst(str_replace('_', ' ', Auth::user()->role)),
-                                };
-                            @endphp
-                            {{ $roleLabel }}
-                        </span>
-                    </div>
-                </div>
-                <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 dark:text-slate-600 group-hover:text-bps-blue group-hover:translate-x-0.5 transition-all"></i>
-            </a>
+            <div class="flex items-center gap-1 absolute right-3 top-1/2 -translate-y-1/2">
+                <button type="button" @click="toggleSb()" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-white hover:bg-white/15 transition" :title="sbCollapsed ? 'Perluas menu' : 'Ciutkan menu'" aria-label="Ciutkan atau perluas menu">
+                    <i class="fa-solid text-sm text-white" :class="sbCollapsed ? 'fa-angles-right' : 'fa-angles-left'"></i>
+                </button>
+                <!-- Close button for mobile -->
+                <button @click="sidebarOpen = false" class="lg:hidden text-white p-1.5 rounded-lg hover:bg-white/15 transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Navigation Menu -->
@@ -927,7 +907,7 @@
     </aside>
 
     <!-- MAIN CONTENT WRAPPER -->
-    <div class="lg:pl-72 flex flex-col min-h-screen">
+    <div class="sk-main flex flex-col min-h-screen">
         
         <!-- TOP NAVBAR -->
         <header class="sticky top-0 z-30 h-16 glass-navbar flex items-center justify-between px-4 sm:px-8 shadow-xs">
@@ -942,11 +922,6 @@
                     <h1 class="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                         @yield('page_title', 'Dashboard')
                     </h1>
-                    <nav class="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 font-semibold">
-                        <a href="{{ route('dashboard') }}" class="hover:text-bps-blue transition">SIMAKINBPS</a>
-                        <span>/</span>
-                        <span class="text-bps-blue dark:text-blue-400 font-bold truncate max-w-[200px]">@yield('page_title', 'Dashboard')</span>
-                    </nav>
                 </div>
             </div>
 

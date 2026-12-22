@@ -1,23 +1,24 @@
 <!-- resources/views/dashboard/partials/global-chart.blade.php -->
 <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-full saas-card">
-    <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 items-center justify-between">
-        <div>
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-bps-blue"></span>
-                <h3 class="text-base font-black text-slate-900 dark:text-white">
-                    Visualisasi Alokasi &amp; Skor Kinerja Pegawai
-                </h3>
-            </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Perbandingan total pekerjaan dan persentase skor kinerja pegawai
-            </p>
-        </div>
-        <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 dark:bg-blue-900/30 text-bps-blue dark:text-blue-300 border border-blue-100 dark:border-blue-800">
-                <i class="fa-solid fa-chart-column text-[10px]"></i>
-                <span>Distribusi &amp; Skor</span>
-            </span>
-        </div>
+    <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 items-center justify-between">
+        <h3 class="sk-panel-title">
+            Grafik Total Pekerjaan &amp; Skor Kinerja
+        </h3>
+
+        @if(isset($daftarBulan) && isset($daftarTahun))
+        <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-center gap-2">
+            <select name="bulan" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarBulan as $blnNum => $blnName)
+                    <option value="{{ $blnNum }}" {{ ($currentMonth ?? '') == $blnNum ? 'selected' : '' }}>{{ $blnName }}</option>
+                @endforeach
+            </select>
+            <select name="tahun" onchange="this.form.submit()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-50 text-slate-800 border border-slate-200 outline-none focus:ring-2 focus:ring-bps-blue cursor-pointer">
+                @foreach($daftarTahun as $th)
+                    <option value="{{ $th }}" {{ ($currentYear ?? '') == $th ? 'selected' : '' }}>{{ $th }}</option>
+                @endforeach
+            </select>
+        </form>
+        @endif
     </div>
 
     <div class="p-6 flex-1 relative min-h-[340px]">
@@ -44,16 +45,16 @@
                         {
                             label: 'Total Pekerjaan',
                             data: {!! json_encode($globalChartPekerjaan ?? []) !!},
-                            backgroundColor: '#1565C0',
-                            borderRadius: 6,
+                            backgroundColor: '#1D4F91',
+                            borderRadius: 4,
                             barPercentage: 0.75,
                             categoryPercentage: 0.8,
                         },
                         {
                             label: 'Skor Kinerja (%)',
                             data: {!! json_encode($globalChartKinerja ?? []) !!},
-                            backgroundColor: '#6366F1',
-                            borderRadius: 6,
+                            backgroundColor: '#0F8B8D',
+                            borderRadius: 4,
                             barPercentage: 0.75,
                             categoryPercentage: 0.8,
                         }
@@ -85,7 +86,7 @@
                             titleFont: { family: 'Plus Jakarta Sans', size: 12, weight: 'bold' },
                             bodyFont: { family: 'Plus Jakarta Sans', size: 11 },
                             padding: 12,
-                            cornerRadius: 10,
+                            cornerRadius: 8,
                             boxPadding: 6,
                         }
                     },
