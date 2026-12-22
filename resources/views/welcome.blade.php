@@ -248,10 +248,10 @@
 
 <!-- BEGIN: MainNavbar -->
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
         <!-- Brand & Identity (NATAS BPS MANGGARAI) -->
         <a class="flex items-center gap-3 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
-            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="180" height="44" class="h-9 sm:h-11 w-auto max-w-[240px] object-contain">
+            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="280" height="56" class="h-12 sm:h-14 w-auto max-w-[280px] sm:max-w-[360px] object-contain">
         </a>
 
         <!-- Primary Navigation Links (Dynamic dari Dashboard Admin) -->
@@ -348,8 +348,8 @@
             </div>
 
             <div class="lg:col-span-5 flex items-center justify-center">
-                <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white p-8 flex items-center justify-center shadow-sm">
-                    <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="240" height="240" fetchpriority="high" class="w-full h-auto object-contain">
+                <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white p-4 sm:p-5 flex items-center justify-center shadow-sm">
+                    <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="260" height="260" fetchpriority="high" class="w-full h-auto object-contain">
                 </div>
             </div>
         </div>
