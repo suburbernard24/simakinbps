@@ -56,6 +56,15 @@ class Publikasi extends Model
             ->orderBy('id');
     }
 
+    public static function ensureCoverColumn(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasis', 'cover_image')) {
+            \Illuminate\Support\Facades\Schema::table('publikasis', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->string('cover_image', 255)->nullable()->after('katalog');
+            });
+        }
+    }
+
     public static function seedDefaultsIfEmpty(): void
     {
         if (static::count() > 0) {

@@ -11,6 +11,7 @@ class AdminPublikasiController extends Controller
 {
     public function index()
     {
+        Publikasi::ensureCoverColumn();
         Publikasi::seedDefaultsIfEmpty();
         PublikasiTabel::seedDefaultsIfEmpty();
 
@@ -55,6 +56,7 @@ class AdminPublikasiController extends Controller
 
     public function storePublikasi(Request $request)
     {
+        Publikasi::ensureCoverColumn();
         $validated = $request->validate([
             'kategori'           => 'required|string|max:40',
             'katalog'            => 'nullable|string|max:80',
@@ -100,6 +102,7 @@ class AdminPublikasiController extends Controller
 
     public function updatePublikasi(Request $request, $id)
     {
+        Publikasi::ensureCoverColumn();
         $pub = Publikasi::findOrFail($id);
 
         $validated = $request->validate([
