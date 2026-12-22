@@ -1251,6 +1251,39 @@
     </script>
     <script src="{{ asset('js/idle-logout.js') }}?v=1"></script>
     @endauth
+    <script>
+        (function () {
+            function maskSidebarLinks() {
+                document.querySelectorAll('aside a[href]').forEach(function (link) {
+                    var targetUrl = link.getAttribute('href');
+                    if (!targetUrl || targetUrl.indexOf('#') === 0 || targetUrl.indexOf('javascript:') === 0) return;
+
+                    link.setAttribute('data-nav-href', targetUrl);
+                    link.setAttribute('role', 'button');
+                    link.setAttribute('tabindex', '0');
+                    link.classList.add('cursor-pointer');
+                    link.removeAttribute('href');
+
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        window.location.href = targetUrl;
+                    });
+                    link.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            window.location.href = targetUrl;
+                        }
+                    });
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', maskSidebarLinks);
+            } else {
+                maskSidebarLinks();
+            }
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>
