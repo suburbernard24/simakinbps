@@ -112,11 +112,6 @@
                             </td>
                             <td class="p-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('admin.publikasi.tabel.edit', $t->id) }}"
-                                        class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition inline-flex items-center gap-1" title="Edit Isi Tabel (Copy-Paste Excel)">
-                                        <i class="fa-solid fa-table-cells text-[11px]"></i>
-                                        <span>Isi Tabel</span>
-                                    </a>
                                     <button type="button"
                                         @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'; tab = 'tabel'"
                                         class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition" title="Kelola Tabel Publikasi Ini">
