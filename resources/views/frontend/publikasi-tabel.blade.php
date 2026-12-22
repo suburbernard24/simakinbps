@@ -22,10 +22,10 @@
         }
         $pengaduanMail = $fs['pengaduan_email'] ?? 'bps5310@bps.go.id';
 
-        $logoFavicon   = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
-        $logoBps       = !empty($fs['img_logo_bps']) ? asset('storage/' . $fs['img_logo_bps']) : asset('images/logo_bps.png');
-        $logoNatas     = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
-        $logoPst       = !empty($fs['img_logo_pst']) ? asset('storage/' . $fs['img_logo_pst']) : asset('images/logo_pst.png');
+        $logoFavicon   = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
+        $logoBps       = FrontendSetting::imageUrl($fs['img_logo_bps'] ?? null, 'images/logo_bps.png');
+        $logoNatas     = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
+        $logoPst       = FrontendSetting::imageUrl($fs['img_logo_pst'] ?? null, 'images/logo_pst.png');
 
         $navMenus      = FrontendSetting::getNavMenu();
     @endphp

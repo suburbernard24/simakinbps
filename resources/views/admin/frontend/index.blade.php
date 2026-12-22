@@ -267,7 +267,7 @@
                         <div>
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Logo Web Front Office (NATAS &amp; PSTP)</label>
                             <div class="mb-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 inline-block">
-                                <img src="{{ !empty($settings['img_logo_natas']['value']) ? asset('storage/' . $settings['img_logo_natas']['value']) : asset('images/LogoFE_natas.webp') }}" alt="Logo NATAS" class="h-10 w-auto object-contain">
+                                <img src="{{ \App\Models\FrontendSetting::imageUrl($settings['img_logo_natas']['value'] ?? null, 'images/LogoFE_natas.webp') }}" alt="Logo NATAS" class="h-10 w-auto object-contain">
                             </div>
                             <input type="file" name="img_logo_natas" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
                             <p class="text-[11px] text-slate-400 mt-1">Logo utama portal NATAS (gabungan logo NATAS &amp; PSTP). Standar default: <code>LogoFE_natas.webp</code>.</p>
@@ -277,7 +277,7 @@
                             <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Logo Resmi SIMAKIN (Internal)</label>
                             @if(!empty($settings['img_logo_simakin']['value']))
                                 <div class="mb-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 inline-block">
-                                    <img src="{{ asset('storage/' . $settings['img_logo_simakin']['value']) }}" alt="Logo SIMAKIN" class="h-10 w-auto object-contain">
+                                    <img src="{{ \App\Models\FrontendSetting::imageUrl($settings['img_logo_simakin']['value'] ?? null, 'images/simakin.png') }}" alt="Logo SIMAKIN" class="h-10 w-auto object-contain">
                                 </div>
                             @endif
                             <input type="file" name="img_logo_simakin" accept="image/*" class="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">

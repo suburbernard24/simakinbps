@@ -2266,11 +2266,21 @@ class AdminController extends Controller
                 if ($request->hasFile($key)) {
                     $request->validate([$key => 'file|mimes:jpg,jpeg,png,gif,webp,svg|max:10240']);
                     $oldVal = FrontendSetting::get($key);
-                    if ($oldVal && Storage::disk('public')->exists($oldVal)) {
-                        Storage::disk('public')->delete($oldVal);
+                    if ($oldVal) {
+                        if (file_exists(public_path($oldVal))) {
+                            @unlink(public_path($oldVal));
+                        } elseif (Storage::disk('public')->exists($oldVal)) {
+                            Storage::disk('public')->delete($oldVal);
+                        }
                     }
-                    $path = $request->file($key)->store('frontend', 'public');
-                    FrontendSetting::set($key, $path);
+                    $file = $request->file($key);
+                    $dir  = public_path('uploads/frontend');
+                    if (!is_dir($dir)) {
+                        @mkdir($dir, 0755, true);
+                    }
+                    $filename = $key . '_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dir, $filename);
+                    FrontendSetting::set($key, 'uploads/frontend/' . $filename);
                 }
             } elseif ($type === 'toggle') {
                 FrontendSetting::set($key, $request->has($key) ? '1' : '0');

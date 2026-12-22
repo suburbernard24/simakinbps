@@ -57,4 +57,25 @@ class FrontendSetting extends Model
     {
         return static::defaultNavMenu();
     }
+
+    /**
+     * Resolve URL gambar setting dengan fallback aman jika file tidak ditemukan.
+     */
+    public static function imageUrl(?string $storedPath, string $defaultAsset): string
+    {
+        $path = trim((string) $storedPath);
+        if ($path !== '') {
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
+            if (file_exists(public_path('storage/' . $path))) {
+                return asset('storage/' . $path);
+            }
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+                return asset('storage/' . $path);
+            }
+        }
+
+        return asset($defaultAsset);
+    }
 }

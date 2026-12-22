@@ -120,12 +120,10 @@
         $bpsApiKey     = $fs['bps_api_key']     ?? '';
 
         // Favicon & Gambar
-        $natasPath     = !empty($fs['img_logo_natas']) ? $fs['img_logo_natas'] : null;
-        $hasNatasFile  = $natasPath && file_exists(public_path('storage/' . $natasPath));
-        $logoFavicon   = $hasNatasFile ? asset('storage/' . $natasPath) : asset('images/LogoFE_natas.webp');
-        $logoBps       = !empty($fs['img_logo_bps']) ? asset('storage/' . $fs['img_logo_bps']) : asset('images/logo_bps.png');
-        $logoSimakin   = !empty($fs['img_logo_simakin']) ? asset('storage/' . $fs['img_logo_simakin']) : asset('images/simakin.png');
-        $logoNatas     = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
+        $logoFavicon   = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
+        $logoBps       = FrontendSetting::imageUrl($fs['img_logo_bps'] ?? null, 'images/logo_bps.png');
+        $logoSimakin   = FrontendSetting::imageUrl($fs['img_logo_simakin'] ?? null, 'images/simakin.png');
+        $logoNatas     = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
 
         // Navigasi Menu Halaman Utama
         $navMenus       = FrontendSetting::getNavMenu();
