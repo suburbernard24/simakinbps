@@ -99,11 +99,7 @@ let indicatorExactScroll = 0;
 let indicatorPaused = false;
 let indicatorResumeTimer = null;
 let indicatorManualRafId = null;
-let indicatorIsCloned = false;
-
-function getIndicatorLoopWidth(container) {
-  return indicatorIsCloned ? (container.scrollWidth / 2) : (container.scrollWidth - container.clientWidth);
-}
+let indicatorLoopDistance = 0;
 
 function animateIndicatorStep(targetLeft, duration = 480) {
   const container = document.getElementById('indicator-carousel');
@@ -128,12 +124,11 @@ function animateIndicatorStep(targetLeft, duration = 480) {
       indicatorManualRafId = requestAnimationFrame(step);
     } else {
       indicatorManualRafId = null;
-      if (indicatorIsCloned) {
-        const half = container.scrollWidth / 2;
-        if (container.scrollLeft >= half) {
-          container.scrollLeft -= half;
+      if (indicatorLoopDistance > 0) {
+        if (container.scrollLeft >= indicatorLoopDistance) {
+          container.scrollLeft -= indicatorLoopDistance;
         } else if (container.scrollLeft < 0) {
-          container.scrollLeft += half;
+          container.scrollLeft += indicatorLoopDistance;
         }
         indicatorExactScroll = container.scrollLeft;
       }
@@ -158,12 +153,11 @@ function scrollIndicatorCarousel(direction, fromUser = true) {
     if (indicatorResumeTimer) clearTimeout(indicatorResumeTimer);
   }
 
-  if (indicatorIsCloned) {
-    const half = container.scrollWidth / 2;
+  if (indicatorLoopDistance > 0) {
     if (direction < 0 && container.scrollLeft <= 4) {
-      container.scrollLeft += half;
-    } else if (direction > 0 && container.scrollLeft >= half) {
-      container.scrollLeft -= half;
+      container.scrollLeft += indicatorLoopDistance;
+    } else if (direction > 0 && container.scrollLeft >= indicatorLoopDistance) {
+      container.scrollLeft -= indicatorLoopDistance;
     }
     animateIndicatorStep(container.scrollLeft + direction * scrollAmount);
   } else {
@@ -213,10 +207,9 @@ function startIndicatorAutoplay() {
       const dt = Math.min((now - indicatorLastTs) / 1000, 0.05);
       indicatorExactScroll += 42 * dt;
 
-      if (indicatorIsCloned) {
-        const half = container.scrollWidth / 2;
-        if (indicatorExactScroll >= half) {
-          indicatorExactScroll -= half;
+      if (indicatorLoopDistance > 0) {
+        if (indicatorExactScroll >= indicatorLoopDistance) {
+          indicatorExactScroll -= indicatorLoopDistance;
         }
       } else {
         const maxScroll = container.scrollWidth - container.clientWidth;
@@ -538,19 +531,23 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Mulai auto-scroll carousel indikator yang halus (infinite glide, jeda saat hover/fokus/sentuh)
+  // Mulai auto-scroll carousel indikator yang halus (infinite loop sambung terus, jeda saat hover/fokus/sentuh)
   const indicatorCarousel = document.getElementById('indicator-carousel');
   if (indicatorCarousel) {
-    if (!prefersReducedMotion && indicatorCarousel.scrollWidth - indicatorCarousel.clientWidth > 2) {
-      const originalCards = Array.from(indicatorCarousel.querySelectorAll('.indicator-card-item'));
-      originalCards.forEach(card => {
+    const originalCards = Array.from(indicatorCarousel.querySelectorAll('.indicator-card-item'));
+    if (!prefersReducedMotion && originalCards.length > 0 && indicatorCarousel.scrollWidth - indicatorCarousel.clientWidth > 2) {
+      let firstClone = null;
+      originalCards.forEach((card, idx) => {
         const clone = card.cloneNode(true);
         clone.setAttribute('aria-hidden', 'true');
         clone.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', '-1'));
+        if (idx === 0) firstClone = clone;
         indicatorCarousel.appendChild(clone);
       });
       indicatorCarousel.classList.remove('snap-x', 'snap-mandatory', 'scroll-smooth');
-      indicatorIsCloned = true;
+      if (firstClone) {
+        indicatorLoopDistance = firstClone.offsetLeft - originalCards[0].offsetLeft;
+      }
     }
 
     const indicatorWrapper = indicatorCarousel.closest('.relative') || indicatorCarousel;
