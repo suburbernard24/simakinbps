@@ -461,7 +461,7 @@ class CkpController extends Controller
         }
 
         // Kunci penilaian: tolak jika pekerjaan sudah dinilai sebelumnya
-        if ($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null) {
+        if ($task->status_penilaian === 'sudah_dinilai') {
             return redirect()->back()->with('error', "Penilaian pekerjaan '{$task->nama_kegiatan}' sudah dikunci karena telah dinilai sebelumnya.");
         }
 

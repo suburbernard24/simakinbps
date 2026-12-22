@@ -144,7 +144,7 @@
                                 {{ $task->kualitas > 0 ? $task->nilai_ckp : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                @if($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null)
+                                @if($task->status_penilaian === 'sudah_dinilai')
                                     <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs inline-flex items-center gap-1 cursor-not-allowed">
                                         <i class="fa-solid fa-lock text-[10px]"></i>
                                         <span>Sudah Dinilai</span>
