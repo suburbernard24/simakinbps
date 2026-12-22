@@ -42,47 +42,45 @@ class KinerjaService
         $utama = $items->where('jenis_pekerjaan', 'utama');
         $tambahan = $items->where('jenis_pekerjaan', 'tambahan');
 
-        $totalPekerjaan = $items->count();
-        $jumlahTerealisasi = $items->filter(fn ($i) => (float) $i->realisasi_kuantitas > 0)->count();
-        $totalTarget = (float) $items->sum('target_kuantitas');
-        $totalRealisasi = (float) $items->sum('realisasi_kuantitas');
-        $totalEstimasiJam = (float) $items->sum('estimasi_waktu');
+        // Perhitungan skor kinerja dan metrik utama hanya menggunakan pekerjaan utama
+        $totalPekerjaan = $utama->count();
+        $jumlahTerealisasi = $utama->filter(fn ($i) => (float) $i->realisasi_kuantitas > 0)->count();
+        $totalTarget = (float) $utama->sum('target_kuantitas');
+        $totalRealisasi = (float) $utama->sum('realisasi_kuantitas');
+        $totalEstimasiJam = (float) $utama->sum('estimasi_waktu');
 
         // Hari kerja dan jam kerja aktif bulanan
         $hariKerja = HariKerjaAktif::getHariKerja($tahun, $bulan);
         $jamKerjaAktif = HariKerjaAktif::getJamKerjaAktif($tahun, $bulan);
 
-        // Skor Kinerja = Total Estimasi Waktu Kerja (Jam) / Total Jam Kerja Aktif Bulanan
+        // Skor Kinerja = Total Estimasi Waktu Kerja Utama (Jam) / Total Jam Kerja Aktif Bulanan
         $skorKinerja = $jamKerjaAktif > 0 ? round(($totalEstimasiJam / $jamKerjaAktif) * 100, 2) : 0;
 
-        // Perhitungan CKP Bulanan:
-        // c = Rata-rata Kuantitas = AVERAGE seluruh nilai Persentase Kuantitas (a)
-        // d = Rata-rata Kualitas = AVERAGE seluruh nilai Persentase Kualitas (b)
-        // CKP = (c + d) / 2
+        // Perhitungan CKP Bulanan (hanya pekerjaan utama):
         $avgKuantitas = 0.0;
         $avgKualitas = 0.0;
         $nilaiCkp = 0.0;
 
         if ($totalPekerjaan > 0) {
-            $avgKuantitas = round($items->avg(fn ($i) => min((float) ($i->persentase_kuantitas ?? 0), 100)) ?? 0, 2);
-            $avgKualitas = round($items->avg('kualitas') ?? 0, 2);
+            $avgKuantitas = round($utama->avg(fn ($i) => min((float) ($i->persentase_kuantitas ?? 0), 100)) ?? 0, 2);
+            $avgKualitas = round($utama->avg('kualitas') ?? 0, 2);
             $nilaiCkp = round(($avgKuantitas + $avgKualitas) / 2, 2);
         }
 
-        $selesai = $items->filter(function ($i) {
+        $selesai = $utama->filter(function ($i) {
             return $i->status === 'selesai'
                 || $i->status_waktu === 'selesai'
                 || ($i->target_kuantitas > 0 && $i->realisasi_kuantitas >= $i->target_kuantitas);
         })->count();
 
-        $berjalan = $items->filter(function ($i) {
+        $berjalan = $utama->filter(function ($i) {
             $isSelesai = $i->status === 'selesai'
                 || $i->status_waktu === 'selesai'
                 || ($i->target_kuantitas > 0 && $i->realisasi_kuantitas >= $i->target_kuantitas);
             return ! $isSelesai && ($i->status === 'berjalan' || $i->status_waktu === 'berjalan');
         })->count();
 
-        $terjadwal = max(0, $items->count() - $selesai - $berjalan);
+        $terjadwal = max(0, $utama->count() - $selesai - $berjalan);
         $terlambat = 0;
 
         return [

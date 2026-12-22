@@ -47,6 +47,11 @@ class AlokasiController extends Controller
         }
 
         $mulai = Carbon::parse($validated['tanggal_mulai']);
+        $selesai = Carbon::parse($validated['tanggal_selesai']);
+        if ($mulai->format('Y-m') !== $selesai->format('Y-m')) {
+            return back()->withInput()->withErrors(['tanggal_selesai' => 'Tanggal Selesai harus berada dalam bulan dan tahun yang sama dengan Tanggal Mulai.'])->with('error', 'Validasi Gagal: Alokasi pekerjaan hanya diperbolehkan untuk satu periode bulan kalender.');
+        }
+
         $timId = $user->isKepala()
             ? Team::ensureTimKepalaForYear($mulai->year)->id
             : $user->tim_id;
@@ -111,6 +116,11 @@ class AlokasiController extends Controller
         }
 
         $mulai = Carbon::parse($validated['tanggal_mulai']);
+        $selesai = Carbon::parse($validated['tanggal_selesai']);
+        if ($mulai->format('Y-m') !== $selesai->format('Y-m')) {
+            return back()->withInput()->withErrors(['tanggal_selesai' => 'Tanggal Selesai harus berada dalam bulan dan tahun yang sama dengan Tanggal Mulai.'])->with('error', 'Validasi Gagal: Alokasi pekerjaan hanya diperbolehkan untuk satu periode bulan kalender.');
+        }
+
         $validated['tahun'] = $mulai->year;
         $validated['bulan'] = $mulai->month;
 
@@ -407,6 +417,9 @@ class AlokasiController extends Controller
         if ($selectedAsalTim && !$daftarTim->pluck('nama_tim')->contains($selectedAsalTim)) {
             $selectedAsalTim = null;
         }
+
+        // Hanya tampilkan pekerjaan utama pada menu Alokasi Kinerja
+        $query->where('jenis_pekerjaan', 'utama');
 
         // Filter: Asal Penugasan (Asal Tim)
         if ($selectedAsalTim !== null && $selectedAsalTim !== '') {

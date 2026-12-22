@@ -90,11 +90,6 @@
                 @endforeach
             </select>
 
-            <select name="jenis_pekerjaan" onchange="this.form.submit()" class="text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-white cursor-pointer">
-                <option value="" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white">Semua Jenis</option>
-                <option value="utama" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ ($jenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
-                <option value="tambahan" class="bg-white dark:bg-slate-800 text-slate-800 dark:text-white" {{ ($jenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
-            </select>
         </form>
     </div>
 
@@ -116,7 +111,6 @@
                         <th class="py-3.5 px-4">Tim Kerja</th>
                         <th class="py-3.5 px-4 text-center">Jumlah Pekerjaan</th>
                         <th class="py-3.5 px-4 text-center">Pekerjaan Utama</th>
-                        <th class="py-3.5 px-4 text-center">Pekerjaan Tambahan</th>
                         <th class="py-3.5 px-4 text-center">Total Estimasi Waktu</th>
                         <th class="py-3.5 px-4 text-center">Skor Kinerja</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
@@ -143,11 +137,6 @@
                             <td class="py-3.5 px-4 text-center">
                                 <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-bps-blue font-bold text-xs">
                                     {{ $data['jumlah_utama'] }}
-                                </span>
-                            </td>
-                            <td class="py-3.5 px-4 text-center">
-                                <span class="px-2 py-0.5 rounded-lg bg-purple-50 text-purple-700 font-bold text-xs">
-                                    {{ $data['jumlah_tambahan'] }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-center font-bold text-slate-700">{{ $data['total_estimasi_jam'] }} Jam</td>

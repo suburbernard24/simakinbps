@@ -72,15 +72,6 @@
                 </select>
             </div>
 
-            <div>
-                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
-                    <option value="">Semua Jenis</option>
-                    <option value="utama" {{ ($selectedJenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
-                    @if(Auth::user()->isKepala())
-                        <option value="tambahan" {{ ($selectedJenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
-                    @endif
-                </select>
-            </div>
         </form>
     </div>
 
@@ -193,21 +184,29 @@
                                 {{ $task->kualitas > 0 ? $task->nilai_ckp : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <button type="button" @click="nilaiData = {
-                                    id: '{{ $task->id }}',
-                                    nama: '{{ addslashes($task->nama_kegiatan) }}',
-                                    pegawai: '{{ addslashes($task->pegawai->name) }}',
-                                    target: '{{ $task->target_kuantitas }} {{ $task->satuan }}',
-                                    realisasi: '{{ $task->realisasi_kuantitas }} {{ $task->satuan }}',
-                                    persentase: '{{ $task->persentase_kuantitas }}',
-                                    kualitas: '{{ $task->kualitas > 0 ? $task->kualitas : 90 }}',
-                                    catatan: '{{ addslashes($task->catatan_penilai ?? '') }}',
-                                    jenis: 'Pekerjaan Utama'
-                                }; modalNilai = true"
-                                class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold text-xs transition shadow-sm inline-flex items-center gap-1">
-                                    <i class="fa-solid fa-stamp text-[10px]"></i>
-                                    <span>{{ $task->kualitas > 0 ? 'Ubah Nilai' : 'Beri Nilai' }}</span>
-                                </button>
+                                @if($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null)
+                                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs inline-flex items-center gap-1 cursor-not-allowed">
+                                        <i class="fa-solid fa-lock text-[10px]"></i>
+                                        <span>Sudah Dinilai</span>
+                                    </span>
+                                @else
+                                    <button type="button" @click="nilaiData = {
+                                        id: '{{ $task->id }}',
+                                        nama: '{{ addslashes($task->nama_kegiatan) }}',
+                                        pegawai: '{{ addslashes($task->pegawai->name) }}',
+                                        target: '{{ $task->target_kuantitas }} {{ $task->satuan }}',
+                                        realisasi: '{{ $task->realisasi_kuantitas }} {{ $task->satuan }}',
+                                        persentase: '{{ $task->persentase_kuantitas }}',
+                                        kualitas: '90',
+                                        catatan: '{{ addslashes($task->catatan_penilai ?? '') }}',
+                                        bukti: '{{ addslashes($task->link_bukti ?? '') }}',
+                                        jenis: 'Pekerjaan Utama'
+                                    }; modalNilai = true"
+                                    class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold text-xs transition shadow-sm inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-stamp text-[10px]"></i>
+                                        <span>Beri Nilai</span>
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -357,6 +356,24 @@
                         <i class="fa-solid fa-circle-info text-bps-blue mr-1"></i>
                         Komponen kuantitas (a) dihitung otomatis: <span class="font-mono">a = (Realisasi / Target) × 100%</span>
                     </p>
+                </div>
+
+                <!-- Link Bukti Hasil Pekerjaan -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <p class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-bps-blue"></i>
+                        <span>Link Bukti Hasil Pekerjaan</span>
+                    </p>
+                    <template x-if="nilaiData.bukti">
+                        <a :href="nilaiData.bukti" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-semibold text-bps-blue hover:underline break-all">
+                            <span x-text="nilaiData.bukti"></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </template>
+                    <template x-if="!nilaiData.bukti">
+                        <p class="text-xs text-slate-400 italic">Bukti hasil pekerjaan belum tersedia</p>
+                    </template>
                 </div>
 
                 <!-- Input Kualitas -->
