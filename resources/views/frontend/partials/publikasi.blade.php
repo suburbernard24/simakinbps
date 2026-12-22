@@ -101,19 +101,25 @@
                     data-search="{{ $searchBlob }}">
                     <!-- Left Book Cover Thumbnail -->
                     <a href="{{ route('publikasi.tabel', $pub->slug) }}"
-                        class="w-28 sm:w-36 aspect-[3/4] shrink-0 rounded border border-slate-200 shadow-sm overflow-hidden bg-gradient-to-br {{ $coverBg }} text-white p-3 flex flex-col justify-between hover:shadow-md transition-shadow">
-                        <div class="flex items-center justify-between gap-1">
-                            <span class="text-[9px] font-bold uppercase tracking-wider bg-white/15 px-1.5 py-0.5 rounded">BPS</span>
-                            @if($pubYear)
-                                <span class="text-[10px] font-bold tabular-nums text-white/90">{{ $pubYear }}</span>
-                            @endif
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold leading-snug line-clamp-4">{{ $pub->judul }}</p>
-                        </div>
-                        <div class="pt-2 border-t border-white/20 text-[9px] text-white/80 truncate">
-                            BPS Kab. Manggarai
-                        </div>
+                        class="w-28 sm:w-36 aspect-[3/4] shrink-0 rounded border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow block">
+                        @if($pub->cover_url)
+                            <img src="{{ $pub->cover_url }}" alt="Sampul {{ $pub->judul }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full bg-gradient-to-br {{ $coverBg }} text-white p-3 flex flex-col justify-between">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider bg-white/15 px-1.5 py-0.5 rounded">BPS</span>
+                                    @if($pubYear)
+                                        <span class="text-[10px] font-bold tabular-nums text-white/90">{{ $pubYear }}</span>
+                                    @endif
+                                </div>
+                                <div>
+                                    <p class="text-[11px] font-bold leading-snug line-clamp-4">{{ $pub->judul }}</p>
+                                </div>
+                                <div class="pt-2 border-t border-white/20 text-[9px] text-white/80 truncate">
+                                    BPS Kab. Manggarai
+                                </div>
+                            </div>
+                        @endif
                     </a>
 
                     <!-- Right Publication Details -->

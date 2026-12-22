@@ -23,11 +23,42 @@ class AdminPublikasiController extends Controller
         ]);
     }
 
+    private function storeCoverImage(\Illuminate\Http\UploadedFile $file, ?string $oldPath = null): string
+    {
+        $this->deleteCoverImage($oldPath);
+
+        $uploadDir = public_path('uploads/publikasi');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $filename = 'pub_' . time() . '_' . Str::random(8) . '.' . $ext;
+        $file->move($uploadDir, $filename);
+
+        return 'uploads/publikasi/' . $filename;
+    }
+
+    private function deleteCoverImage(?string $path): void
+    {
+        $clean = ltrim(trim((string) ($path ?? '')), '/');
+        if ($clean === '') {
+            return;
+        }
+
+        if (file_exists(public_path($clean))) {
+            @unlink(public_path($clean));
+        } elseif (\Illuminate\Support\Facades\Storage::disk('public')->exists($clean)) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($clean);
+        }
+    }
+
     public function storePublikasi(Request $request)
     {
         $validated = $request->validate([
             'kategori'           => 'required|string|max:40',
             'katalog'            => 'nullable|string|max:80',
+            'cover_image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'judul'              => 'required|string|max:255',
             'sub_judul'          => 'nullable|string|max:255',
             'tanggal_rilis'      => 'nullable|string|max:60',
@@ -35,6 +66,11 @@ class AdminPublikasiController extends Controller
             'daftar_tabel_label' => 'nullable|string|max:120',
             'urutan'             => 'nullable|integer|min:0',
         ]);
+
+        $coverPath = null;
+        if ($request->hasFile('cover_image')) {
+            $coverPath = $this->storeCoverImage($request->file('cover_image'));
+        }
 
         $baseSlug = Str::slug($validated['judul']);
         $slug     = $baseSlug !== '' ? substr($baseSlug, 0, 45) : 'publikasi';
@@ -48,6 +84,7 @@ class AdminPublikasiController extends Controller
             'slug'               => $slug,
             'kategori'           => strtolower($validated['kategori']),
             'katalog'            => $validated['katalog'] ?? null,
+            'cover_image'        => $coverPath,
             'judul'              => $validated['judul'],
             'sub_judul'          => $validated['sub_judul'] ?? null,
             'tanggal_rilis'      => $validated['tanggal_rilis'] ?? null,
@@ -68,6 +105,7 @@ class AdminPublikasiController extends Controller
         $validated = $request->validate([
             'kategori'           => 'required|string|max:40',
             'katalog'            => 'nullable|string|max:80',
+            'cover_image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'judul'              => 'required|string|max:255',
             'sub_judul'          => 'nullable|string|max:255',
             'tanggal_rilis'      => 'nullable|string|max:60',
@@ -76,9 +114,19 @@ class AdminPublikasiController extends Controller
             'urutan'             => 'nullable|integer|min:0',
         ]);
 
+        $coverPath = $pub->cover_image;
+        if ($request->boolean('remove_cover')) {
+            $this->deleteCoverImage($coverPath);
+            $coverPath = null;
+        }
+        if ($request->hasFile('cover_image')) {
+            $coverPath = $this->storeCoverImage($request->file('cover_image'), $coverPath);
+        }
+
         $pub->update([
             'kategori'           => strtolower($validated['kategori']),
             'katalog'            => $validated['katalog'] ?? null,
+            'cover_image'        => $coverPath,
             'judul'              => $validated['judul'],
             'sub_judul'          => $validated['sub_judul'] ?? null,
             'tanggal_rilis'      => $validated['tanggal_rilis'] ?? null,
@@ -95,6 +143,7 @@ class AdminPublikasiController extends Controller
     public function destroyPublikasi($id)
     {
         $pub = Publikasi::findOrFail($id);
+        $this->deleteCoverImage($pub->cover_image);
         PublikasiTabel::where('publikasi_slug', $pub->slug)->delete();
         $pub->delete();
 
