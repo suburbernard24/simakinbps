@@ -460,6 +460,11 @@ class CkpController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki kewenangan menilai pekerjaan ini.');
         }
 
+        // Kunci penilaian: tolak jika pekerjaan sudah dinilai sebelumnya
+        if ($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null) {
+            return redirect()->back()->with('error', "Penilaian pekerjaan '{$task->nama_kegiatan}' sudah dikunci karena telah dinilai sebelumnya.");
+        }
+
         $request->validate([
             'kualitas'        => 'required|numeric|min:0|max:100',
             'catatan_penilai' => 'nullable|string|max:1000',

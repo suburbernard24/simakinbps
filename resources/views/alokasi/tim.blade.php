@@ -92,16 +92,6 @@
                 </select>
             </div>
 
-            <!-- Jenis Pekerjaan -->
-            <div>
-                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Jenis Pekerjaan</label>
-                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none bg-slate-50 cursor-pointer">
-                    <option value="">Semua Jenis</option>
-                    <option value="utama" {{ request('jenis_pekerjaan') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
-                    <option value="tambahan" {{ request('jenis_pekerjaan') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
-                </select>
-            </div>
-
         </form>
     </div>
 
@@ -359,12 +349,35 @@
                         ])
                         <div>
                             <label class="block text-xs font-bold mb-1">Tanggal Mulai <span class="text-rose-500">*</span></label>
-                            <input type="date" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
+                            <input type="date" id="alokasiTanggalMulai" name="tanggal_mulai" value="{{ old('tanggal_mulai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
                         </div>
                         <div>
                             <label class="block text-xs font-bold mb-1">Tanggal Selesai <span class="text-rose-500">*</span></label>
-                            <input type="date" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
+                            <input type="date" id="alokasiTanggalSelesai" name="tanggal_selesai" value="{{ old('tanggal_selesai') }}" required class="w-full px-3 py-2 border border-slate-200 rounded-lg outline-none focus:border-bps-blue">
+                            <p id="alokasiDateHint" class="text-[10px] text-slate-500 mt-1">Harus dalam bulan dan tahun yang sama dengan Tanggal Mulai.</p>
                         </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function () {
+                                const mulaiEl = document.getElementById('alokasiTanggalMulai');
+                                const selesaiEl = document.getElementById('alokasiTanggalSelesai');
+                                if (!mulaiEl || !selesaiEl) return;
+
+                                function syncDateBounds() {
+                                    if (!mulaiEl.value) return;
+                                    const [y, m] = mulaiEl.value.split('-').map(Number);
+                                    const lastDay = new Date(y, m, 0).getDate();
+                                    const mm = m < 10 ? '0' + m : '' + m;
+                                    const maxDate = `${y}-${mm}-${lastDay < 10 ? '0' + lastDay : lastDay}`;
+                                    selesaiEl.min = mulaiEl.value;
+                                    selesaiEl.max = maxDate;
+                                    if (selesaiEl.value && (selesaiEl.value < mulaiEl.value || selesaiEl.value > maxDate)) {
+                                        selesaiEl.value = maxDate;
+                                    }
+                                }
+                                mulaiEl.addEventListener('change', syncDateBounds);
+                                syncDateBounds();
+                            });
+                        </script>
                     </div>
 
                 </div>

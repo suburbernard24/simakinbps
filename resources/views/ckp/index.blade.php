@@ -94,51 +94,6 @@
 
     </div>
 
-    <!-- Kotak Rumus CKP -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 shadow-sm">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-calculator text-sm"></i>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Panduan Rumus CKP (Capaian Kinerja Pegawai)</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Rumus</span>
-                </h4>
-                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Nilai CKP Anda dihitung dari dua komponen: <strong class="text-bps-blue">% Kuantitas (a)</strong> yang merupakan capaian realisasi terhadap target, dan <strong class="text-amber-700">% Kualitas (b)</strong> yang diberikan oleh Pejabat Penilai.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a)</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = (Realisasi / Target) × 100
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Dihitung otomatis dari input realisasi Anda (maksimal 100%)</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-amber-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-amber-600 tracking-wider mb-1.5">⭐ % Kualitas (b)</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            b = Nilai dari Pejabat Penilai
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Diisi oleh Ketua Tim / Kepala BPS</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-emerald-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            CKP = (a + b) / 2
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata dari kuantitas dan kualitas</p>
-                    </div>
-                </div>
-                <div class="mt-3 p-3 rounded-2xl bg-amber-100/60 border border-amber-200 text-xs text-amber-900">
-                    <strong>Contoh:</strong> Jika realisasi 8 dari target 10 (a = 80%), dan pejabat penilai memberi kualitas 90% (b = 90%), maka
-                    <span class="font-mono font-bold"> CKP = (80 + 90) / 2 = <span class="text-emerald-700">85</span></span>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- PERSETUJUAN DIGITAL KEPALA BPS & CETAK DOKUMEN RESMI -->
     @php
         $cetakBulan = $approvalBulan ?? ($currentMonth ?: \Carbon\Carbon::now()->month);

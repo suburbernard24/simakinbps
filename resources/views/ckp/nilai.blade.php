@@ -72,58 +72,9 @@
                 </select>
             </div>
 
-            <div>
-                <select name="jenis_pekerjaan" onchange="this.form.submit()" class="bg-white text-xs font-bold text-slate-800 rounded-xl px-3 py-1.5 border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none cursor-pointer">
-                    <option value="">Semua Jenis</option>
-                    <option value="utama" {{ ($selectedJenisPekerjaan ?? '') == 'utama' ? 'selected' : '' }}>Pekerjaan Utama</option>
-                    @if(Auth::user()->isKepala())
-                        <option value="tambahan" {{ ($selectedJenisPekerjaan ?? '') == 'tambahan' ? 'selected' : '' }}>Pekerjaan Tambahan</option>
-                    @endif
-                </select>
-            </div>
         </form>
     </div>
 
-    <!-- Kotak Rumus CKP untuk Pejabat Penilai -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 shadow-sm">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-calculator text-sm"></i>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Rumus CKP & Panduan Penilaian Kualitas</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Pejabat Penilai</span>
-                </h4>
-                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Sebagai pejabat penilai, tugas Anda adalah mengisi komponen <strong class="text-amber-700">Kualitas (b)</strong>. Nilai akhir CKP dihitung otomatis dari rata-rata kuantitas dan kualitas.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a) — Otomatis</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = (Realisasi / Target) × 100
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Sudah dihitung otomatis (maksimal 100%) — tidak diubah penilai</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-amber-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-amber-600 tracking-wider mb-1.5">⭐ % Kualitas (b) — Anda Isi</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            b = Nilai dari Pejabat Penilai
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Diisi oleh Ketua Tim / Kepala BPS (0–100)</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-emerald-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            CKP = (a + b) / 2
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata kuantitas (a) dan kualitas (b)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- 1. TABEL PEKERJAAN UTAMA YANG PERLU DINILAI -->
     @if(empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'utama')
@@ -193,21 +144,29 @@
                                 {{ $task->kualitas > 0 ? $task->nilai_ckp : '-' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <button type="button" @click="nilaiData = {
-                                    id: '{{ $task->id }}',
-                                    nama: '{{ addslashes($task->nama_kegiatan) }}',
-                                    pegawai: '{{ addslashes($task->pegawai->name) }}',
-                                    target: '{{ $task->target_kuantitas }} {{ $task->satuan }}',
-                                    realisasi: '{{ $task->realisasi_kuantitas }} {{ $task->satuan }}',
-                                    persentase: '{{ $task->persentase_kuantitas }}',
-                                    kualitas: '{{ $task->kualitas > 0 ? $task->kualitas : 90 }}',
-                                    catatan: '{{ addslashes($task->catatan_penilai ?? '') }}',
-                                    jenis: 'Pekerjaan Utama'
-                                }; modalNilai = true"
-                                class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold text-xs transition shadow-sm inline-flex items-center gap-1">
-                                    <i class="fa-solid fa-stamp text-[10px]"></i>
-                                    <span>{{ $task->kualitas > 0 ? 'Ubah Nilai' : 'Beri Nilai' }}</span>
-                                </button>
+                                @if($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null)
+                                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-xs inline-flex items-center gap-1 cursor-not-allowed">
+                                        <i class="fa-solid fa-lock text-[10px]"></i>
+                                        <span>Sudah Dinilai</span>
+                                    </span>
+                                @else
+                                    <button type="button" @click="nilaiData = {
+                                        id: '{{ $task->id }}',
+                                        nama: '{{ addslashes($task->nama_kegiatan) }}',
+                                        pegawai: '{{ addslashes($task->pegawai->name) }}',
+                                        target: '{{ $task->target_kuantitas }} {{ $task->satuan }}',
+                                        realisasi: '{{ $task->realisasi_kuantitas }} {{ $task->satuan }}',
+                                        persentase: '{{ $task->persentase_kuantitas }}',
+                                        kualitas: '90',
+                                        catatan: '{{ addslashes($task->catatan_penilai ?? '') }}',
+                                        bukti: '{{ addslashes($task->link_bukti ?? '') }}',
+                                        jenis: 'Pekerjaan Utama'
+                                    }; modalNilai = true"
+                                    class="px-3 py-1.5 rounded-xl bg-bps-blue hover:bg-bps-light text-white font-bold text-xs transition shadow-sm inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-stamp text-[10px]"></i>
+                                        <span>Beri Nilai</span>
+                                    </button>
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -357,6 +316,24 @@
                         <i class="fa-solid fa-circle-info text-bps-blue mr-1"></i>
                         Komponen kuantitas (a) dihitung otomatis: <span class="font-mono">a = (Realisasi / Target) × 100%</span>
                     </p>
+                </div>
+
+                <!-- Link Bukti Hasil Pekerjaan -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <p class="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-link text-bps-blue"></i>
+                        <span>Link Bukti Hasil Pekerjaan</span>
+                    </p>
+                    <template x-if="nilaiData.bukti">
+                        <a :href="nilaiData.bukti" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-semibold text-bps-blue hover:underline break-all">
+                            <span x-text="nilaiData.bukti"></span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </template>
+                    <template x-if="!nilaiData.bukti">
+                        <p class="text-xs text-slate-400 italic">Bukti hasil pekerjaan belum tersedia</p>
+                    </template>
                 </div>
 
                 <!-- Input Kualitas -->
