@@ -228,6 +228,10 @@
           background: #94a3b8;
         }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => ($brandName ?? 'NATAS BPS MANGGARAI') . ' - ' . ($brandTagline ?? 'Satu Ruang, Beragam Layanan Statistik.') . ' | ' . ($headerNama ?? 'BPS Kabupaten Manggarai'),
+    'seoDesc'  => ($brandName ?? 'NATAS BPS MANGGARAI') . ' (' . ($brandSub ?? 'Navigasi Akses Terpadu Layanan Statistik BPS Manggarai') . '): ' . ($brandTagline ?? 'Satu Ruang, Beragam Layanan Statistik.') . ' Portal Pelayanan Statistik Terpadu (PST), Informasi Indikator Makro, dan Publikasi Resmi BPS Kabupaten Manggarai.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 

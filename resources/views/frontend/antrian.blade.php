@@ -134,6 +134,10 @@
           }
         }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => 'Antrian Layanan PST - ' . $brandName . ' | ' . $headerNama,
+    'seoDesc'  => 'Sistem antrian dan pemanggilan layanan Pelayanan Statistik Terpadu (PST) BPS Kabupaten Manggarai.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 

@@ -37,6 +37,7 @@ Route::get('/publikasi', function () {
 })->name('publikasi');
 
 Route::get('/publikasi/tabel/{kategori?}', [PublikasiTabelController::class, 'show'])->name('publikasi.tabel');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 
 // Verifikasi QR Code CKP Digital Publik (Tanpa Login)
 Route::get('/verifikasi-ckp/{token}', [CkpApprovalController::class, 'verify'])->name('ckp.verify');

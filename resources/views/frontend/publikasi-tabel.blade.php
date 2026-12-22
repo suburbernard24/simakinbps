@@ -68,6 +68,10 @@
         }
         main { animation: pageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => 'Daftar Tabel Dinamis - ' . $publikasiJudul . ' | ' . $brandName,
+    'seoDesc'  => 'Daftar tabel dinamis ' . $publikasiJudul . ' resmi BPS Kabupaten Manggarai.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 
