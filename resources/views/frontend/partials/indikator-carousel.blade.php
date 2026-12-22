@@ -32,9 +32,9 @@
             </button>
 
             <!-- Indicators Carousel Track -->
-            <div id="indicator-carousel" class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1">
+            <div id="indicator-carousel" class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2">
             @forelse($indikatorsList as $ind)
-                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] flex flex-col justify-between transition-colors">
+                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 flex flex-col justify-between transition-all duration-300">
                     <div>
                         <span class="text-[11px] font-medium text-slate-400">{{ $ind->periode }}</span>
                         <h3 class="text-sm font-semibold text-[#123B63] mt-1.5 min-h-[40px] leading-snug">
@@ -56,7 +56,7 @@
                 </article>
             @empty
                 <!-- Preset Default 4 Indicators -->
-                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] flex flex-col justify-between transition-colors">
+                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 flex flex-col justify-between transition-all duration-300">
                     <div>
                         <span class="text-[11px] font-medium text-slate-400">Triwulan II 2026</span>
                         <h3 class="text-sm font-semibold text-[#123B63] mt-1.5 min-h-[40px] leading-snug">Pertumbuhan Ekonomi</h3>
@@ -73,7 +73,7 @@
                     </div>
                 </article>
 
-                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] flex flex-col justify-between transition-colors">
+                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 flex flex-col justify-between transition-all duration-300">
                     <div>
                         <span class="text-[11px] font-medium text-slate-400">2025</span>
                         <h3 class="text-sm font-semibold text-[#123B63] mt-1.5 min-h-[40px] leading-snug">Umur Harapan Hidup Saat Lahir (UHH) SP2020</h3>
@@ -90,7 +90,7 @@
                     </div>
                 </article>
 
-                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] flex flex-col justify-between transition-colors">
+                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 flex flex-col justify-between transition-all duration-300">
                     <div>
                         <span class="text-[11px] font-medium text-slate-400">Triwulan II 2026</span>
                         <h3 class="text-sm font-semibold text-[#123B63] mt-1.5 min-h-[40px] leading-snug">Pertumbuhan Ekonomi (Q to Q)</h3>
@@ -107,7 +107,7 @@
                     </div>
                 </article>
 
-                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] flex flex-col justify-between transition-colors">
+                <article class="indicator-card-item w-full sm:w-[calc(50%-10px)] lg:w-[calc(25%-15px)] shrink-0 snap-start bg-white rounded-xl p-6 border border-slate-200/80 hover:border-[#3686C8] hover:shadow-md hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 flex flex-col justify-between transition-all duration-300">
                     <div>
                         <span class="text-[11px] font-medium text-slate-400">SP2020LF</span>
                         <h3 class="text-sm font-semibold text-[#123B63] mt-1.5 min-h-[40px] leading-snug">Umur Harapan Hidup Perempuan</h3>

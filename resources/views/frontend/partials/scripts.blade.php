@@ -91,9 +91,57 @@ function filterPubCategory(cat, btn) {
 }
 
 // =========================================================================
-// INDIKATOR CAROUSEL SCROLLER (> UNTUK GESER KE SAMPING + AUTO-SCROLL)
+// INDIKATOR CAROUSEL SCROLLER (SMOOTH CONTINUOUS GLIDE + INFINITE LOOP)
 // =========================================================================
-let indicatorAutoplayTimer = null;
+let indicatorRafId = null;
+let indicatorLastTs = null;
+let indicatorExactScroll = 0;
+let indicatorPaused = false;
+let indicatorResumeTimer = null;
+let indicatorManualRafId = null;
+let indicatorIsCloned = false;
+
+function getIndicatorLoopWidth(container) {
+  return indicatorIsCloned ? (container.scrollWidth / 2) : (container.scrollWidth - container.clientWidth);
+}
+
+function animateIndicatorStep(targetLeft, duration = 480) {
+  const container = document.getElementById('indicator-carousel');
+  if (!container) return;
+
+  if (indicatorManualRafId) {
+    cancelAnimationFrame(indicatorManualRafId);
+    indicatorManualRafId = null;
+  }
+
+  const startLeft = container.scrollLeft;
+  const delta = targetLeft - startLeft;
+  const startTs = performance.now();
+
+  function step(now) {
+    const t = Math.min((now - startTs) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    container.scrollLeft = startLeft + delta * eased;
+    indicatorExactScroll = container.scrollLeft;
+
+    if (t < 1) {
+      indicatorManualRafId = requestAnimationFrame(step);
+    } else {
+      indicatorManualRafId = null;
+      if (indicatorIsCloned) {
+        const half = container.scrollWidth / 2;
+        if (container.scrollLeft >= half) {
+          container.scrollLeft -= half;
+        } else if (container.scrollLeft < 0) {
+          container.scrollLeft += half;
+        }
+        indicatorExactScroll = container.scrollLeft;
+      }
+    }
+  }
+
+  indicatorManualRafId = requestAnimationFrame(step);
+}
 
 function scrollIndicatorCarousel(direction, fromUser = true) {
   const container = document.getElementById('indicator-carousel');
@@ -105,36 +153,86 @@ function scrollIndicatorCarousel(direction, fromUser = true) {
 
   if (maxScroll <= 2) return;
 
-  if (direction > 0 && container.scrollLeft >= maxScroll - 4) {
-    container.scrollTo({ left: 0, behavior: 'smooth' });
-  } else if (direction < 0 && container.scrollLeft <= 4) {
-    container.scrollTo({ left: maxScroll, behavior: 'smooth' });
+  if (fromUser) {
+    stopIndicatorAutoplay();
+    if (indicatorResumeTimer) clearTimeout(indicatorResumeTimer);
+  }
+
+  if (indicatorIsCloned) {
+    const half = container.scrollWidth / 2;
+    if (direction < 0 && container.scrollLeft <= 4) {
+      container.scrollLeft += half;
+    } else if (direction > 0 && container.scrollLeft >= half) {
+      container.scrollLeft -= half;
+    }
+    animateIndicatorStep(container.scrollLeft + direction * scrollAmount);
   } else {
-    container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+    let target = container.scrollLeft + direction * scrollAmount;
+    if (direction > 0 && container.scrollLeft >= maxScroll - 4) {
+      target = 0;
+    } else if (direction < 0 && container.scrollLeft <= 4) {
+      target = maxScroll;
+    } else {
+      target = Math.max(0, Math.min(maxScroll, target));
+    }
+    animateIndicatorStep(target);
   }
 
   if (fromUser) {
-    startIndicatorAutoplay();
+    indicatorResumeTimer = setTimeout(() => {
+      if (!indicatorPaused) startIndicatorAutoplay();
+    }, 1200);
   }
 }
 
 function stopIndicatorAutoplay() {
-  if (indicatorAutoplayTimer) {
-    clearInterval(indicatorAutoplayTimer);
-    indicatorAutoplayTimer = null;
+  if (indicatorRafId) {
+    cancelAnimationFrame(indicatorRafId);
+    indicatorRafId = null;
   }
+  indicatorLastTs = null;
 }
 
 function startIndicatorAutoplay() {
   stopIndicatorAutoplay();
   const container = document.getElementById('indicator-carousel');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!container || prefersReduced) return;
+  if (!container || prefersReduced || indicatorPaused) return;
+  if (container.scrollWidth - container.clientWidth <= 2) return;
 
-  indicatorAutoplayTimer = setInterval(() => {
-    if (document.visibilityState === 'hidden') return;
-    scrollIndicatorCarousel(1, false);
-  }, 3500);
+  indicatorExactScroll = container.scrollLeft;
+
+  function tick(now) {
+    if (indicatorPaused || document.visibilityState === 'hidden') {
+      indicatorLastTs = now;
+      indicatorRafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    if (indicatorLastTs !== null) {
+      const dt = Math.min((now - indicatorLastTs) / 1000, 0.05);
+      indicatorExactScroll += 42 * dt;
+
+      if (indicatorIsCloned) {
+        const half = container.scrollWidth / 2;
+        if (indicatorExactScroll >= half) {
+          indicatorExactScroll -= half;
+        }
+      } else {
+        const maxScroll = container.scrollWidth - container.clientWidth;
+        if (indicatorExactScroll >= maxScroll) {
+          indicatorExactScroll = 0;
+        }
+      }
+
+      container.scrollLeft = indicatorExactScroll;
+    }
+
+    indicatorLastTs = now;
+    indicatorRafId = requestAnimationFrame(tick);
+  }
+
+  indicatorRafId = requestAnimationFrame(tick);
 }
 
 // =========================================================================
@@ -440,17 +538,38 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
-  // Mulai auto-scroll carousel indikator (jeda saat hover, fokus, atau sentuh)
+  // Mulai auto-scroll carousel indikator yang halus (infinite glide, jeda saat hover/fokus/sentuh)
   const indicatorCarousel = document.getElementById('indicator-carousel');
   if (indicatorCarousel) {
+    if (!prefersReducedMotion && indicatorCarousel.scrollWidth - indicatorCarousel.clientWidth > 2) {
+      const originalCards = Array.from(indicatorCarousel.querySelectorAll('.indicator-card-item'));
+      originalCards.forEach(card => {
+        const clone = card.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', '-1'));
+        indicatorCarousel.appendChild(clone);
+      });
+      indicatorCarousel.classList.remove('snap-x', 'snap-mandatory', 'scroll-smooth');
+      indicatorIsCloned = true;
+    }
+
     const indicatorWrapper = indicatorCarousel.closest('.relative') || indicatorCarousel;
+    const pauseIndicator = () => {
+      indicatorPaused = true;
+      stopIndicatorAutoplay();
+    };
+    const resumeIndicator = () => {
+      indicatorPaused = false;
+      startIndicatorAutoplay();
+    };
+
     startIndicatorAutoplay();
-    indicatorWrapper.addEventListener('mouseenter', stopIndicatorAutoplay);
-    indicatorWrapper.addEventListener('mouseleave', startIndicatorAutoplay);
-    indicatorWrapper.addEventListener('focusin', stopIndicatorAutoplay);
-    indicatorWrapper.addEventListener('focusout', startIndicatorAutoplay);
-    indicatorCarousel.addEventListener('touchstart', stopIndicatorAutoplay, { passive: true });
-    indicatorCarousel.addEventListener('touchend', startIndicatorAutoplay, { passive: true });
+    indicatorWrapper.addEventListener('mouseenter', pauseIndicator);
+    indicatorWrapper.addEventListener('mouseleave', resumeIndicator);
+    indicatorWrapper.addEventListener('focusin', pauseIndicator);
+    indicatorWrapper.addEventListener('focusout', resumeIndicator);
+    indicatorCarousel.addEventListener('touchstart', pauseIndicator, { passive: true });
+    indicatorCarousel.addEventListener('touchend', resumeIndicator, { passive: true });
   }
 
   // Mulai auto-play kutipan (berhenti saat hover/focus)
