@@ -202,6 +202,103 @@ class AdminPublikasiController extends Controller
             ->with('success', 'Tabel dinamis berhasil diperbarui.');
     }
 
+    public function editTabelMatrix($id)
+    {
+        PublikasiTabel::ensureDataColumns();
+        $tabel = PublikasiTabel::findOrFail($id);
+
+        $defaultKecamatan = [
+            'Satar Mese',
+            'Satar Mese Barat',
+            'Satar Mese Utara',
+            'Langke Rembong',
+            'Ruteng',
+            'Wae Rii',
+            'Lelak',
+            'Rahong Utara',
+            'Cibal',
+            'Cibal Barat',
+            'Reok',
+            'Reok Barat',
+            'Kab. Manggarai',
+        ];
+
+        $matrixData = $tabel->data_json;
+        if (!is_array($matrixData) || empty($matrixData['columns']) || empty($matrixData['rows'])) {
+            $matrixData = [
+                'row_header' => 'Kecamatan di Kabupaten Manggarai',
+                'sub_header' => 'Tahun',
+                'columns'    => ['Kolom 1', 'Kolom 2', 'Kolom 3', 'Kolom 4'],
+                'rows'       => array_map(fn($name) => [
+                    'label' => $name,
+                    'cells' => ['', '', '', ''],
+                ], $defaultKecamatan),
+            ];
+        }
+
+        return view('admin.publikasi.tabel-edit', [
+            'tabel'      => $tabel,
+            'tahunData'  => $tabel->tahun_data ?: date('Y'),
+            'matrixData' => $matrixData,
+        ]);
+    }
+
+    public function saveTabelMatrix(Request $request, $id)
+    {
+        PublikasiTabel::ensureDataColumns();
+        $tabel = PublikasiTabel::findOrFail($id);
+
+        $validated = $request->validate([
+            'tahun_data'  => 'nullable|string|max:20',
+            'matrix_json' => 'required|string',
+        ]);
+
+        $decoded = json_decode($validated['matrix_json'], true);
+        if (!is_array($decoded) || !isset($decoded['columns'], $decoded['rows']) || !is_array($decoded['columns']) || !is_array($decoded['rows'])) {
+            return back()->withErrors(['matrix_json' => 'Format data tabel tidak valid.']);
+        }
+
+        $cleanColumns = array_values(array_map(fn($c) => (string) $c, $decoded['columns']));
+        $colCount     = count($cleanColumns);
+        $cleanRows    = [];
+
+        foreach ($decoded['rows'] as $row) {
+            $cells = is_array($row['cells'] ?? null) ? array_values($row['cells']) : [];
+            while (count($cells) < $colCount) {
+                $cells[] = '';
+            }
+            $cleanRows[] = [
+                'label' => (string) ($row['label'] ?? ''),
+                'cells' => array_slice(array_map(fn($v) => (string) $v, $cells), 0, $colCount),
+            ];
+        }
+
+        $tabel->update([
+            'tahun_data' => $validated['tahun_data'] ?: null,
+            'data_json'  => [
+                'row_header' => (string) ($decoded['row_header'] ?? 'Kecamatan di Kabupaten Manggarai'),
+                'sub_header' => (string) ($decoded['sub_header'] ?? 'Tahun'),
+                'columns'    => $cleanColumns,
+                'rows'       => $cleanRows,
+            ],
+        ]);
+
+        return redirect()->route('admin.publikasi.tabel.edit', $tabel->id)
+            ->with('success', 'Data tabel dinamis berhasil disimpan.');
+    }
+
+    public function clearTabelMatrix($id)
+    {
+        PublikasiTabel::ensureDataColumns();
+        $tabel = PublikasiTabel::findOrFail($id);
+        $tabel->update([
+            'data_json' => null,
+        ]);
+
+        return redirect()->route('admin.publikasi.tabel.edit', $tabel->id)
+            ->with('success', 'Isi data tabel dinamis berhasil dikosongkan.');
+    }
+
     public function destroyTabel($id)
     {
         $tabel = PublikasiTabel::findOrFail($id);

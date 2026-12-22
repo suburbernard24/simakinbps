@@ -12,13 +12,33 @@ class PublikasiTabel extends Model
         'halaman',
         'sudah_muncul',
         'link_url',
+        'tahun_data',
+        'data_json',
         'urutan',
     ];
 
     protected $casts = [
         'sudah_muncul' => 'boolean',
+        'data_json'    => 'array',
         'urutan'       => 'integer',
     ];
+
+    public static function ensureDataColumns(): void
+    {
+        if (
+            !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'tahun_data') ||
+            !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'data_json')
+        ) {
+            \Illuminate\Support\Facades\Schema::table('publikasi_tabels', function (\Illuminate\Database\Schema\Blueprint $table) {
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'tahun_data')) {
+                    $table->string('tahun_data', 20)->nullable()->after('link_url');
+                }
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', 'data_json')) {
+                    $table->longText('data_json')->nullable()->after('tahun_data');
+                }
+            });
+        }
+    }
 
     public static function seedDefaultsIfEmpty(): void
     {
