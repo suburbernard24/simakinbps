@@ -2157,9 +2157,8 @@ class AdminController extends Controller
             ['key' => 'btn_color',       'label' => 'Warna Tombol Masuk',             'type' => 'color',    'group' => 'warna',  'default' => '#1565C0'],
 
             // ── GAMBAR ───────────────────────────────────────────────────────────
-            ['key' => 'img_logo_natas',   'label' => 'Logo Front Office (NATAS)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
-            ['key' => 'img_logo_pst',     'label' => 'Logo PST / PSTP',                'type' => 'image',    'group' => 'gambar', 'default' => null],
-            ['key' => 'img_logo_simakin', 'label' => 'Logo SIMAKIN (Panel Kiri)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
+            ['key' => 'img_logo_natas',   'label' => 'Logo Front Office (NATAS & PSTP)', 'type' => 'image', 'group' => 'gambar', 'default' => null],
+            ['key' => 'img_logo_simakin', 'label' => 'Logo SIMAKIN (Panel Kiri)',         'type' => 'image', 'group' => 'gambar', 'default' => null],
             ['key' => 'img_logo_bps',     'label' => 'Logo BPS (Panel Kanan Atas)',    'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_kantor',       'label' => 'Gambar Gedung / Kantor',         'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_quote_avatar', 'label' => 'Foto Kepala BPS (Quotes)',       'type' => 'image',    'group' => 'gambar', 'default' => null],
@@ -2264,7 +2263,7 @@ class AdminController extends Controller
 
             if ($type === 'image') {
                 if ($request->hasFile($key)) {
-                    $request->validate([$key => 'image|mimes:jpg,jpeg,png,gif,webp|max:6144']);
+                    $request->validate([$key => 'file|mimes:jpg,jpeg,png,gif,webp,svg|max:10240']);
                     $oldVal = FrontendSetting::get($key);
                     if ($oldVal && Storage::disk('public')->exists($oldVal)) {
                         Storage::disk('public')->delete($oldVal);
@@ -2281,7 +2280,7 @@ class AdminController extends Controller
             }
         }
 
-        return redirect()->route('admin.frontend.index')
+        return redirect()->route('admin.frontend.index', ['tab' => $request->input('_tab', 'hero')])
                          ->with('success', 'Tampilan halaman depan dan menu navigasi berhasil diperbarui.');
     }
 

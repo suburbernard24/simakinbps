@@ -251,10 +251,8 @@
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
         <!-- Brand & Identity (NATAS BPS MANGGARAI) -->
-        <a class="flex items-center gap-2.5 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
-            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="180" height="44" class="h-9 sm:h-11 w-auto max-w-[200px] object-contain">
-            <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
-            <img src="{{ $logoPst }}" alt="Logo PST BPS" width="36" height="44" class="h-8 sm:h-10 w-auto object-contain">
+        <a class="flex items-center gap-3 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
+            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="180" height="44" class="h-9 sm:h-11 w-auto max-w-[240px] object-contain">
         </a>
 
         <!-- Primary Navigation Links (Dynamic dari Dashboard Admin) -->
@@ -351,10 +349,8 @@
             </div>
 
             <div class="lg:col-span-5 flex items-center justify-center">
-                <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white p-6 sm:p-7 flex items-center justify-center gap-3 shadow-sm">
-                    <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="160" height="80" fetchpriority="high" class="w-[62%] h-auto object-contain">
-                    <span class="h-12 w-px bg-slate-200 shrink-0" aria-hidden="true"></span>
-                    <img src="{{ $logoPst }}" alt="Logo PST BPS" width="60" height="80" fetchpriority="high" class="w-[24%] h-auto object-contain">
+                <div class="w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white p-8 flex items-center justify-center shadow-sm">
+                    <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="240" height="240" fetchpriority="high" class="w-full h-auto object-contain">
                 </div>
             </div>
         </div>
