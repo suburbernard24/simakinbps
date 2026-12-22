@@ -274,15 +274,9 @@
 
         <!-- User Action / Portal Access -->
         <div class="flex items-center gap-2.5">
-            @if(auth()->check())
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('dashboard') }}">
-                    <span>Dashboard</span>
-                </a>
-            @else
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('login') }}">
-                    <span>{{ $btnLabel }}</span>
-                </a>
-            @endif
+            <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ auth()->check() ? route('dashboard') : route('login') }}">
+                <span>{{ $btnLabel }}</span>
+            </a>
 
             <!-- Mobile Menu Toggle Button -->
             <button type="button" onclick="document.getElementById('mobile-nav-menu').classList.toggle('hidden')" class="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Buka Menu">

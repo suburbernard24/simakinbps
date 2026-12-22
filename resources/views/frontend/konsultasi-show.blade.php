@@ -97,15 +97,9 @@
         </nav>
 
         <div class="flex items-center gap-2.5">
-            @auth
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('dashboard') }}">
-                    Dashboard
-                </a>
-            @else
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('login') }}">
-                    {{ $btnLabel }}
-                </a>
-            @endauth
+            <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ auth()->check() ? route('dashboard') : route('login') }}">
+                <span>{{ $btnLabel }}</span>
+            </a>
         </div>
     </div>
 </header>
