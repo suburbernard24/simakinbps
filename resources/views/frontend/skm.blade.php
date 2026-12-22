@@ -23,9 +23,10 @@
         $pengaduanMail = $fs['pengaduan_email'] ?? 'bps5310@bps.go.id';
         $skmLink       = trim($fs['skm_link'] ?? '');
 
-        $logoFavicon   = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
-        $logoBps       = !empty($fs['img_logo_bps']) ? asset('storage/' . $fs['img_logo_bps']) : asset('images/logo_bps.png');
-        $logoNatas     = !empty($fs['img_logo_natas']) ? asset('storage/' . $fs['img_logo_natas']) : asset('images/LogoFE_natas.webp');
+        $logoFavicon   = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
+        $logoBps       = FrontendSetting::imageUrl($fs['img_logo_bps'] ?? null, 'images/logo_bps.png');
+        $logoNatas     = FrontendSetting::imageUrl($fs['img_logo_natas'] ?? null, 'images/LogoFE_natas.webp');
+        $logoPst       = FrontendSetting::imageUrl($fs['img_logo_pst'] ?? null, 'images/logo_pst.png');
 
         $navMenus      = FrontendSetting::getNavMenu();
     @endphp
@@ -74,11 +75,9 @@
 
 <!-- BEGIN: MainNavbar -->
 <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        <a class="flex items-center gap-2.5 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
-            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="180" height="44" class="h-9 sm:h-11 w-auto max-w-[200px] object-contain">
-            <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
-            <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="36" height="44" class="h-8 sm:h-10 w-auto object-contain">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-6">
+        <a class="flex items-center gap-3 shrink-0" href="{{ url('/') }}" title="{{ $brandName }} - {{ $brandTagline }}">
+            <img src="{{ $logoNatas }}" alt="{{ $brandName }}" width="280" height="56" class="h-12 sm:h-14 w-auto max-w-[280px] sm:max-w-[360px] object-contain">
         </a>
 
         <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-1 text-[13px] font-medium text-slate-600">
@@ -100,15 +99,9 @@
         </nav>
 
         <div class="flex items-center gap-2.5">
-            @auth
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('dashboard') }}">
-                    Dashboard
-                </a>
-            @else
-                <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ route('login') }}">
-                    {{ $btnLabel }}
-                </a>
-            @endauth
+            <a class="inline-flex items-center justify-center px-4 py-2.5 min-h-[40px] rounded-md text-xs font-semibold bg-[#1E5B91] text-white hover:bg-[#123B63] transition-colors" href="{{ auth()->check() ? route('dashboard') : route('login') }}">
+                <span>{{ $btnLabel }}</span>
+            </a>
 
             <button type="button" onclick="document.getElementById('mobile-nav-menu').classList.toggle('hidden')" class="lg:hidden p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 transition-colors" aria-label="Buka Menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>

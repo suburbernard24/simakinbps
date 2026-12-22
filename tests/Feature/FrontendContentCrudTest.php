@@ -188,4 +188,30 @@ class FrontendContentCrudTest extends TestCase
         $delRes->assertRedirect(route('admin.frontend.index', ['tab' => 'indikator']));
         $this->assertNull(FrontendIndikator::find($ind->id));
     }
+
+    public function test_admin_can_upload_logo_natas_and_it_renders_on_frontend()
+    {
+        $res = $this->actingAs($this->admin)->post(route('admin.frontend.update'), [
+            '_tab'           => 'media',
+            'img_logo_natas' => \Illuminate\Http\UploadedFile::fake()->image('natas_pstp.png', 240, 80),
+        ]);
+
+        $res->assertRedirect(route('admin.frontend.index', ['tab' => 'media']));
+
+        $savedPath = \App\Models\FrontendSetting::get('img_logo_natas');
+        $this->assertNotNull($savedPath);
+        $this->assertStringStartsWith('uploads/frontend/', $savedPath);
+        $this->assertFileExists(public_path($savedPath));
+
+        auth()->logout();
+
+        try {
+            $this->get('/')
+                ->assertStatus(200)
+                ->assertSee($savedPath)
+                ->assertDontSee('logo_pst.png');
+        } finally {
+            @unlink(public_path($savedPath));
+        }
+    }
 }

@@ -2158,8 +2158,8 @@ class AdminController extends Controller
             ['key' => 'btn_color',       'label' => 'Warna Tombol Masuk',             'type' => 'color',    'group' => 'warna',  'default' => '#1565C0'],
 
             // ── GAMBAR ───────────────────────────────────────────────────────────
-            ['key' => 'img_logo_natas',   'label' => 'Logo Front Office (NATAS)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
-            ['key' => 'img_logo_simakin', 'label' => 'Logo SIMAKIN (Panel Kiri)',      'type' => 'image',    'group' => 'gambar', 'default' => null],
+            ['key' => 'img_logo_natas',   'label' => 'Logo Front Office (NATAS & PSTP)', 'type' => 'image', 'group' => 'gambar', 'default' => null],
+            ['key' => 'img_logo_simakin', 'label' => 'Logo SIMAKIN (Panel Kiri)',         'type' => 'image', 'group' => 'gambar', 'default' => null],
             ['key' => 'img_logo_bps',     'label' => 'Logo BPS (Panel Kanan Atas)',    'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_kantor',       'label' => 'Gambar Gedung / Kantor',         'type' => 'image',    'group' => 'gambar', 'default' => null],
             ['key' => 'img_quote_avatar', 'label' => 'Foto Kepala BPS (Quotes)',       'type' => 'image',    'group' => 'gambar', 'default' => null],
@@ -2264,13 +2264,23 @@ class AdminController extends Controller
 
             if ($type === 'image') {
                 if ($request->hasFile($key)) {
-                    $request->validate([$key => 'image|mimes:jpg,jpeg,png,gif,webp|max:6144']);
+                    $request->validate([$key => 'file|mimes:jpg,jpeg,png,gif,webp,svg|max:10240']);
                     $oldVal = FrontendSetting::get($key);
-                    if ($oldVal && Storage::disk('public')->exists($oldVal)) {
-                        Storage::disk('public')->delete($oldVal);
+                    if ($oldVal) {
+                        if (file_exists(public_path($oldVal))) {
+                            @unlink(public_path($oldVal));
+                        } elseif (Storage::disk('public')->exists($oldVal)) {
+                            Storage::disk('public')->delete($oldVal);
+                        }
                     }
-                    $path = $request->file($key)->store('frontend', 'public');
-                    FrontendSetting::set($key, $path);
+                    $file = $request->file($key);
+                    $dir  = public_path('uploads/frontend');
+                    if (!is_dir($dir)) {
+                        @mkdir($dir, 0755, true);
+                    }
+                    $filename = $key . '_' . time() . '_' . \Illuminate\Support\Str::random(6) . '.' . $file->getClientOriginalExtension();
+                    $file->move($dir, $filename);
+                    FrontendSetting::set($key, 'uploads/frontend/' . $filename);
                 }
             } elseif ($type === 'toggle') {
                 FrontendSetting::set($key, $request->has($key) ? '1' : '0');
@@ -2281,7 +2291,7 @@ class AdminController extends Controller
             }
         }
 
-        return redirect()->route('admin.frontend.index')
+        return redirect()->route('admin.frontend.index', ['tab' => $request->input('_tab', 'hero')])
                          ->with('success', 'Tampilan halaman depan dan menu navigasi berhasil diperbarui.');
     }
 

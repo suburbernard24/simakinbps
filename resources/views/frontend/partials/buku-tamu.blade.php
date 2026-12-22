@@ -37,8 +37,8 @@
 
                 <!-- Right Action Panel -->
                 <div class="lg:col-span-4 bg-white/5 lg:border-l border-t lg:border-t-0 border-white/10 p-8 sm:p-10 flex flex-col items-start lg:items-center justify-center text-left lg:text-center gap-4 h-full">
-                    <div class="w-12 h-12 rounded-xl bg-white p-2 flex items-center justify-center shadow-xs">
-                        <img src="{{ asset('images/logo_pst.png') }}" alt="Logo PST BPS" width="32" height="32" loading="lazy" decoding="async" class="w-full h-full object-contain">
+                    <div class="w-12 h-12 rounded-xl bg-white text-[#123B63] p-2 flex items-center justify-center shadow-xs">
+                        <i class="fa-solid fa-book-open-reader text-xl" aria-hidden="true"></i>
                     </div>
                     <div class="space-y-1">
                         <p class="text-sm font-semibold text-white">Portal Guestbook Resmi</p>
