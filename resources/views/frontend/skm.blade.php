@@ -126,7 +126,7 @@
             <!-- Header & CTA Card -->
             <div class="bg-[#123B63] text-white rounded-2xl border border-[#1E5B91]/40 p-8 sm:p-10 shadow-sm">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                    <div class="lg:col-span-8 space-y-3">
+https://docs.google.com/spreadsheets/d/1DI0Voyslx-SVRArtsWKWmfD5-NxuyVzS/edit?gid=265759628#gid=265759628                    <div class="lg:col-span-8 space-y-3">
                         <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-sky-200">
                             <span class="w-2 h-2 rounded-full bg-[#3686C8]" aria-hidden="true"></span>
                             <span>Pelayanan Statistik Terpadu · BPS Kabupaten Manggarai</span>
