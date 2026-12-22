@@ -96,6 +96,54 @@ class CkpController extends Controller
         $approvalTarget = CkpApprovalService::syncValidity($approvalTarget);
         $approvalRealisasi = CkpApprovalService::syncValidity($approvalRealisasi);
 
+        // Logika aktivasi tombol Approve CKP-T & CKP-R
+        $today = Carbon::today();
+        $hasTargetUtama = $ckp->count() > 0;
+
+        // CKP-T: tanggal 5 atau hari kerja pengganti dari kalender hari kerja aktif
+        $targetDateT = Carbon::create($currentYear, $approvalBulan, 5)->startOfDay();
+        $effectiveDateT = $targetDateT->copy();
+        if (class_exists(HariKerjaKalender::class)) {
+            $isHolidayOrWeekend = function (Carbon $d) {
+                $cal = HariKerjaKalender::whereDate('tanggal', $d->toDateString())->first();
+                if ($cal) {
+                    return $cal->status_hari === 'libur';
+                }
+                return $d->isWeekend();
+            };
+            if ($isHolidayOrWeekend($effectiveDateT)) {
+                $nextWorkDay = $effectiveDateT->copy()->addDay();
+                while ($isHolidayOrWeekend($nextWorkDay) && $nextWorkDay->month === (int) $approvalBulan) {
+                    $nextWorkDay->addDay();
+                }
+                if ($nextWorkDay->month === (int) $approvalBulan && !$isHolidayOrWeekend($nextWorkDay)) {
+                    $effectiveDateT = $nextWorkDay;
+                } else {
+                    $prevWorkDay = $effectiveDateT->copy()->subDay();
+                    while ($isHolidayOrWeekend($prevWorkDay) && $prevWorkDay->month === (int) $approvalBulan) {
+                        $prevWorkDay->subDay();
+                    }
+                    if (!$isHolidayOrWeekend($prevWorkDay)) {
+                        $effectiveDateT = $prevWorkDay;
+                    }
+                }
+            }
+        } elseif ($effectiveDateT->isWeekend()) {
+            $effectiveDateT->next(Carbon::MONDAY);
+        }
+
+        $canApproveCkpT = $hasTargetUtama && $today->gte($effectiveDateT);
+        $ckpTReason = !$hasTargetUtama
+            ? 'Target pekerjaan utama belum tersedia.'
+            : ($today->lt($effectiveDateT) ? 'Aktif mulai ' . $effectiveDateT->translatedFormat('d F Y') . '.' : '');
+
+        // CKP-R: aktif mulai tanggal terakhir bulan berjalan
+        $lastDayOfMonth = Carbon::create($currentYear, $approvalBulan, 1)->endOfMonth()->startOfDay();
+        $canApproveCkpR = $hasTargetUtama && $today->gte($lastDayOfMonth);
+        $ckpRReason = !$hasTargetUtama
+            ? 'Target pekerjaan utama belum tersedia.'
+            : ($today->lt($lastDayOfMonth) ? 'Aktif mulai ' . $lastDayOfMonth->translatedFormat('d F Y') . '.' : '');
+
         return view('ckp.index', compact(
             'ckp',
             'ckp_tambahan',
@@ -104,6 +152,10 @@ class CkpController extends Controller
             'approvalBulan',
             'approvalTarget',
             'approvalRealisasi',
+            'canApproveCkpT',
+            'ckpTReason',
+            'canApproveCkpR',
+            'ckpRReason',
             'totalTarget',
             'totalRealisasi',
             'avgPersentaseKuantitas',
@@ -461,7 +513,7 @@ class CkpController extends Controller
         }
 
         // Kunci penilaian: tolak jika pekerjaan sudah dinilai sebelumnya
-        if ($task->status_penilaian === 'sudah_dinilai' || $task->kualitas !== null) {
+        if ($task->status_penilaian === 'sudah_dinilai') {
             return redirect()->back()->with('error', "Penilaian pekerjaan '{$task->nama_kegiatan}' sudah dikunci karena telah dinilai sebelumnya.");
         }
 
