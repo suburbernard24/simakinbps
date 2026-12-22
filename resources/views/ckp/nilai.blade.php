@@ -75,46 +75,6 @@
         </form>
     </div>
 
-    <!-- Kotak Rumus CKP untuk Pejabat Penilai -->
-    <div class="p-5 rounded-3xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/70 shadow-sm">
-        <div class="flex items-start gap-4">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <i class="fa-solid fa-calculator text-sm"></i>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-extrabold text-slate-900 mb-1 flex items-center gap-2">
-                    <span>Rumus CKP & Panduan Penilaian Kualitas</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-bold">Pejabat Penilai</span>
-                </h4>
-                <p class="text-xs text-slate-600 mb-3 leading-relaxed">
-                    Sebagai pejabat penilai, tugas Anda adalah mengisi komponen <strong class="text-amber-700">Kualitas (b)</strong>. Nilai akhir CKP dihitung otomatis dari rata-rata kuantitas dan kualitas.
-                </p>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3 rounded-2xl bg-white/80 border border-blue-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-bps-blue tracking-wider mb-1.5">📐 % Kuantitas (a) — Otomatis</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            a = (Realisasi / Target) × 100
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Sudah dihitung otomatis (maksimal 100%) — tidak diubah penilai</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-amber-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-amber-600 tracking-wider mb-1.5">⭐ % Kualitas (b) — Anda Isi</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            b = Nilai dari Pejabat Penilai
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Diisi oleh Ketua Tim / Kepala BPS (0–100)</p>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-white/80 border border-emerald-100 shadow-xs">
-                        <p class="text-[10px] font-extrabold uppercase text-emerald-700 tracking-wider mb-1.5">🏆 Nilai CKP Akhir</p>
-                        <code class="block text-[11px] font-mono text-slate-800 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
-                            CKP = (a + b) / 2
-                        </code>
-                        <p class="text-[10px] text-slate-500 mt-1.5 italic">Rata-rata kuantitas (a) dan kualitas (b)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- 1. TABEL PEKERJAAN UTAMA YANG PERLU DINILAI -->
     @if(empty($selectedJenisPekerjaan) || $selectedJenisPekerjaan === 'utama')
