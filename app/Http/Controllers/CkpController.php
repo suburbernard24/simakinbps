@@ -104,7 +104,13 @@ class CkpController extends Controller
         $targetDateT = Carbon::create($currentYear, $approvalBulan, 5)->startOfDay();
         $effectiveDateT = $targetDateT->copy();
         if (class_exists(HariKerjaKalender::class)) {
-            $isHolidayOrWeekend = fn (Carbon $d) => $d->isWeekend() || HariKerjaKalender::whereDate('tanggal', $d->toDateString())->where('is_hari_kerja', false)->exists();
+            $isHolidayOrWeekend = function (Carbon $d) {
+                $cal = HariKerjaKalender::whereDate('tanggal', $d->toDateString())->first();
+                if ($cal) {
+                    return $cal->status_hari === 'libur';
+                }
+                return $d->isWeekend();
+            };
             if ($isHolidayOrWeekend($effectiveDateT)) {
                 $nextWorkDay = $effectiveDateT->copy()->addDay();
                 while ($isHolidayOrWeekend($nextWorkDay) && $nextWorkDay->month === (int) $approvalBulan) {
