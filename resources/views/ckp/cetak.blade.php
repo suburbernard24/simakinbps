@@ -5,17 +5,17 @@
     <title>CKP-R {{ $pegawai->name ?? '' }} - {{ $namaBulan ?? '' }} {{ $tahun ?? '' }}</title>
     <style>
         @page { size: A4 landscape; margin: 12mm; }
-        body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; color: #000; margin: 0; padding: 0; }
-        .top-tag { text-align: right; font-weight: bold; font-size: 12px; margin-bottom: 4px; }
-        .doc-title { text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 10px; }
-        .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10.5px; }
-        .meta-table td { padding: 2px 4px; vertical-align: top; }
-        .meta-label { width: 110px; }
+        body { font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif; font-size: 10.5px; color: #1F2937; margin: 0; padding: 0; }
+        .top-tag { text-align: right; font-weight: 800; font-size: 12px; color: #1D4F91; margin-bottom: 4px; letter-spacing: 0.04em; }
+        .doc-title { text-align: center; font-weight: 800; font-size: 14px; color: #0B2545; margin-bottom: 12px; text-transform: uppercase; }
+        .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10.5px; }
+        .meta-table td { padding: 3px 4px; vertical-align: top; }
+        .meta-label { width: 110px; font-weight: 600; color: #374151; }
         .main-table { width: 100%; border-collapse: collapse; font-size: 10px; }
-        .main-table th, .main-table td { border: 1px solid #000; padding: 4px 5px; vertical-align: middle; }
-        .main-table th { text-align: center; font-weight: bold; background-color: #f3f4f6; }
-        .col-num-row th { font-size: 9px; font-weight: normal; background-color: #fff; }
-        .group-row td { font-weight: bold; background-color: #f9fafb; }
+        .main-table th, .main-table td { border: 1px solid #334155; padding: 5px 6px; vertical-align: middle; }
+        .main-table th { text-align: center; font-weight: 700; background-color: #EAF1F8; color: #0B2545; }
+        .col-num-row th { font-size: 9px; font-weight: 600; background-color: #F8FAFC; color: #64748B; }
+        .group-row td { font-weight: 700; background-color: #F1F5F9; color: #0B2545; }
         .text-center { text-align: center; }
         .sign-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 10.5px; page-break-inside: avoid; }
         .sign-table td { width: 50%; vertical-align: top; padding: 2px 8px; }
