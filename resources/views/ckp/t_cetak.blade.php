@@ -2,357 +2,124 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CKP-T - {{ $user->name }} - {{ $daftarBulan[$bulan] }} {{ $tahun }}</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('images/simakin-favicon.png') }}?v=3">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=3">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    
+    <title>CKP-T {{ $pegawai->name ?? '' }} - {{ $namaBulan ?? '' }} {{ $tahun ?? '' }}</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
-        }
-
-        body {
-            background-color: #f1f5f9;
-            color: #0f172a;
-            font-size: 11pt;
-            line-height: 1.4;
-            padding: 24px;
-        }
-
-        .no-print-toolbar {
-            max-width: 1100px;
-            margin: 0 auto 20px auto;
-            background: #ffffff;
-            padding: 14px 20px;
-            border-radius: 16px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 18px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.2s;
-            border: none;
-        }
-
-        .btn-primary {
-            background: #059669;
-            color: #ffffff;
-        }
-        .btn-primary:hover {
-            background: #047857;
-        }
-
-        .btn-secondary {
-            background: #e2e8f0;
-            color: #334155;
-        }
-        .btn-secondary:hover {
-            background: #cbd5e1;
-        }
-
-        .sheet {
-            max-width: 1100px;
-            margin: 0 auto;
-            background: #ffffff;
-            padding: 36px 40px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-
-        .header-title {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .header-title h1 {
-            font-size: 15pt;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #0f172a;
-            text-transform: uppercase;
-        }
-
-        .header-title h2 {
-            font-size: 13pt;
-            font-weight: 700;
-            color: #1e293b;
-            margin-top: 2px;
-        }
-
-        .header-title p {
-            font-size: 11pt;
-            font-weight: 600;
-            color: #475569;
-            margin-top: 4px;
-        }
-
-        .meta-table {
-            width: 100%;
-            margin-bottom: 20px;
-            border-collapse: collapse;
-            font-size: 10.5pt;
-        }
-
-        .meta-table td {
-            padding: 3px 6px;
-            vertical-align: top;
-        }
-
-        .table-data {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 18px;
-            font-size: 10pt;
-        }
-
-        .table-data th, .table-data td {
-            border: 1px solid #334155;
-            padding: 6px 8px;
-        }
-
-        .table-data th {
-            background-color: #f8fafc;
-            font-weight: 700;
-            text-align: center;
-            vertical-align: middle;
-        }
-
-        .table-data tr.section-header td {
-            background-color: #f1f5f9;
-            font-weight: 800;
-            text-transform: uppercase;
-        }
-
-        .table-data td.text-center { text-align: center; }
-        .table-data td.text-right { text-align: right; }
-        .table-data td.font-bold { font-weight: 700; }
-
-        .signature-container {
-            width: 100%;
-            margin-top: 30px;
-            display: flex;
-            justify-content: space-between;
-            page-break-inside: avoid;
-            font-size: 10.5pt;
-        }
-
-        .signature-box {
-            width: 42%;
-            text-align: center;
-        }
-
-        .signature-space {
-            height: 70px;
-        }
-
-        @media print {
-            body {
-                background-color: #ffffff;
-                padding: 0;
-            }
-            .no-print-toolbar {
-                display: none !important;
-            }
-            .sheet {
-                box-shadow: none;
-                padding: 0;
-                max-width: 100%;
-                border-radius: 0;
-            }
-            @page {
-                size: A4 landscape;
-                margin: 1.2cm;
-            }
-        }
+        @page { size: A4 portrait; margin: 14mm; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #000; margin: 0; padding: 0; }
+        .top-tag { text-align: right; font-weight: bold; font-size: 12px; margin-bottom: 4px; }
+        .doc-title { text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 12px; }
+        .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
+        .meta-table td { padding: 2px 4px; vertical-align: top; }
+        .meta-label { width: 110px; }
+        .main-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+        .main-table th, .main-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: middle; }
+        .main-table th { text-align: center; font-weight: bold; background-color: #f3f4f6; }
+        .col-num-row th { font-size: 9.5px; font-weight: normal; background-color: #fff; }
+        .group-row td { font-weight: bold; background-color: #f9fafb; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .sign-table { width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 11px; page-break-inside: avoid; }
+        .sign-table td { width: 50%; vertical-align: top; padding: 2px 8px; }
+        .sign-space { height: 56px; }
+        @media print { .no-print { display: none; } }
     </style>
 </head>
 <body>
-
-    <!-- TOOLBAR -->
-    <div class="no-print-toolbar">
-        <div>
-            <span style="font-weight: 800; font-size: 14px; color: #d97706;">
-                <i class="fa-solid fa-bullseye mr-2"></i> Pratinjau Form CKP-T (Target Kinerja)
-            </span>
-            <span style="font-size: 12px; color: #64748b; margin-left: 10px;">
-                Standar Target Badan Pusat Statistik
-            </span>
-        </div>
-        <div style="display: flex; gap: 10px;">
-            <a href="{{ route('ckp.index', ['tahun' => $tahun, 'bulan' => $bulan]) }}" class="btn btn-secondary">
-                <i class="fa-solid fa-arrow-left"></i> Kembali
-            </a>
-            <button onclick="window.print()" class="btn btn-primary">
-                <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
-            </button>
-        </div>
+    <div class="no-print" style="margin-bottom: 12px; text-align: right;">
+        <button onclick="window.print()" style="padding: 6px 14px; background: #1D4F91; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Cetak / Simpan PDF</button>
     </div>
 
-    <!-- PRINT SHEET -->
-    <div class="sheet">
-        <!-- HEADER -->
-        <div class="header-title">
-            <h1>BADAN PUSAT STATISTIK KABUPATEN MANGGARAI</h1>
-            <h2>TARGET KINERJA PEGAWAI (CKP-T)</h2>
-            <p>Periode: Bulan {{ $daftarBulan[$bulan] }} {{ $tahun }}</p>
-        </div>
+    <div class="top-tag">CKP-T</div>
+    <div class="doc-title">Target Kinerja Pegawai Tahun {{ $tahun ?? date('Y') }}</div>
 
-        <!-- METADATA PEGAWAI & PENILAI -->
-        <table class="meta-table">
-            <tr>
-                <td style="width: 20%; font-weight: 700;">Pegawai Yang Dinilai</td>
-                <td style="width: 2%;">:</td>
-                <td style="width: 38%; font-weight: 700;">{{ $user->name }}</td>
-                <td style="width: 18%; font-weight: 700;">Pejabat Penilai</td>
-                <td style="width: 2%;">:</td>
-                <td style="width: 20%; font-weight: 700;">{{ $kepala->name }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600;">NIP</td>
-                <td>:</td>
-                <td>{{ $user->nip ?? '-' }}</td>
-                <td style="font-weight: 600;">NIP</td>
-                <td>:</td>
-                <td>{{ $kepala->nip ?? '-' }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600;">Jabatan</td>
-                <td>:</td>
-                <td>{{ $user->jabatan ?? '-' }}</td>
-                <td style="font-weight: 600;">Jabatan</td>
-                <td>:</td>
-                <td>{{ $kepala->jabatan ?? 'Kepala BPS Kabupaten Manggarai' }}</td>
-            </tr>
-            <tr>
-                <td style="font-weight: 600;">Golongan / Ruang</td>
-                <td>:</td>
-                <td>{{ $user->golongan ?? '-' }}</td>
-                <td style="font-weight: 600;">Unit Kerja</td>
-                <td>:</td>
-                <td>BPS Kabupaten Manggarai (5310)</td>
-            </tr>
-        </table>
+    <table class="meta-table">
+        <tr><td class="meta-label">Tim Kerja</td><td>: {{ $pegawai->tim->nama_tim ?? '-' }}</td></tr>
+        <tr><td class="meta-label">Nama</td><td>: {{ $pegawai->name ?? '-' }}</td></tr>
+        <tr><td class="meta-label">Jabatan</td><td>: {{ $pegawai->jabatan ?? '-' }}</td></tr>
+        <tr><td class="meta-label">Periode</td><td>: {{ $namaBulan ?? '' }} {{ $tahun ?? '' }}</td></tr>
+    </table>
 
-        <!-- TABEL TARGET KINERJA -->
-        <table class="table-data">
-            <thead>
+    @php
+        $utamaItems = collect($kinerja['utama'] ?? $ckp ?? []);
+        $tambahanItems = collect($kinerja['tambahan'] ?? $ckp_tambahan ?? []);
+    @endphp
+
+    <table class="main-table">
+        <thead>
+            <tr>
+                <th style="width: 34px;">No.</th>
+                <th>Uraian Kegiatan</th>
+                <th style="width: 75px;">Satuan</th>
+                <th style="width: 75px;">Target Kuantitas</th>
+                <th style="width: 95px;">Butir Kegiatan</th>
+                <th style="width: 80px;">Capaian Angka Kredit</th>
+                <th style="width: 95px;">Keterangan</th>
+            </tr>
+            <tr class="col-num-row">
+                <th>(1)</th><th>(2)</th><th>(3)</th><th>(4)</th><th>(5)</th><th>(6)</th><th>(7)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr class="group-row">
+                <td></td>
+                <td colspan="6">UTAMA</td>
+            </tr>
+            @forelse($utamaItems as $idx => $item)
                 <tr>
-                    <th style="width: 35px;">No</th>
-                    <th>Uraian Kegiatan</th>
-                    <th style="width: 90px;">Satuan</th>
-                    <th style="width: 90px;">Target Kuantitas</th>
-                    <th style="width: 90px;">Angka Kredit</th>
-                    <th style="width: 200px;">Keterangan</th>
+                    <td class="text-center">{{ $idx + 1 }}</td>
+                    <td>{{ $item->nama_kegiatan }}</td>
+                    <td class="text-center">{{ $item->satuan }}</td>
+                    <td class="text-center">{{ $item->target_kuantitas }}</td>
+                    <td class="text-center">{{ $item->butir_kegiatan ?? '' }}</td>
+                    <td class="text-center">{{ $item->angka_kredit ?? '' }}</td>
+                    <td>{{ $item->keterangan ?? '' }}</td>
                 </tr>
-                <tr style="font-size: 8pt; background: #fafafa; text-align: center;">
-                    <td>(1)</td>
-                    <td>(2)</td>
-                    <td>(3)</td>
-                    <td>(4)</td>
-                    <td>(5)</td>
-                    <td>(6)</td>
+            @empty
+                <tr><td colspan="7" class="text-center">-</td></tr>
+            @endforelse
+
+            <tr class="group-row">
+                <td></td>
+                <td colspan="6">TAMBAHAN</td>
+            </tr>
+            @forelse($tambahanItems as $idx => $item)
+                <tr>
+                    <td class="text-center">{{ $idx + 1 }}</td>
+                    <td>{{ $item->nama_kegiatan }}</td>
+                    <td class="text-center">{{ $item->satuan }}</td>
+                    <td class="text-center">{{ $item->target_kuantitas }}</td>
+                    <td class="text-center">{{ $item->butir_kegiatan ?? '' }}</td>
+                    <td class="text-center">{{ $item->angka_kredit ?? '' }}</td>
+                    <td>{{ $item->keterangan ?? '' }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                <!-- BAGIAN UTAMA -->
-                <tr class="section-header">
-                    <td colspan="6"><strong>UTAMA</strong></td>
-                </tr>
-                @forelse($ckp as $i => $item)
-                    <tr>
-                        <td class="text-center">{{ $i + 1 }}</td>
-                        <td>{{ $item->uraian_kegiatan }}</td>
-                        <td class="text-center">{{ $item->satuan }}</td>
-                        <td class="text-right font-bold">{{ number_format($item->target_kuantitas, 0) }}</td>
-                        <td class="text-right">{{ $item->angka_kredit ? number_format($item->angka_kredit, 3) : '-' }}</td>
-                        <td>{{ $item->keterangan ?? '-' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="text-center" style="font-style: italic; color: #64748b;">Tidak ada kegiatan utama.</td>
-                    </tr>
-                @endforelse
+            @empty
+                <tr><td colspan="7" class="text-center">-</td></tr>
+            @endforelse
 
-                <!-- BAGIAN TAMBAHAN -->
-                <tr class="section-header">
-                    <td colspan="6"><strong>TAMBAHAN</strong></td>
-                </tr>
-                @forelse($ckp_tambahan as $i => $item)
-                    <tr>
-                        <td class="text-center">{{ $i + 1 }}</td>
-                        <td>{{ $item->uraian_kegiatan }}</td>
-                        <td class="text-center">{{ $item->satuan }}</td>
-                        <td class="text-right font-bold">{{ number_format($item->target_kuantitas, 0) }}</td>
-                        <td class="text-right">{{ $item->angka_kredit ? number_format($item->angka_kredit, 3) : '-' }}</td>
-                        <td>{{ $item->keterangan ?? '-' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="6" class="text-center" style="font-style: italic; color: #64748b;">Tidak ada kegiatan tambahan.</td>
-                    </tr>
-                @endforelse
+            <tr class="group-row">
+                <td colspan="5">JUMLAH</td>
+                <td class="text-center">0</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
 
-                <!-- TOTAL TARGET -->
-                <tr style="background-color: #f8fafc; font-weight: 700;">
-                    <td colspan="3" class="text-center">TOTAL TARGET KUANTITAS</td>
-                    <td class="text-right font-bold" style="color: #065f46;">
-                        {{ number_format($ckp->sum('target_kuantitas') + $ckp_tambahan->sum('target_kuantitas'), 0) }}
-                    </td>
-                    <td class="text-right">-</td>
-                    <td>-</td>
-                </tr>
-            </tbody>
-        </table>
-
-        <!-- TANDA TANGAN -->
-        <div class="signature-container">
-            <div class="signature-box">
-                <p>Pegawai Yang Dinilai,</p>
-                <div class="signature-space"></div>
-                <p style="font-weight: 700; text-decoration: underline;">{{ $user->name }}</p>
-                <p>NIP. {{ $user->nip ?? '-' }}</p>
-            </div>
-
-            <div class="signature-box">
-                <p>Ruteng, {{ $tanggalCetakTarget ?? '05' }} {{ $bulanCetakTarget ?? $daftarBulan[$bulan] }} {{ $tahunCetakTarget ?? $tahun }}</p>
-                <p>Pejabat Penilai,</p>
-                @if(!empty($qrDataUri))
-                    <div style="margin: 6px auto;">
-                        <img src="{{ $qrDataUri }}" alt="QR Code Verifikasi CKP-T" style="width: 82px; height: 82px; display: block; margin: 0 auto;">
-                    </div>
-                @elseif(!empty($isPreview))
-                    <div style="height: 70px; display:flex; align-items:center; justify-content:center; border:1px dashed #cbd5e1; margin:6px 0; font-size:8pt; color:#64748b;">
-                        [Preview Pemeriksaan — Belum Disetujui]
-                    </div>
-                @else
-                    <div class="signature-space"></div>
-                @endif
-                <p style="font-weight: 700; text-decoration: underline;">{{ $kepala->name }}</p>
-                <p>NIP. {{ $kepala->nip ?? '-' }}</p>
-            </div>
-        </div>
-    </div>
-
+    <table class="sign-table">
+        <tr>
+            <td>
+                <div>Pegawai yang Dinilai</div>
+                <div class="sign-space"></div>
+                <div><strong>{{ $pegawai->name ?? '-' }}</strong></div>
+                <div>NIP. {{ $pegawai->nip ?? '-' }}</div>
+            </td>
+            <td>
+                <div>Ruteng, {{ \Carbon\Carbon::now()->translatedFormat('d F Y') }}</div>
+                <div>Pejabat Penilai</div>
+                <div class="sign-space"></div>
+                <div><strong>{{ $kepala->name ?? '-' }}</strong></div>
+                <div>NIP. {{ $kepala->nip ?? '-' }}</div>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>
