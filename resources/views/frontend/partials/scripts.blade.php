@@ -91,15 +91,50 @@ function filterPubCategory(cat, btn) {
 }
 
 // =========================================================================
-// INDIKATOR CAROUSEL SCROLLER (> UNTUK GESER KE SAMPING)
+// INDIKATOR CAROUSEL SCROLLER (> UNTUK GESER KE SAMPING + AUTO-SCROLL)
 // =========================================================================
-function scrollIndicatorCarousel(direction) {
+let indicatorAutoplayTimer = null;
+
+function scrollIndicatorCarousel(direction, fromUser = true) {
   const container = document.getElementById('indicator-carousel');
-  if (container) {
-    const card = container.querySelector('.indicator-card-item');
-    const scrollAmount = card ? (card.offsetWidth + 20) : 320;
+  if (!container) return;
+
+  const card = container.querySelector('.indicator-card-item');
+  const scrollAmount = card ? (card.offsetWidth + 20) : 320;
+  const maxScroll = container.scrollWidth - container.clientWidth;
+
+  if (maxScroll <= 2) return;
+
+  if (direction > 0 && container.scrollLeft >= maxScroll - 4) {
+    container.scrollTo({ left: 0, behavior: 'smooth' });
+  } else if (direction < 0 && container.scrollLeft <= 4) {
+    container.scrollTo({ left: maxScroll, behavior: 'smooth' });
+  } else {
     container.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
   }
+
+  if (fromUser) {
+    startIndicatorAutoplay();
+  }
+}
+
+function stopIndicatorAutoplay() {
+  if (indicatorAutoplayTimer) {
+    clearInterval(indicatorAutoplayTimer);
+    indicatorAutoplayTimer = null;
+  }
+}
+
+function startIndicatorAutoplay() {
+  stopIndicatorAutoplay();
+  const container = document.getElementById('indicator-carousel');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!container || prefersReduced) return;
+
+  indicatorAutoplayTimer = setInterval(() => {
+    if (document.visibilityState === 'hidden') return;
+    scrollIndicatorCarousel(1, false);
+  }, 3500);
 }
 
 // =========================================================================
@@ -403,6 +438,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
       revealEls.forEach(el => observer.observe(el));
     }
+  }
+
+  // Mulai auto-scroll carousel indikator (jeda saat hover, fokus, atau sentuh)
+  const indicatorCarousel = document.getElementById('indicator-carousel');
+  if (indicatorCarousel) {
+    const indicatorWrapper = indicatorCarousel.closest('.relative') || indicatorCarousel;
+    startIndicatorAutoplay();
+    indicatorWrapper.addEventListener('mouseenter', stopIndicatorAutoplay);
+    indicatorWrapper.addEventListener('mouseleave', startIndicatorAutoplay);
+    indicatorWrapper.addEventListener('focusin', stopIndicatorAutoplay);
+    indicatorWrapper.addEventListener('focusout', startIndicatorAutoplay);
+    indicatorCarousel.addEventListener('touchstart', stopIndicatorAutoplay, { passive: true });
+    indicatorCarousel.addEventListener('touchend', startIndicatorAutoplay, { passive: true });
   }
 
   // Mulai auto-play kutipan (berhenti saat hover/focus)
