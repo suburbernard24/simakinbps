@@ -943,8 +943,7 @@
 
                 <!-- Date Pill Badge -->
                 <div class="hidden md:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-2xs">
-                    <i class="fa-regular fa-calendar-days text-bps-blue dark:text-blue-400"></i>
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</span>
+                    <span>{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</span>
                 </div>
 
                 <!-- Profile Dropdown Trigger -->
