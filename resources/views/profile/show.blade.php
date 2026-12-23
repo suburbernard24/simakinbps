@@ -151,7 +151,7 @@
             </div>
 
             {{-- Read-only info --}}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 mt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100 mt-2">
                 <div>
                     <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Username</p>
                     <p class="text-sm font-bold text-slate-800 font-mono">{{ $user->username }}</p>
@@ -163,6 +163,28 @@
                 <div>
                     <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Role Sistem</p>
                     <p class="text-sm font-bold text-bps-blue">{{ $user->role_display }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">No. HP / WhatsApp</p>
+                    <p class="text-sm font-bold text-slate-800">{{ $user->no_hp ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Tim Kerja</p>
+                    <p class="text-sm font-bold text-slate-800">{{ $user->tim->nama_tim ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Pendidikan Terakhir</p>
+                    <p class="text-sm font-bold text-slate-800">{{ $user->pendidikan_terakhir ?? '-' }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Data Rekening</p>
+                    <p class="text-sm font-bold text-slate-800 font-mono">
+                        {{ $user->nomor_rekening ? ($user->nama_bank ? $user->nama_bank . ' - ' : '') . $user->nomor_rekening : '-' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Keterangan Kendaraan</p>
+                    <p class="text-sm font-bold text-slate-800">{{ $user->jenis_kendaraan ?? '-' }}</p>
                 </div>
             </div>
 
