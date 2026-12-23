@@ -43,36 +43,43 @@ class PublikasiTabel extends Model
         ];
 
         $missing = array_filter($needed, fn($col) => !\Illuminate\Support\Facades\Schema::hasColumn('publikasi_tabels', $col));
-        if (empty($missing)) {
-            return;
+        if (!empty($missing)) {
+            \Illuminate\Support\Facades\Schema::table('publikasi_tabels', function (\Illuminate\Database\Schema\Blueprint $table) use ($missing) {
+                if (in_array('tahun_data', $missing, true)) {
+                    $table->string('tahun_data', 120)->nullable()->after('link_url');
+                }
+                if (in_array('data_json', $missing, true)) {
+                    $table->longText('data_json')->nullable()->after('tahun_data');
+                }
+                if (in_array('nomor_tabel', $missing, true)) {
+                    $table->string('nomor_tabel', 40)->nullable()->after('publikasi_slug');
+                }
+                if (in_array('metode_kompilasi', $missing, true)) {
+                    $table->string('metode_kompilasi', 60)->nullable()->after('tahun_data');
+                }
+                if (in_array('wajib_dda', $missing, true)) {
+                    $table->string('wajib_dda', 10)->nullable()->after('metode_kompilasi');
+                }
+                if (in_array('entri_simdasi', $missing, true)) {
+                    $table->string('entri_simdasi', 10)->nullable()->after('wajib_dda');
+                }
+                if (in_array('keterangan', $missing, true)) {
+                    $table->text('keterangan')->nullable()->after('entri_simdasi');
+                }
+                if (in_array('kondisi', $missing, true)) {
+                    $table->string('kondisi', 255)->nullable()->after('keterangan');
+                }
+            });
         }
 
-        \Illuminate\Support\Facades\Schema::table('publikasi_tabels', function (\Illuminate\Database\Schema\Blueprint $table) use ($missing) {
-            if (in_array('tahun_data', $missing, true)) {
-                $table->string('tahun_data', 120)->nullable()->after('link_url');
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'mysql') {
+            $colInfo = \Illuminate\Support\Facades\DB::selectOne(
+                "SELECT CHARACTER_MAXIMUM_LENGTH AS max_len FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'publikasi_tabels' AND COLUMN_NAME = 'tahun_data'"
+            );
+            if ($colInfo && (int) ($colInfo->max_len ?? 0) < 120) {
+                \Illuminate\Support\Facades\DB::statement('ALTER TABLE publikasi_tabels MODIFY COLUMN tahun_data VARCHAR(120) NULL');
             }
-            if (in_array('data_json', $missing, true)) {
-                $table->longText('data_json')->nullable()->after('tahun_data');
-            }
-            if (in_array('nomor_tabel', $missing, true)) {
-                $table->string('nomor_tabel', 40)->nullable()->after('publikasi_slug');
-            }
-            if (in_array('metode_kompilasi', $missing, true)) {
-                $table->string('metode_kompilasi', 60)->nullable()->after('tahun_data');
-            }
-            if (in_array('wajib_dda', $missing, true)) {
-                $table->string('wajib_dda', 10)->nullable()->after('metode_kompilasi');
-            }
-            if (in_array('entri_simdasi', $missing, true)) {
-                $table->string('entri_simdasi', 10)->nullable()->after('wajib_dda');
-            }
-            if (in_array('keterangan', $missing, true)) {
-                $table->text('keterangan')->nullable()->after('entri_simdasi');
-            }
-            if (in_array('kondisi', $missing, true)) {
-                $table->string('kondisi', 255)->nullable()->after('keterangan');
-            }
-        });
+        }
     }
 
     public static function seedDefaultsIfEmpty(): void
