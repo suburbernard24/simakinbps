@@ -187,7 +187,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
                         <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">1</span>
                         <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Ajukan Pertanyaan</h3>
@@ -200,11 +200,6 @@
                     </div>
                     <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
                         <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">3</span>
-                        <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Jawaban Resmi BPS</h3>
-                        <p class="text-xs text-slate-600 leading-relaxed">Admin / Petugas PST memberikan jawaban resmi lengkap dengan tanggal dan rujukan data/tabel.</p>
-                    </div>
-                    <div class="rounded-xl border border-slate-200 p-4 space-y-1.5 bg-[#F4F7FA]/50">
-                        <span class="w-6 h-6 rounded-md bg-[#123B63] text-white text-xs font-bold inline-flex items-center justify-center">4</span>
                         <h3 class="text-xs sm:text-sm font-bold text-[#123B63]">Tampil di FAQ</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">Jawaban langsung tampil di bawah pertanyaan pada tab <strong>FAQ</strong> sehingga dapat dibaca kapan saja.</p>
                     </div>
