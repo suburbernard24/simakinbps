@@ -184,7 +184,7 @@
                 </div>
                 <div>
                     <p class="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider mb-0.5">Keterangan Kendaraan</p>
-                    <p class="text-sm font-bold text-slate-800">{{ $user->jenis_kendaraan ?? '-' }}</p>
+                    <p class="text-sm font-bold text-slate-800">{{ $user->keterangan_kendaraan ?: ($user->jenis_kendaraan ?: '-') }}</p>
                 </div>
             </div>
 
