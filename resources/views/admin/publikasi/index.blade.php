@@ -221,18 +221,6 @@
             </div>
         </div>
 
-        <!-- Filter per Publikasi -->
-        <div class="flex flex-wrap items-center gap-2">
-            <button type="button" @click="filterSlug = 'all'; tabelPage = 1" :class="filterSlug === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
-                Semua Publikasi
-            </button>
-            @foreach($publikasis as $p)
-                <button type="button" @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'; tabelPage = 1" :class="filterSlug === '{{ $p->slug }}' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
-                    {{ $p->judul }} ({{ $p->tabels_count }})
-                </button>
-            @endforeach
-        </div>
-
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border border-slate-200 rounded-2xl overflow-hidden">
                 <thead class="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[10px] border-b border-slate-200">
