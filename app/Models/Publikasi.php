@@ -11,6 +11,7 @@ class Publikasi extends Model
         'slug',
         'kategori',
         'katalog',
+        'cover_image',
         'judul',
         'sub_judul',
         'tanggal_rilis',
@@ -25,11 +26,43 @@ class Publikasi extends Model
         'is_active' => 'boolean',
     ];
 
+    public function getCoverUrlAttribute(): ?string
+    {
+        $path = trim((string) ($this->cover_image ?? ''));
+        if ($path === '') {
+            return null;
+        }
+        $path = ltrim($path, '/');
+
+        if (file_exists(public_path($path))) {
+            return asset($path);
+        }
+
+        if (file_exists(public_path('storage/' . $path))) {
+            return asset('storage/' . $path);
+        }
+
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            return asset('storage/' . $path);
+        }
+
+        return null;
+    }
+
     public function tabels(): HasMany
     {
         return $this->hasMany(PublikasiTabel::class, 'publikasi_slug', 'slug')
             ->orderBy('urutan')
             ->orderBy('id');
+    }
+
+    public static function ensureCoverColumn(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('publikasis', 'cover_image')) {
+            \Illuminate\Support\Facades\Schema::table('publikasis', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->string('cover_image', 255)->nullable()->after('katalog');
+            });
+        }
     }
 
     public static function seedDefaultsIfEmpty(): void

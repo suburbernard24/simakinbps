@@ -8,99 +8,212 @@
         ->orderBy('urutan')
         ->orderBy('id')
         ->get();
+
+    $kategoriLabels = [
+        'dda'    => 'Tahunan/Annually',
+        'statda' => 'Statistik Daerah',
+        'pdrb'   => 'PDRB & Ekonomi',
+    ];
+
+    $availableYears = $publikasiList
+        ->map(function ($pub) {
+            if (preg_match('/\b(20\d{2})\b/', ($pub->tanggal_rilis ?? '') . ' ' . ($pub->judul ?? ''), $m)) {
+                return $m[1];
+            }
+            return null;
+        })
+        ->filter()
+        ->unique()
+        ->sortDesc()
+        ->values();
 @endphp
-<section class="py-14 sm:py-18 bg-white border-b border-slate-200" data-purpose="publications" id="publikasi">
+<section class="py-10 sm:py-14 bg-white border-b border-slate-200" data-purpose="publications" id="publikasi">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Section Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-            <div>
-                <p class="text-xs font-semibold text-[#1E5B91] mb-1.5">
-                    Katalog Resmi BPS
-                </p>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-[#123B63] tracking-tight">
-                    Publikasi Statistik Terkini
-                </h1>
-                <p class="text-slate-600 text-xs sm:text-sm mt-1.5 max-w-2xl leading-relaxed">
-                    Koleksi publikasi resmi Badan Pusat Statistik Kabupaten Manggarai dengan akses tabel dinamis.
-                </p>
+        <div class="mb-5">
+            <h1 class="text-xl sm:text-2xl font-bold text-[#008FD5] tracking-tight">
+                Katalog Publikasi
+            </h1>
+            <p class="text-slate-600 text-xs sm:text-sm mt-1">
+                Berikut adalah daftar publikasi yang diterbitkan oleh BPS Kabupaten Manggarai.
+            </p>
+        </div>
+
+        <!-- Grey Filter Bar (ala Katalog Publikasi BPS) -->
+        <div class="bg-[#E9ECEF] rounded-md p-4 sm:p-5 mb-6">
+            <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+                <select id="pub-category-filter" aria-label="Filter Kategori Publikasi"
+                    class="flex-1 bg-white border border-slate-300 rounded px-3.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-[#008FD5]">
+                    <option value="semua">Semua Kategori (BPS Kabupaten Manggarai)</option>
+                    <option value="dda">Tahunan (DDA)</option>
+                    <option value="statda">Statistik Daerah</option>
+                    <option value="pdrb">PDRB &amp; Ekonomi</option>
+                </select>
+
+                <select id="pub-year-filter" aria-label="Filter Tahun Publikasi"
+                    class="sm:w-48 bg-white border border-slate-300 rounded px-3.5 py-2 text-xs sm:text-sm text-slate-700 focus:outline-none focus:border-[#008FD5]">
+                    <option value="semua">Semua Tahun</option>
+                    @foreach($availableYears as $yr)
+                        <option value="{{ $yr }}">{{ $yr }}</option>
+                    @endforeach
+                </select>
+
+                <button type="button" onclick="applyPubFilters()"
+                    class="px-5 py-2 rounded bg-[#2B3E50] hover:bg-[#1E2B38] text-white text-xs sm:text-sm font-semibold transition-colors shrink-0">
+                    Pilih
+                </button>
             </div>
         </div>
 
-        <!-- Categories Filter Tabs -->
-        <div class="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b border-slate-200">
-            <button type="button" onclick="filterPubCategory('semua', this)" class="pub-filter-btn px-4 py-2 min-h-[40px] rounded-md text-xs font-semibold bg-[#123B63] text-white transition-colors">Semua Publikasi</button>
-            <button type="button" onclick="filterPubCategory('dda', this)" class="pub-filter-btn px-4 py-2 min-h-[40px] rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-[#F4F7FA] transition-colors">Tahunan (DDA)</button>
-            <button type="button" onclick="filterPubCategory('statda', this)" class="pub-filter-btn px-4 py-2 min-h-[40px] rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-[#F4F7FA] transition-colors">Statistik Daerah</button>
-            <button type="button" onclick="filterPubCategory('pdrb', this)" class="pub-filter-btn px-4 py-2 min-h-[40px] rounded-md text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-[#F4F7FA] transition-colors">PDRB &amp; Ekonomi</button>
+        <!-- Count & Search Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+            <p class="text-xs text-slate-600">
+                Daftar <span id="pub-start-num">{{ $publikasiList->count() > 0 ? 1 : 0 }}</span> sampai <span id="pub-visible-count">{{ $publikasiList->count() }}</span> dari <span id="pub-total-count">{{ $publikasiList->count() }}</span> hasil
+            </p>
+
+            <div class="flex items-center gap-2">
+                <label for="pub-search-input" class="text-xs font-medium text-slate-700">Cari</label>
+                <input id="pub-search-input" type="search" oninput="applyPubFilters()" placeholder="Judul atau nomor katalog..."
+                    class="w-full sm:w-64 bg-white border border-slate-300 rounded px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-[#008FD5]">
+            </div>
         </div>
 
-        <!-- Publication Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Publication List Rows -->
+        <div class="divide-y divide-slate-200">
             @forelse($publikasiList as $pub)
-                <article class="pub-card-item pub-cat-{{ strtolower($pub->kategori ?? 'dda') }} bg-white rounded-lg border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-[#1E5B91] transition-colors">
-                    <div>
-                        <!-- Catalog Header Band -->
-                        <div class="p-5 bg-[#123B63] text-white">
-                            <div class="flex items-center justify-end text-[11px] text-slate-300 mb-3">
-                                <span class="tabular-nums">{{ $pub->katalog ?: 'BPS Manggarai' }}</span>
-                            </div>
-                            <h2 class="font-bold text-base leading-snug text-white">
-                                {{ $pub->judul }}
-                            </h2>
-                            @if($pub->sub_judul)
-                                <p class="text-xs text-slate-300 mt-1">{{ $pub->sub_judul }}</p>
-                            @endif
-                        </div>
-
-                        <!-- Content Details -->
-                        <div class="p-5">
-                            @if($pub->tanggal_rilis)
-                                <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
-                                    <span class="font-medium text-slate-600">{{ $pub->tanggal_rilis }}</span>
+                @php
+                    $catKey = strtolower($pub->kategori ?? 'dda');
+                    $catText = $kategoriLabels[$catKey] ?? 'Publikasi Statistik';
+                    $pubYear = '';
+                    if (preg_match('/\b(20\d{2})\b/', ($pub->tanggal_rilis ?? '') . ' ' . ($pub->judul ?? ''), $ym)) {
+                        $pubYear = $ym[1];
+                    }
+                    $coverBg = match ($catKey) {
+                        'statda' => 'from-[#087E8B] to-[#055861]',
+                        'pdrb'   => 'from-[#D97706] to-[#92400E]',
+                        default  => 'from-[#123B63] to-[#1E5B91]',
+                    };
+                    $searchBlob = strtolower(trim(($pub->katalog ?? '') . ' ' . ($pub->judul ?? '') . ' ' . ($pub->sub_judul ?? '') . ' ' . ($pub->deskripsi ?? '')));
+                @endphp
+                <article class="pub-card-item pub-cat-{{ $catKey }} py-6 flex flex-col sm:flex-row gap-5 sm:gap-6 items-start"
+                    data-cat="{{ $catKey }}"
+                    data-year="{{ $pubYear }}"
+                    data-search="{{ $searchBlob }}">
+                    <!-- Left Book Cover Thumbnail -->
+                    <a href="{{ route('publikasi.tabel', $pub->slug) }}"
+                        class="w-28 sm:w-36 aspect-[3/4] shrink-0 rounded border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow block">
+                        @if($pub->cover_url)
+                            <img src="{{ $pub->cover_url }}" alt="Sampul {{ $pub->judul }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full bg-gradient-to-br {{ $coverBg }} text-white p-3 flex flex-col justify-between">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider bg-white/15 px-1.5 py-0.5 rounded">BPS</span>
+                                    @if($pubYear)
+                                        <span class="text-[10px] font-bold tabular-nums text-white/90">{{ $pubYear }}</span>
+                                    @endif
                                 </div>
-                            @endif
-                            @if($pub->deskripsi)
-                                <p class="text-xs text-slate-600 leading-relaxed">
-                                    {{ $pub->deskripsi }}
-                                </p>
-                            @endif
-
-                            <!-- Included Tables Snippet -->
-                            <div class="mt-4 bg-[#F4F7FA] p-3.5 rounded-md border border-slate-200 text-xs">
-                                <span class="font-semibold text-[#123B63] block mb-2">
-                                    {{ $pub->daftar_tabel_label ?: 'Daftar Tabel Publikasi' }}
-                                </span>
-                                <ul class="space-y-1.5 text-slate-600 text-[11px]">
-                                    @forelse($pub->tabels->take(5) as $tbl)
-                                        <li class="flex items-center justify-between gap-2">
-                                            <span class="truncate">{{ $tbl->judul }}</span>
-                                            @if($tbl->sudah_muncul && $tbl->link_url)
-                                                <a class="text-[#1E5B91] font-semibold hover:underline shrink-0" href="{{ $tbl->link_url }}" target="_blank" rel="noopener noreferrer">Unduh XLS</a>
-                                            @else
-                                                <span class="text-slate-400 shrink-0">-</span>
-                                            @endif
-                                        </li>
-                                    @empty
-                                        <li class="text-slate-400">Belum ada tabel terdaftar.</li>
-                                    @endforelse
-                                </ul>
+                                <div>
+                                    <p class="text-[11px] font-bold leading-snug line-clamp-4">{{ $pub->judul }}</p>
+                                </div>
+                                <div class="pt-2 border-t border-white/20 text-[9px] text-white/80 truncate">
+                                    BPS Kab. Manggarai
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        @endif
+                    </a>
 
-                    <!-- Bottom Actions -->
-                    <div class="p-5 pt-0 flex items-center gap-2">
-                        <a class="flex-1 py-2.5 px-3 min-h-[40px] rounded-md bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold text-center transition-colors flex items-center justify-center gap-1.5" href="{{ route('publikasi.tabel', $pub->slug) }}">
-                            <span>Lihat Tabel Dinamis</span>
-                        </a>
+                    <!-- Right Publication Details -->
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs text-slate-400 tabular-nums">
+                            Katalog/Catalog : {{ str_ireplace('Katalog ', '', $pub->katalog ?: '-') }}
+                        </p>
+
+                        <h2 class="mt-1">
+                            <a href="{{ route('publikasi.tabel', $pub->slug) }}"
+                                class="text-base sm:text-lg font-bold text-[#008FD5] hover:text-[#123B63] leading-snug transition-colors">
+                                {{ $pub->judul }}
+                            </a>
+                        </h2>
+
+                        @if($pub->sub_judul)
+                            <p class="text-xs sm:text-sm font-semibold italic text-[#008FD5] mt-0.5">
+                                {{ $pub->sub_judul }}
+                            </p>
+                        @endif
+
+                        <p class="text-xs text-slate-500 mt-1.5">
+                            {{ $catText }}; Indonesia; {{ $pub->tanggal_rilis ?: '-' }}; {{ $pub->daftar_tabel_label ?: ($pub->tabels->count() . ' Tabel') }}
+                        </p>
+
+                        @if($pub->deskripsi)
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mt-3">
+                                {{ $pub->deskripsi }}
+                            </p>
+                        @endif
+
+                        <!-- Action & Quick Table Links -->
+                        <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                            <a href="{{ route('publikasi.tabel', $pub->slug) }}"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-[#1E5B91] hover:bg-[#123B63] text-white text-xs font-semibold transition-colors">
+                                <i class="fa-solid fa-table-list text-[11px]" aria-hidden="true"></i>
+                                <span>Lihat Tabel Dinamis ({{ $pub->tabels->count() }})</span>
+                            </a>
+
+                            @foreach($pub->tabels->where('sudah_muncul', true)->whereNotNull('link_url')->take(2) as $tbl)
+                                <a href="{{ $tbl->link_url }}" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded border border-slate-200 bg-[#F8FAFC] hover:border-[#008FD5] text-slate-700 hover:text-[#008FD5] text-xs font-medium transition-colors">
+                                    <i class="fa-solid fa-file-excel text-emerald-600 text-[11px]" aria-hidden="true"></i>
+                                    <span class="max-w-[200px] truncate">{{ $tbl->judul }}</span>
+                                </a>
+                            @endforeach
+                        </div>
                     </div>
                 </article>
             @empty
-                <div class="col-span-full p-8 text-center text-xs text-slate-500 bg-[#F4F7FA] rounded-xl border border-slate-200">
+                <div class="py-10 text-center text-xs sm:text-sm text-slate-500">
                     Belum ada publikasi aktif.
                 </div>
             @endforelse
         </div>
+
+        <div id="pub-empty-filter" class="hidden py-10 text-center text-xs sm:text-sm text-slate-500 border-t border-slate-200">
+            Tidak ada publikasi yang sesuai dengan filter atau kata kunci pencarian.
+        </div>
     </div>
 </section>
+
+<script>
+function applyPubFilters() {
+    const cat = (document.getElementById('pub-category-filter')?.value || 'semua').toLowerCase();
+    const year = (document.getElementById('pub-year-filter')?.value || 'semua').toLowerCase();
+    const query = (document.getElementById('pub-search-input')?.value || '').trim().toLowerCase();
+
+    const cards = document.querySelectorAll('.pub-card-item');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const cardCat = (card.dataset.cat || '').toLowerCase();
+        const cardYear = (card.dataset.year || '').toLowerCase();
+        const cardSearch = (card.dataset.search || '').toLowerCase();
+
+        const matchCat = (cat === 'semua' || cardCat === cat);
+        const matchYear = (year === 'semua' || cardYear === year);
+        const matchQuery = (!query || cardSearch.includes(query));
+
+        if (matchCat && matchYear && matchQuery) {
+            card.style.display = 'flex';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const startEl = document.getElementById('pub-start-num');
+    const visEl = document.getElementById('pub-visible-count');
+    const emptyEl = document.getElementById('pub-empty-filter');
+    if (startEl) startEl.textContent = visibleCount > 0 ? '1' : '0';
+    if (visEl) visEl.textContent = String(visibleCount);
+    if (emptyEl) emptyEl.classList.toggle('hidden', visibleCount > 0 || cards.length === 0);
+}
+</script>
 <!-- END: PublikasiSection -->

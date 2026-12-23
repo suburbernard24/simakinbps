@@ -37,6 +37,7 @@ Route::get('/publikasi', function () {
 })->name('publikasi');
 
 Route::get('/publikasi/tabel/{kategori?}', [PublikasiTabelController::class, 'show'])->name('publikasi.tabel');
+Route::get('/sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap');
 
 // Verifikasi QR Code CKP Digital Publik (Tanpa Login)
 Route::get('/verifikasi-ckp/{token}', [CkpApprovalController::class, 'verify'])->name('ckp.verify');
@@ -158,6 +159,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/publikasi/{id}/update', [AdminPublikasiController::class, 'updatePublikasi'])->whereNumber('id')->name('publikasi.update');
         Route::delete('/publikasi/{id}', [AdminPublikasiController::class, 'destroyPublikasi'])->whereNumber('id')->name('publikasi.destroy');
         Route::post('/publikasi/tabel', [AdminPublikasiController::class, 'storeTabel'])->name('publikasi.tabel.store');
+        Route::get('/publikasi/tabel/bulk-edit', [AdminPublikasiController::class, 'bulkEditTabel'])->name('publikasi.tabel.bulk_edit');
+        Route::post('/publikasi/tabel/bulk-save', [AdminPublikasiController::class, 'bulkSaveTabel'])->name('publikasi.tabel.bulk_save');
+        Route::get('/publikasi/tabel/{id}/edit', [AdminPublikasiController::class, 'editTabelMatrix'])->whereNumber('id')->name('publikasi.tabel.edit');
+        Route::post('/publikasi/tabel/{id}/matrix', [AdminPublikasiController::class, 'saveTabelMatrix'])->whereNumber('id')->name('publikasi.tabel.matrix.save');
+        Route::delete('/publikasi/tabel/{id}/matrix', [AdminPublikasiController::class, 'clearTabelMatrix'])->whereNumber('id')->name('publikasi.tabel.matrix.clear');
         Route::post('/publikasi/tabel/{id}/update', [AdminPublikasiController::class, 'updateTabel'])->whereNumber('id')->name('publikasi.tabel.update');
         Route::delete('/publikasi/tabel/{id}', [AdminPublikasiController::class, 'destroyTabel'])->whereNumber('id')->name('publikasi.tabel.destroy');
 

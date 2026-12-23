@@ -96,6 +96,10 @@
           transform: translateY(6px);
         }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => 'Saluran Pengaduan Resmi - ' . $brandName . ' | ' . $headerNama,
+    'seoDesc'  => 'Saluran pengaduan layanan publik resmi BPS Kabupaten Manggarai, BPS Provinsi NTT, dan BPS Republik Indonesia.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 

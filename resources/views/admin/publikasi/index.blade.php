@@ -10,7 +10,7 @@
     tabelAddSlug: '{{ request('slug', $publikasis->first()->slug ?? 'dda') }}',
     modalPubAdd: false,
     modalPubEdit: false,
-    pubEdit: { id: '', slug: '', kategori: 'dda', katalog: '', judul: '', sub_judul: '', tanggal_rilis: '', deskripsi: '', daftar_tabel_label: '', urutan: 1, is_active: 1 },
+    pubEdit: { id: '', slug: '', kategori: 'dda', katalog: '', cover_url: '', judul: '', sub_judul: '', tanggal_rilis: '', deskripsi: '', daftar_tabel_label: '', urutan: 1, is_active: 1 },
     modalTabelAdd: false,
     modalTabelEdit: false,
     tabelEdit: { id: '', publikasi_slug: 'dda', judul: '', halaman: '', sudah_muncul: 1, link_url: '', urutan: 1 }
@@ -83,9 +83,20 @@
                     @forelse($publikasis as $idx => $p)
                         <tr class="hover:bg-slate-50/70">
                             <td class="p-3.5 text-center font-semibold text-slate-500">{{ $idx + 1 }}</td>
-                            <td class="p-3.5 space-y-0.5">
-                                <div class="font-bold text-slate-900">{{ $p->judul }}</div>
-                                <div class="text-[11px] text-slate-500">{{ $p->katalog ?: '-' }} · {{ $p->sub_judul ?: '-' }}</div>
+                            <td class="p-3.5">
+                                <div class="flex items-center gap-3">
+                                    @if($p->cover_url)
+                                        <img src="{{ $p->cover_url }}" alt="Sampul {{ $p->judul }}" class="w-10 h-14 object-cover rounded border border-slate-200 shrink-0">
+                                    @else
+                                        <div class="w-10 h-14 rounded border border-slate-200 bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+                                            <i class="fa-solid fa-book text-xs"></i>
+                                        </div>
+                                    @endif
+                                    <div class="space-y-0.5">
+                                        <div class="font-bold text-slate-900">{{ $p->judul }}</div>
+                                        <div class="text-[11px] text-slate-500">{{ $p->katalog ?: '-' }} · {{ $p->sub_judul ?: '-' }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="p-3.5">
                                 <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-bold uppercase">{{ $p->kategori }}</span>
@@ -112,6 +123,7 @@
                                             slug: '{{ addslashes($p->slug) }}',
                                             kategori: '{{ addslashes($p->kategori) }}',
                                             katalog: '{{ addslashes($p->katalog ?? '') }}',
+                                            cover_url: '{{ addslashes($p->cover_url ?? '') }}',
                                             judul: '{{ addslashes($p->judul) }}',
                                             sub_judul: '{{ addslashes($p->sub_judul ?? '') }}',
                                             tanggal_rilis: '{{ addslashes($p->tanggal_rilis ?? '') }}',
@@ -146,11 +158,18 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
             <div>
                 <h3 class="text-sm font-extrabold text-slate-900">Daftar Tabel Dinamis Publikasi</h3>
-                <p class="text-xs text-slate-500">Pilih publikasi di bawah untuk melihat dan menambah tabel khusus pada publikasi tersebut.</p>
+                <p class="text-xs text-slate-500">Pilih publikasi di bawah untuk melihat, menambah, atau edit masal (copy-paste Google Sheets/Excel).</p>
             </div>
-            <button type="button" @click="if (filterSlug !== 'all') { tabelAddSlug = filterSlug; } modalTabelAdd = true" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
-                + Tambah Tabel
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <a :href="`/admin/publikasi/tabel/bulk-edit?slug=${filterSlug === 'all' ? tabelAddSlug : filterSlug}`"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Edit Masal (Copy-Paste Sheets)</span>
+                </a>
+                <button type="button" @click="if (filterSlug !== 'all') { tabelAddSlug = filterSlug; } modalTabelAdd = true" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow-sm">
+                    + Tambah Tabel
+                </button>
+            </div>
         </div>
 
         <!-- Filter per Publikasi -->
@@ -201,6 +220,11 @@
                             </td>
                             <td class="p-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('admin.publikasi.tabel.edit', $t->id) }}"
+                                        class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold transition inline-flex items-center gap-1" title="Edit Isi Tabel (Copy-Paste Excel)">
+                                        <i class="fa-solid fa-table-cells text-[11px]"></i>
+                                        <span>Isi Tabel</span>
+                                    </a>
                                     <button type="button"
                                         @click="tabelEdit = {
                                             id: '{{ $t->id }}',
@@ -239,11 +263,16 @@
                 <h3 class="text-sm font-extrabold text-slate-900">Tambah Publikasi Baru</h3>
                 <button type="button" @click="modalPubAdd = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form method="POST" action="{{ route('admin.publikasi.store') }}" class="space-y-3.5">
+            <form method="POST" action="{{ route('admin.publikasi.store') }}" enctype="multipart/form-data" class="space-y-3.5">
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Publikasi *</label>
                     <input type="text" name="judul" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Gambar Sampul Publikasi (Opsional)</label>
+                    <input type="file" name="cover_image" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                    <p class="text-[11px] text-slate-400 mt-1">Format JPG/PNG/WebP (maks. 2MB). Rasio tegak (3:4) disarankan.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
@@ -302,11 +331,23 @@
                 <h3 class="text-sm font-extrabold text-slate-900">Edit Publikasi</h3>
                 <button type="button" @click="modalPubEdit = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <form method="POST" :action="`/admin/publikasi/${pubEdit.id}/update`" class="space-y-3.5">
+            <form method="POST" :action="`/admin/publikasi/${pubEdit.id}/update`" enctype="multipart/form-data" class="space-y-3.5">
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Publikasi *</label>
                     <input type="text" name="judul" required x-model="pubEdit.judul" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label class="block text-xs font-bold text-slate-700 uppercase">Gambar Sampul Publikasi</label>
+                    <div class="flex items-center gap-3" x-show="pubEdit.cover_url">
+                        <img :src="pubEdit.cover_url" alt="Preview Sampul" class="w-14 h-20 object-cover rounded border border-slate-200 bg-white">
+                        <label class="inline-flex items-center gap-1.5 text-xs text-rose-600 font-semibold cursor-pointer">
+                            <input type="checkbox" name="remove_cover" value="1" class="w-3.5 h-3.5 rounded text-rose-600">
+                            <span>Hapus gambar sampul</span>
+                        </label>
+                    </div>
+                    <input type="file" name="cover_image" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                    <p class="text-[11px] text-slate-400">Unggah gambar baru (JPG/PNG/WebP, maks. 2MB) untuk mengganti sampul.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>

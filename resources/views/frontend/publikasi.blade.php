@@ -110,6 +110,10 @@
           transform: translateY(6px);
         }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => 'Katalog Publikasi Statistik - ' . $brandName . ' | ' . $headerNama,
+    'seoDesc'  => 'Koleksi publikasi resmi Badan Pusat Statistik Kabupaten Manggarai dengan akses unduh PDF dan tautan tabel dinamis.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 

@@ -79,6 +79,10 @@
         }
         body.page-leaving main { opacity: 0; transform: translateY(6px); }
     </style>
+@include('frontend.partials.seo', [
+    'seoTitle' => 'Konsultasi Q&A Statistik - ' . $brandName . ' | ' . $headerNama,
+    'seoDesc'  => 'Forum Tanya Jawab (Q&A) Konsultasi Data dan Metodologi Statistik BPS Kabupaten Manggarai.',
+])
 </head>
 <body class="bg-[#F4F7FA] text-slate-800 antialiased selection:bg-[#1E5B91] selection:text-white">
 

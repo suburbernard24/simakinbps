@@ -11,6 +11,7 @@ class PublikasiTabelController extends Controller
     public function show(Request $request, ?string $kategori = null)
     {
         Publikasi::seedDefaultsIfEmpty();
+        PublikasiTabel::ensureDataColumns();
         PublikasiTabel::seedDefaultsIfEmpty();
 
         $publikasiMap = Publikasi::where('is_active', true)
@@ -33,7 +34,11 @@ class PublikasiTabelController extends Controller
         }
 
         if ($search !== '') {
-            $query->where('judul', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('nomor_tabel', 'like', "%{$search}%")
+                    ->orWhere('keterangan', 'like', "%{$search}%");
+            });
         }
 
         $tabels = $query->get();
