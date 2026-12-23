@@ -8,6 +8,37 @@
     tab: '{{ request('tab', 'publikasi') }}',
     filterSlug: '{{ request('slug', 'all') }}',
     tabelAddSlug: '{{ request('slug', $publikasis->first()->slug ?? 'dda') }}',
+    pubPage: 1,
+    pubPerPage: 10,
+    pubTotal: {{ $publikasis->count() }},
+    tabelPage: 1,
+    tabelPerPage: 10,
+    tabelSlugs: @js($tabels->pluck('publikasi_slug')->values()),
+    filteredTabelIndices() {
+        const out = [];
+        for (let i = 0; i < this.tabelSlugs.length; i++) {
+            if (this.filterSlug === 'all' || this.tabelSlugs[i] === this.filterSlug) {
+                out.push(i);
+            }
+        }
+        return out;
+    },
+    tabelTotalPages() {
+        return Math.max(1, Math.ceil(this.filteredTabelIndices().length / this.tabelPerPage));
+    },
+    isTabelVisible(idx) {
+        const pos = this.filteredTabelIndices().indexOf(idx);
+        if (pos === -1) return false;
+        const start = (this.tabelPage - 1) * this.tabelPerPage;
+        return pos >= start && pos < start + this.tabelPerPage;
+    },
+    pubTotalPages() {
+        return Math.max(1, Math.ceil(this.pubTotal / this.pubPerPage));
+    },
+    isPubVisible(idx) {
+        const start = (this.pubPage - 1) * this.pubPerPage;
+        return idx >= start && idx < start + this.pubPerPage;
+    },
     modalPubAdd: false,
     modalPubEdit: false,
     pubEdit: { id: '', slug: '', kategori: 'dda', katalog: '', cover_url: '', judul: '', sub_judul: '', tanggal_rilis: '', deskripsi: '', daftar_tabel_label: '', urutan: 1, is_active: 1 },
@@ -81,7 +112,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($publikasis as $idx => $p)
-                        <tr class="hover:bg-slate-50/70">
+                        <tr x-show="isPubVisible({{ $idx }})" class="hover:bg-slate-50/70">
                             <td class="p-3.5 text-center font-semibold text-slate-500">{{ $idx + 1 }}</td>
                             <td class="p-3.5">
                                 <div class="flex items-center gap-3">
@@ -113,7 +144,7 @@
                             <td class="p-3.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <button type="button"
-                                        @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'; tab = 'tabel'"
+                                        @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'; tabelPage = 1; tab = 'tabel'"
                                         class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition" title="Kelola Tabel Publikasi Ini">
                                         Kelola Tabel
                                     </button>
@@ -151,6 +182,24 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- Pagination Tab 1 (10 per halaman) -->
+        <div x-show="pubTotal > pubPerPage" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-600">
+            <div>
+                Menampilkan <strong x-text="((pubPage - 1) * pubPerPage) + 1"></strong>–<strong x-text="Math.min(pubPage * pubPerPage, pubTotal)"></strong> dari <strong x-text="pubTotal"></strong> publikasi
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" @click="if (pubPage > 1) pubPage--" :disabled="pubPage <= 1"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold transition">
+                    &laquo; Sebelumnya
+                </button>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold text-slate-700" x-text="`Hal ${pubPage} / ${pubTotalPages()}`"></span>
+                <button type="button" @click="if (pubPage < pubTotalPages()) pubPage++" :disabled="pubPage >= pubTotalPages()"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold transition">
+                    Berikutnya &raquo;
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- TAB 2: DAFTAR TABEL DINAMIS -->
@@ -174,11 +223,11 @@
 
         <!-- Filter per Publikasi -->
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" @click="filterSlug = 'all'" :class="filterSlug === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+            <button type="button" @click="filterSlug = 'all'; tabelPage = 1" :class="filterSlug === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
                 Semua Publikasi
             </button>
             @foreach($publikasis as $p)
-                <button type="button" @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'" :class="filterSlug === '{{ $p->slug }}' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
+                <button type="button" @click="filterSlug = '{{ $p->slug }}'; tabelAddSlug = '{{ $p->slug }}'; tabelPage = 1" :class="filterSlug === '{{ $p->slug }}' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition">
                     {{ $p->judul }} ({{ $p->tabels_count }})
                 </button>
             @endforeach
@@ -201,7 +250,7 @@
                         $pubTitleBySlug = $publikasis->pluck('judul', 'slug');
                     @endphp
                     @forelse($tabels as $idx => $t)
-                        <tr x-show="filterSlug === 'all' || filterSlug === '{{ $t->publikasi_slug }}'" class="hover:bg-slate-50/70">
+                        <tr x-show="isTabelVisible({{ $idx }})" class="hover:bg-slate-50/70">
                             <td class="p-3.5 text-center font-semibold text-slate-500">{{ $idx + 1 }}</td>
                             <td class="p-3.5 font-semibold text-blue-700 text-[11px]">{{ $pubTitleBySlug[$t->publikasi_slug] ?? $t->publikasi_slug }}</td>
                             <td class="p-3.5">
@@ -253,6 +302,24 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <!-- Pagination Tab 2 (10 per halaman) -->
+        <div x-show="filteredTabelIndices().length > tabelPerPage" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 text-xs text-slate-600">
+            <div>
+                Menampilkan <strong x-text="((tabelPage - 1) * tabelPerPage) + 1"></strong>–<strong x-text="Math.min(tabelPage * tabelPerPage, filteredTabelIndices().length)"></strong> dari <strong x-text="filteredTabelIndices().length"></strong> tabel
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" @click="if (tabelPage > 1) tabelPage--" :disabled="tabelPage <= 1"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold transition">
+                    &laquo; Sebelumnya
+                </button>
+                <span class="px-3 py-1.5 rounded-lg bg-slate-100 font-bold text-slate-700" x-text="`Hal ${tabelPage} / ${tabelTotalPages()}`"></span>
+                <button type="button" @click="if (tabelPage < tabelTotalPages()) tabelPage++" :disabled="tabelPage >= tabelTotalPages()"
+                    class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-semibold transition">
+                    Berikutnya &raquo;
+                </button>
+            </div>
         </div>
     </div>
 
