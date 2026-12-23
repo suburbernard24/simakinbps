@@ -15,16 +15,23 @@
         'pdrb'   => 'PDRB & Ekonomi',
     ];
 
-    $availableYears = $publikasiList
+    $detectedYears = $publikasiList
         ->map(function ($pub) {
             if (preg_match('/\b(20\d{2})\b/', ($pub->tanggal_rilis ?? '') . ' ' . ($pub->judul ?? ''), $m)) {
-                return $m[1];
+                return (int) $m[1];
             }
             return null;
         })
-        ->filter()
+        ->filter();
+
+    $maxYear = max((int) date('Y'), (int) ($detectedYears->max() ?: date('Y')));
+    $minYear = min(2015, (int) ($detectedYears->min() ?: 2015));
+
+    $availableYears = collect(range($maxYear, $minYear))
+        ->merge($detectedYears)
         ->unique()
         ->sortDesc()
+        ->map(fn($y) => (string) $y)
         ->values();
 @endphp
 <section class="py-10 sm:py-14 bg-white border-b border-slate-200" data-purpose="publications" id="publikasi">
