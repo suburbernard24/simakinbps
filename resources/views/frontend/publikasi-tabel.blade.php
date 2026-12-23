@@ -135,18 +135,6 @@
                 </form>
             </div>
 
-            <!-- Filter per Publikasi -->
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('publikasi.tabel') }}" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors {{ $kategori === null ? 'bg-[#123B63] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
-                    Semua Publikasi
-                </a>
-                @foreach($publikasiMap as $slug => $label)
-                    <a href="{{ route('publikasi.tabel', $slug) }}" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors {{ $kategori === $slug ? 'bg-[#123B63] text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
-                        {{ $label }}
-                    </a>
-                @endforeach
-            </div>
-
             <!-- Tabel Daftar Tabel Dinamis (Format Katalog Tabel Dinamis BPS) -->
             <div class="bg-white rounded-xl border border-slate-200/80 shadow-xs overflow-hidden">
                 <div class="overflow-x-auto">
