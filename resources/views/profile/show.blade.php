@@ -22,7 +22,7 @@
     @endif
 
     {{-- Hero Profile Card --}}
-    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-bps-blue via-bps-dark to-indigo-900 text-white shadow-xl relative overflow-hidden">
+    <div style="background: linear-gradient(135deg, #0B2545 0%, #1D4F91 100%); color: #FFFFFF;" class="p-6 sm:p-8 rounded-2xl text-white shadow-sm relative overflow-hidden">
         <div class="absolute -right-10 -top-10 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="absolute -left-6 -bottom-10 w-40 h-40 bg-bps-light/20 rounded-full blur-2xl pointer-events-none"></div>
 
