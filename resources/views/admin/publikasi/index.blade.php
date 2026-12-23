@@ -79,10 +79,7 @@
     <!-- Tabs -->
     <div class="flex flex-wrap gap-2">
         <button type="button" @click="tab = 'publikasi'" :class="tab === 'publikasi' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition">
-            1. Daftar Publikasi ({{ $publikasis->count() }})
-        </button>
-        <button type="button" @click="tab = 'tabel'" :class="tab === 'tabel' ? 'bg-bps-blue text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'" class="px-4 py-2.5 rounded-2xl text-xs font-bold transition">
-            2. Daftar Tabel Dinamis ({{ $tabels->count() }})
+            Daftar Publikasi ({{ $publikasis->count() }})
         </button>
     </div>
 
