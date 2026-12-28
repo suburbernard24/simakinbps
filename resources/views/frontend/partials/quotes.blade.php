@@ -42,8 +42,14 @@
             </blockquote>
             <div class="mt-6 flex flex-col items-center">
                 <div class="w-12 h-12 rounded-full overflow-hidden border border-slate-200 bg-[#123B63] mb-2.5">
-                    @if(isset($fs['img_quote_avatar']) && !empty($fs['img_quote_avatar']))
-                        <img alt="{{ $fs['quote_nama'] ?? 'Kepala BPS Kabupaten Manggarai' }}" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover" src="{{ asset('storage/' . $fs['img_quote_avatar']) }}">
+                    @php
+                        $fallbackQuoteAvatar = !empty($fs['img_quote_avatar']) ? \App\Models\FrontendSetting::imageUrl($fs['img_quote_avatar'], '') : '';
+                        if ($fallbackQuoteAvatar === asset('')) {
+                            $fallbackQuoteAvatar = '';
+                        }
+                    @endphp
+                    @if(!empty($fs['img_quote_avatar']) && (file_exists(public_path(ltrim($fs['img_quote_avatar'], '/'))) || file_exists(public_path('storage/' . ltrim($fs['img_quote_avatar'], '/')))))
+                        <img alt="{{ $fs['quote_nama'] ?? 'Kepala BPS Kabupaten Manggarai' }}" width="48" height="48" loading="lazy" decoding="async" class="w-full h-full object-cover" src="{{ \App\Models\FrontendSetting::imageUrl($fs['img_quote_avatar'], 'images/logo_bps.png') }}">
                     @else
                         <div class="w-full h-full flex items-center justify-center text-white font-bold text-sm">
                             <i class="fa-solid fa-user-tie" aria-hidden="true"></i>
