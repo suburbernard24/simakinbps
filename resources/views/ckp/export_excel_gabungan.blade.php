@@ -64,7 +64,12 @@
    <Row><Cell ss:MergeAcross="4" ss:StyleID="Group"><Data ss:Type="String">JUMLAH</Data></Cell></Row>
    <Row/><Row/>
    <Row><Cell ss:Index="2"><Data ss:Type="String">Pegawai yang Dinilai</Data></Cell><Cell ss:Index="4"><Data ss:Type="String">Pejabat Penilai</Data></Cell></Row>
-   <Row/><Row/><Row/>
+   @if(!empty($verificationUrl))
+   <Row><Cell ss:Index="4"><Data ss:Type="String">[QR VERIFIKASI DIGITAL: {{ $verificationUrl }}]</Data></Cell></Row>
+   @else
+   <Row/>
+   @endif
+   <Row/><Row/>
    <Row><Cell ss:Index="2" ss:StyleID="Bold"><Data ss:Type="String">{{ $pegawai->name }}</Data></Cell><Cell ss:Index="4" ss:StyleID="Bold"><Data ss:Type="String">{{ $kepala->name ?? '-' }}</Data></Cell></Row>
    <Row><Cell ss:Index="2"><Data ss:Type="String">NIP: {{ $pegawai->nip ?? '-' }}</Data></Cell><Cell ss:Index="4"><Data ss:Type="String">NIP: {{ $kepala->nip ?? '-' }}</Data></Cell></Row>
   </Table>
@@ -134,7 +139,12 @@
    </Row>
    <Row/><Row/>
    <Row><Cell ss:Index="2"><Data ss:Type="String">Pegawai yang Dinilai</Data></Cell><Cell ss:Index="8"><Data ss:Type="String">Pejabat Penilai</Data></Cell></Row>
-   <Row/><Row/><Row/>
+   @if(!empty($verificationUrl))
+   <Row><Cell ss:Index="8"><Data ss:Type="String">[QR VERIFIKASI DIGITAL: {{ $verificationUrl }}]</Data></Cell></Row>
+   @else
+   <Row/>
+   @endif
+   <Row/><Row/>
    <Row><Cell ss:Index="2" ss:StyleID="Bold"><Data ss:Type="String">{{ $pegawai->name }}</Data></Cell><Cell ss:Index="8" ss:StyleID="Bold"><Data ss:Type="String">{{ $kepala->name ?? '-' }}</Data></Cell></Row>
    <Row><Cell ss:Index="2"><Data ss:Type="String">NIP: {{ $pegawai->nip ?? '-' }}</Data></Cell><Cell ss:Index="8"><Data ss:Type="String">NIP: {{ $kepala->nip ?? '-' }}</Data></Cell></Row>
   </Table>

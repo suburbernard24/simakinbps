@@ -917,8 +917,21 @@ class CkpController extends Controller
         $namaBulan = $this->getDaftarBulan()[$bulan] ?? $bulan;
         $filename = "CKP_T_dan_R_{$pegawai->username}_{$namaBulan}_{$tahun}.xls";
 
+        $approvalDoc = CkpApproval::where('user_id', $pegawai->id)
+            ->where('tahun', $tahun)
+            ->where('bulan', $bulan)
+            ->where('status', 'disetujui')
+            ->latest()
+            ->first();
+        $verificationUrl = $approvalDoc && $approvalDoc->verification_token
+            ? route('ckp.verify', $approvalDoc->verification_token)
+            : null;
+        $qrImageUrl = $verificationUrl
+            ? 'https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=' . urlencode($verificationUrl)
+            : null;
+
         return response()
-            ->view('ckp.export_excel_gabungan', compact('kinerja', 'pegawai', 'kepala', 'tahun', 'bulan', 'namaBulan'))
+            ->view('ckp.export_excel_gabungan', compact('kinerja', 'pegawai', 'kepala', 'tahun', 'bulan', 'namaBulan', 'approvalDoc', 'verificationUrl', 'qrImageUrl'))
             ->header('Content-Type', 'application/vnd.ms-excel; charset=utf-8')
             ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
     }

@@ -268,6 +268,18 @@
                                 <i class="fa-solid fa-check-double"></i> Approve
                             </button>
                         </form>
+                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                            @csrf
+                            <input type="hidden" name="user_id" :value="selectedPegawai?.pegawai?.id">
+                            <input type="hidden" name="jenis_dokumen" value="CKP-R">
+                            <input type="hidden" name="tahun" value="{{ $currentYear }}">
+                            <input type="hidden" name="bulan" value="{{ $currentMonth }}">
+                            <input type="hidden" name="action" value="unapprove">
+                            <button type="submit"
+                                    class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-rotate-left"></i> Unapprove
+                            </button>
+                        </form>
                         @endif
                     </div>
                 </div>
