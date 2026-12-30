@@ -353,41 +353,61 @@
 
     <!-- ==================== MODAL: ISI REALISASI ==================== -->
     <div x-show="modalEditRealisasi" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900">Lengkapi Realisasi Pekerjaan</h3>
-                    <p class="text-xs text-slate-500 mt-0.5" x-text="editData.nama"></p>
-                </div>
-                <button @click="modalEditRealisasi = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <h3 class="text-base font-bold text-slate-800">Entri Realisasi Monitoring</h3>
+                <button type="button" @click="modalEditRealisasi = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <form method="POST" :action="'/ckp/edit-realisasi/' + editData.id" class="space-y-4">
+            <form method="POST" :action="'/ckp/edit-realisasi/' + editData.id" enctype="multipart/form-data" class="space-y-3.5">
                 @csrf
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-extrabold uppercase text-slate-400">Target Kuantitas</span>
-                        <p class="text-base font-black text-slate-800" x-text="editData.target + ' ' + editData.satuan"></p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kegiatan</label>
+                    <input type="text" :value="editData.nama" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan Target</label>
+                        <input type="text" :value="editData.satuan" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Realisasi Kuantitas <span class="text-rose-500">*</span></label>
-                        <input type="number" step="any" min="0" name="realisasi_kuantitas" x-model="editData.realisasi" required class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Kuantitas</label>
+                        <input type="text" :value="editData.target" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan / Keterangan Realisasi</label>
-                    <textarea name="catatan_realisasi" rows="2" x-model="editData.keterangan" placeholder="Keterangan progres, kendala atau rincian hasil..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none"></textarea>
+                    <label class="block text-xs font-semibold text-rose-600 mb-1">Realisasi <span class="text-rose-600">*</span></label>
+                    <input type="number" step="any" min="0" name="realisasi_kuantitas" x-model="editData.realisasi" required class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Link Bukti Dukung (Opsional)</label>
-                    <input type="url" name="link_bukti" x-model="editData.link" placeholder="https://drive.google.com/..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                    <label class="block text-xs font-semibold text-rose-600 mb-1">Keterangan [Opsional]</label>
+                    <input type="text" name="catatan_realisasi" x-model="editData.keterangan" placeholder="Keterangan progres atau rincian hasil..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                    <button type="button" @click="modalEditRealisasi = false" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-bps-blue text-white text-xs font-bold shadow-sm">Simpan Realisasi</button>
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-rose-600">Upload File Bukti [Image/PDF/Rar max. 3 MB] <span class="text-rose-600">*</span></label>
+                    <template x-if="!editData.link">
+                        <p class="text-xs text-slate-500">Belum Ada Bukti yang Diupload</p>
+                    </template>
+                    <template x-if="editData.link">
+                        <p class="text-xs text-emerald-700 font-semibold">
+                            Bukti saat ini: <a :href="editData.link" target="_blank" class="underline text-bps-blue">Lihat File Bukti</a>
+                        </p>
+                    </template>
+                    <input type="file" name="file_bukti" accept=".jpg,.jpeg,.png,.webp,.pdf,.rar,.zip" :required="!editData.link"
+                           class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-slate-300 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                    <button type="button" @click="modalEditRealisasi = false" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+                        Simpan
+                    </button>
                 </div>
             </form>
         </div>

@@ -189,20 +189,30 @@ class CkpController extends Controller
             abort(403, 'Akses Ditolak: Anda hanya dapat mengisi realisasi pekerjaan milik Anda sendiri.');
         }
 
+        $hasExistingBukti = !empty($item->link_bukti);
+
         $request->validate([
             'realisasi_kuantitas' => 'required|numeric|min:0',
             'catatan_realisasi'   => 'nullable|string|max:1000',
-            'link_bukti'          => 'nullable|string|max:500',
+            'file_bukti'          => ($hasExistingBukti ? 'nullable' : 'required') . '|file|mimes:jpg,jpeg,png,webp,pdf,rar,zip|max:3072',
+        ], [
+            'file_bukti.required' => 'Upload File Bukti wajib diisi sebelum menyimpan realisasi.',
+            'file_bukti.mimes'    => 'Format file bukti harus berupa Image (JPG/PNG/WEBP), PDF, RAR, atau ZIP.',
+            'file_bukti.max'      => 'Ukuran file bukti maksimal 3 MB.',
         ]);
 
         $realisasi = (float) $request->input('realisasi_kuantitas');
         $target = (float) $item->target_kuantitas;
         $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
+        if ($request->hasFile('file_bukti')) {
+            $path = $request->file('file_bukti')->store('bukti_ckp', 'public');
+            $item->link_bukti = asset('storage/' . $path);
+        }
+
         $item->realisasi_kuantitas  = $realisasi;
         $item->persentase_kuantitas = $persentase;
         $item->catatan_realisasi    = $request->catatan_realisasi;
-        $item->link_bukti           = $request->link_bukti;
         $item->tanggal_realisasi    = Carbon::now()->toDateString();
         
         // Status otomatis berdasarkan realisasi vs target
