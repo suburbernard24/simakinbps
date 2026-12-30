@@ -15,20 +15,61 @@
         </a>
 
         <div class="flex items-center gap-2.5">
-            <!-- Cetak CKP-T untuk user ini -->
-            <a href="{{ route('ckp.t_cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id, 'preview' => Auth::user()->isKepala() ? 1 : null]) }}" target="_blank"
-               class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-xs transition flex items-center gap-2">
-                <i class="fa-solid fa-print text-amber-500"></i>
-                <span>Cetak CKP-T</span>
-            </a>
-
-            <!-- Cetak CKP-R untuk user ini -->
-            <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $currentMonth, 'user_id' => $user->id, 'preview' => Auth::user()->isKepala() ? 1 : null]) }}" target="_blank"
-               class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold border border-slate-200 shadow-xs transition flex items-center gap-2">
-                <i class="fa-solid fa-file-pdf text-rose-500"></i>
-                <span>Cetak CKP-R</span>
-            </a>
+            @if(Auth::user()->isKepala())
+                @php
+                    $pendingApproval = \App\Models\CkpApproval::where('user_id', $user->id)
+                        ->where('tahun', $currentYear)
+                        ->where('bulan', $currentMonth)
+                        ->where('status', 'menunggu_persetujuan')
+                        ->latest()
+                        ->first();
+                    $approvedDoc = \App\Models\CkpApproval::where('user_id', $user->id)
+                        ->where('tahun', $currentYear)
+                        ->where('bulan', $currentMonth)
+                        ->where('status', 'disetujui')
+                        ->latest()
+                        ->first();
+                @endphp
+                @if($pendingApproval)
+                    <form method="POST" action="{{ route('ckp.approval.approve', $pendingApproval->id) }}">
+                        @csrf
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Approve</span>
+                        </button>
+                    </form>
+                @elseif($approvedDoc)
+                    <span class="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Sudah Disetujui</span>
+                    </span>
+                @else
+                    <button type="button" disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed inline-flex items-center gap-2">
+                        <i class="fa-solid fa-check-double"></i>
+                        <span>Approve</span>
+                    </button>
+                @endif
+            @endif
         </div>
+    </div>
+
+    @php
+        $catatanPemberiList = collect($ckp ?? [])->merge($ckp_tambahan ?? [])->filter(fn($i) => !empty($i->keterangan));
+    @endphp
+    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
+        <p class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-note-sticky text-amber-600"></i>
+            <span>Catatan Pemberi Pekerjaan (Kepala BPS / Ketua Tim)</span>
+        </p>
+        @if($catatanPemberiList->count() > 0)
+            <ul class="text-xs text-amber-900/90 space-y-1 pl-4 list-disc">
+                @foreach($catatanPemberiList as $catItem)
+                    <li><strong>{{ $catItem->nama_kegiatan }}:</strong> {{ $catItem->keterangan }}</li>
+                @endforeach
+            </ul>
+        @else
+            <p class="text-xs text-amber-800/70 italic">Belum ada catatan dari pemberi pekerjaan untuk {{ $user->name }} pada periode ini.</p>
+        @endif
     </div>
 
     <!-- PEGAWAI PROFILE & FILTER CARD -->
