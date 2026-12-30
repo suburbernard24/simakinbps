@@ -206,8 +206,14 @@ class CkpController extends Controller
         $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
         if ($request->hasFile('file_bukti')) {
-            $path = $request->file('file_bukti')->store('bukti_ckp', 'public');
-            $item->link_bukti = asset('storage/' . $path);
+            $file = $request->file('file_bukti');
+            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+            $destPath = public_path('uploads/bukti_ckp');
+            if (!is_dir($destPath)) {
+                mkdir($destPath, 0755, true);
+            }
+            $file->move($destPath, $filename);
+            $item->link_bukti = asset('uploads/bukti_ckp/' . $filename);
         }
 
         $item->realisasi_kuantitas  = $realisasi;
