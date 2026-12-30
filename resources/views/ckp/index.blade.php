@@ -194,34 +194,36 @@
             $stR = $approvalRealisasi->status ?? 'belum_diajukan';
         @endphp
         <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-                <span class="text-xs font-bold text-slate-700">Dokumen CKP-T &amp; CKP-R:</span>
-                @if($stT === 'disetujui' && $stR === 'disetujui')
-                    <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-check"></i> Disetujui
-                    </span>
-                @elseif($stT === 'menunggu_persetujuan' || $stR === 'menunggu_persetujuan')
-                    <span class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
-                        Menunggu Persetujuan
-                    </span>
-                @elseif(($canApproveCkpT ?? false) || ($canApproveCkpR ?? false))
-                    <form method="POST" action="{{ route('ckp.approval.submit') }}">
-                        @csrf
-                        <input type="hidden" name="jenis_dokumen" value="{{ ($canApproveCkpR ?? false) ? 'CKP-R' : 'CKP-T' }}">
-                        <input type="hidden" name="tahun" value="{{ $currentYear }}">
-                        <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
-                        <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
+            <div class="flex flex-col items-start gap-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    @if($stT === 'disetujui' && $stR === 'disetujui')
+                        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> Disetujui
+                        </span>
+                    @elseif($stT === 'menunggu_persetujuan' || $stR === 'menunggu_persetujuan')
+                        <span class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
+                            Menunggu Persetujuan
+                        </span>
+                    @elseif(($canApproveCkpT ?? false) || ($canApproveCkpR ?? false))
+                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                            @csrf
+                            <input type="hidden" name="jenis_dokumen" value="{{ ($canApproveCkpR ?? false) ? 'CKP-R' : 'CKP-T' }}">
+                            <input type="hidden" name="tahun" value="{{ $currentYear }}">
+                            <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
+                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
+                                Kirim
+                            </button>
+                        </form>
+                    @else
+                        <button type="button" disabled title="{{ $ckpTReason ?? $ckpRReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
                             Kirim
                         </button>
-                    </form>
-                @else
-                    <button type="button" disabled title="{{ $ckpTReason ?? $ckpRReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
-                        Kirim
-                    </button>
-                    @if(!empty($ckpTReason))
-                        <span class="text-[11px] text-slate-500">{{ $ckpTReason }}</span>
+                        @if(!empty($ckpTReason))
+                            <span class="text-[11px] text-slate-500">{{ $ckpTReason }}</span>
+                        @endif
                     @endif
-                @endif
+                </div>
+                <p class="text-[11px] text-slate-500">Kirim CKP-T &amp; CKP-R untuk disetujui pimpinan</p>
             </div>
             <a href="{{ route('ckp.export_gabungan', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}"
                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs shrink-0">
