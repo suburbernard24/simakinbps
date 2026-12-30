@@ -257,7 +257,7 @@
                     <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Kegiatan CKP:</h4>
                     <div class="flex items-center gap-2" x-show="selectedPegawai?.pegawai?.id">
                         @if(Auth::user()->isKepala())
-                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                        <form method="POST" action="{{ route('ckp.approval.submit') }}" x-show="!selectedPegawai?.is_approved">
                             @csrf
                             <input type="hidden" name="user_id" :value="selectedPegawai?.pegawai?.id">
                             <input type="hidden" name="jenis_dokumen" value="CKP-R">
@@ -268,7 +268,7 @@
                                 <i class="fa-solid fa-check-double"></i> Approve
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                        <form method="POST" action="{{ route('ckp.approval.submit') }}" x-show="selectedPegawai?.is_approved">
                             @csrf
                             <input type="hidden" name="user_id" :value="selectedPegawai?.pegawai?.id">
                             <input type="hidden" name="jenis_dokumen" value="CKP-R">

@@ -619,6 +619,11 @@ class CkpController extends Controller
             $data = KinerjaService::hitungKinerjaPegawai($peg->id, $currentYear, $currentMonth);
             $data['tim_kerja'] = $peg->getTimKerjaLabelForYear($currentYear);
             $data['asal_penugasan'] = $data['tim_kerja'];
+            $data['is_approved'] = CkpApproval::where('user_id', $peg->id)
+                ->where('tahun', $currentYear)
+                ->where('bulan', $currentMonth)
+                ->where('status', 'disetujui')
+                ->exists();
             $rekapCkp[] = $data;
         }
 
