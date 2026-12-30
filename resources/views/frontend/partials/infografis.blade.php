@@ -29,9 +29,13 @@
                 @foreach($activeInfografis as $info)
                     <div class="info-card-item info-cat-{{ strtolower($info->kategori ?? 'sosial') }} bg-[#F4F7FA]/60 rounded-xl border border-slate-200/80 overflow-hidden hover:border-[#3686C8] transition-colors flex flex-col justify-between">
                         @if($info->image_url)
-                            <div class="h-56 relative overflow-hidden bg-[#123B63]">
-                                <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" width="400" height="224" loading="lazy" decoding="async" class="w-full h-full object-cover">
-                            </div>
+                            <button type="button" onclick="openInfografisZoom(@js($info->image_url), @js($info->judul))" class="h-80 sm:h-96 w-full relative overflow-hidden bg-slate-50 p-2 cursor-zoom-in group block text-left">
+                                <img src="{{ $info->image_url }}" alt="{{ $info->judul }}" width="480" height="384" loading="lazy" decoding="async" class="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.02]">
+                                <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#123B63]/85 text-white text-[10px] font-semibold inline-flex items-center gap-1 shadow-sm">
+                                    <i class="fa-solid fa-magnifying-glass-plus text-[10px]" aria-hidden="true"></i>
+                                    <span>Perbesar</span>
+                                </span>
+                            </button>
                         @else
                             <div class="p-6 flex-1 flex flex-col justify-between bg-white">
                                 <div>
@@ -231,4 +235,41 @@
         </div>
     </div>
 </section>
+
+<!-- Lightbox Zoom Infografis -->
+<div id="infografis-zoom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs p-4 flex items-center justify-center" onclick="if (event.target === this) closeInfografisZoom()">
+    <div class="relative max-w-4xl w-full bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
+            <h3 id="infografis-zoom-title" class="text-sm font-bold text-[#123B63] truncate"></h3>
+            <button type="button" onclick="closeInfografisZoom()" aria-label="Tutup" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0">
+                <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="p-3 sm:p-4 bg-slate-50 overflow-auto flex items-center justify-center">
+            <img id="infografis-zoom-img" src="" alt="" class="max-w-full max-h-[78vh] w-auto h-auto object-contain rounded-lg">
+        </div>
+    </div>
+</div>
+
+<script>
+function openInfografisZoom(src, title) {
+    const modal = document.getElementById('infografis-zoom-modal');
+    const img = document.getElementById('infografis-zoom-img');
+    const titleEl = document.getElementById('infografis-zoom-title');
+    if (!modal || !img) return;
+    img.src = src;
+    img.alt = title || 'Infografis';
+    if (titleEl) titleEl.textContent = title || 'Infografis';
+    modal.classList.remove('hidden');
+}
+
+function closeInfografisZoom() {
+    const modal = document.getElementById('infografis-zoom-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeInfografisZoom();
+});
+</script>
 <!-- END: InfografisSection -->
