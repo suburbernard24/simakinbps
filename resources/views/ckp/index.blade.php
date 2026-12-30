@@ -168,6 +168,7 @@
                                     realisasi: '{{ $item->realisasi_kuantitas }}',
                                     satuan: '{{ $item->satuan }}',
                                     keterangan: '{{ addslashes($item->catatan_realisasi ?? '') }}',
+                                    catatan_pemberi: '{{ addslashes($item->keterangan ?? '') }}',
                                     link: '{{ addslashes($item->link_bukti ?? '') }}'
                                 }; modalEditRealisasi = true"
                                 class="px-3 py-1.5 rounded-xl bg-bps-faint text-bps-blue font-bold text-xs hover:bg-bps-blue hover:text-white transition">
@@ -395,6 +396,11 @@
                 <div>
                     <label class="block text-xs font-semibold text-rose-600 mb-1">Keterangan [Opsional]</label>
                     <input type="text" name="catatan_realisasi" x-model="editData.keterangan" placeholder="Keterangan progres atau rincian hasil..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-bps-blue outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan dari Pemberi Pekerjaan</label>
+                    <input type="text" :value="editData.catatan_pemberi || '-'" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
                 </div>
 
                 <div class="space-y-1.5">
