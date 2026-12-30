@@ -141,28 +141,6 @@
                        class="mt-3 text-xs text-slate-500 file:mr-4 file:py-2.5 file:px-5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
             </div>
 
-            <!-- Opsi Penomoran Dokumen Luar -->
-            <div class="bg-white p-4 rounded-xl border border-indigo-100 space-y-3">
-                <label class="block text-xs font-bold text-slate-700">Opsi Penomoran Dokumen:</label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label @click="penomoranMode = 'otomatis'" class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition text-xs font-medium"
-                           :class="penomoranMode === 'otomatis' ? 'border-bps-blue bg-blue-50/50 text-bps-blue font-bold ring-1 ring-bps-blue' : 'border-slate-200 text-slate-600'">
-                        <input type="radio" name="penomoran_mode" value="otomatis" x-model="penomoranMode" class="text-bps-blue">
-                        <span>Generate Nomor Resmi Otomatis dari Sistem</span>
-                    </label>
-                    <label @click="penomoranMode = 'manual'" class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer transition text-xs font-medium"
-                           :class="penomoranMode === 'manual' ? 'border-bps-blue bg-blue-50/50 text-bps-blue font-bold ring-1 ring-bps-blue' : 'border-slate-200 text-slate-600'">
-                        <input type="radio" name="penomoran_mode" value="manual" x-model="penomoranMode" class="text-bps-blue">
-                        <span>Input Nomor Surat Manual (Sudah Ada Nomor)</span>
-                    </label>
-                </div>
-                <div x-show="penomoranMode === 'manual'" x-transition class="pt-2">
-                    <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nomor Surat dari Luar</label>
-                    <input type="text" name="nomor_surat_manual" value="{{ old('nomor_surat_manual') }}"
-                           placeholder="Contoh: B-012/53131/VS.330/2026 atau nomor naskah eksternal"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue">
-                </div>
-            </div>
         </div>
 
         <!-- Form Section: Data Pokok Surat -->
@@ -186,6 +164,15 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat <span class="text-red-500">*</span></label>
                     <input type="date" name="tanggal_surat" required value="{{ old('tanggal_surat', date('Y-m-d')) }}"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
+                </div>
+
+                <!-- Nomor Surat Manual -->
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat (Diisi Manual)</label>
+                    <input type="text" name="nomor_surat_manual" value="{{ old('nomor_surat_manual') }}"
+                           placeholder="Contoh: B-012/53100/VS.330/2026"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
+                    <p class="text-[11px] text-slate-400 mt-1">Nomor surat tidak dibuat otomatis oleh sistem; silakan ketik nomor surat secara manual.</p>
                 </div>
 
                 <!-- Unit Kerja / Tim Pengusul (Diambil dari Tim BPS) -->

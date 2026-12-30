@@ -71,6 +71,13 @@
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
                 </div>
 
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Surat (Diisi Manual)</label>
+                    <input type="text" name="nomor_surat_manual" value="{{ old('nomor_surat_manual', $surat->nomor_surat) }}"
+                           placeholder="Contoh: B-012/53100/VS.330/2026"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
+                </div>
+
                 <!-- Unit Kerja / Tim Pengusul (Diambil dari Tim BPS) -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Unit Kerja / Tim Pengusul</label>

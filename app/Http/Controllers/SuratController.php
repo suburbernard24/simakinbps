@@ -216,8 +216,8 @@ class SuratController extends Controller
                 $namaFileAsli = $uploadedDoc->getClientOriginalName();
             }
 
-            $nomorManual = ($sumberSurat === 'luar' && $request->filled('nomor_surat_manual')) 
-                ? trim($request->nomor_surat_manual) 
+            $nomorManual = $request->filled('nomor_surat_manual')
+                ? trim($request->nomor_surat_manual)
                 : null;
 
             $surat = Surat::create([
@@ -299,20 +299,13 @@ class SuratController extends Controller
                 }
             }
 
-            // Log Riwayat Status & Penerbitan Nomor Langsung jika selesai
+            // Log Riwayat Status tanpa generate nomor otomatis (nomor diisi manual)
             if ($status === 'selesai') {
-                if (empty($surat->nomor_surat)) {
-                    $nomorSurat = SuratService::generateNomorSurat($surat);
-                    $surat->refresh(); // refresh agar nomor_surat terbaru terbaca
-                } else {
-                    $nomorSurat = $surat->nomor_surat;
-                }
-                SuratService::logStatus(
-                    $surat,
-                    'selesai',
-                    Auth::id(),
-                    "Surat langsung diterbitkan dengan nomor resmi: {$nomorSurat}"
-                );
+                $nomorSurat = $surat->nomor_surat;
+                $logKet = $nomorSurat
+                    ? "Surat langsung diterbitkan dengan nomor: {$nomorSurat}"
+                    : 'Surat langsung diterbitkan (tanpa nomor surat).';
+                SuratService::logStatus($surat, 'selesai', Auth::id(), $logKet);
             } else {
                 SuratService::logStatus(
                     $surat,
@@ -325,7 +318,7 @@ class SuratController extends Controller
             DB::commit();
 
             $msg = ($status === 'selesai')
-                ? "Surat berhasil diterbitkan dengan nomor resmi: {$surat->nomor_surat}!"
+                ? ($surat->nomor_surat ? "Surat berhasil diterbitkan dengan nomor: {$surat->nomor_surat}!" : 'Surat berhasil diterbitkan!')
                 : 'Draft surat berhasil disimpan.';
 
             return redirect()->route('surat.show', $surat->id)->with('success', $msg);
@@ -440,9 +433,9 @@ class SuratController extends Controller
                 $updateData['sumber_surat'] = $request->sumber_surat;
             }
 
-            if ($request->filled('nomor_surat_manual')) {
-                $updateData['nomor_surat'] = trim($request->nomor_surat_manual);
-            }
+            $updateData['nomor_surat'] = $request->filled('nomor_surat_manual')
+                ? trim($request->nomor_surat_manual)
+                : null;
 
             if ($request->hasFile('file_dokumen_surat')) {
                 $uploadedDoc = $request->file('file_dokumen_surat');
@@ -501,21 +494,16 @@ class SuratController extends Controller
                 }
             }
 
-            // Log status & generate nomor jika terbit
+            // Log status tanpa generate nomor otomatis (nomor diisi manual)
             if ($status === 'selesai') {
-                if (!$surat->nomor_surat) {
-                    $nomorSurat = SuratService::generateNomorSurat($surat);
-                    $surat->refresh(); // refresh agar nomor_surat terbaru terbaca
-                } else {
-                    $nomorSurat = $surat->nomor_surat;
-                }
-                SuratService::logStatus(
-                    $surat,
-                    'selesai',
-                    Auth::id(),
-                    "Surat berhasil diterbitkan langsung dengan nomor resmi: {$nomorSurat}"
-                );
-                $msg = "Surat berhasil diterbitkan dengan nomor resmi: {$nomorSurat}!";
+                $nomorSurat = $surat->nomor_surat;
+                $logKet = $nomorSurat
+                    ? "Surat berhasil diterbitkan dengan nomor: {$nomorSurat}"
+                    : 'Surat berhasil diterbitkan (tanpa nomor surat).';
+                SuratService::logStatus($surat, 'selesai', Auth::id(), $logKet);
+                $msg = $nomorSurat
+                    ? "Surat berhasil diterbitkan dengan nomor: {$nomorSurat}!"
+                    : 'Surat berhasil diterbitkan!';
             } else {
                 SuratService::logStatus(
                     $surat,
@@ -554,17 +542,18 @@ class SuratController extends Controller
                 'status' => 'selesai',
             ]);
 
-            if (empty($surat->nomor_surat)) {
-                $nomorSurat = SuratService::generateNomorSurat($surat);
-                $surat->refresh(); // refresh agar nomor_surat terbaru terbaca
-            } else {
-                $nomorSurat = $surat->nomor_surat;
-            }
-            SuratService::logStatus($surat, 'selesai', Auth::id(), "Surat berhasil diterbitkan langsung dengan nomor resmi: {$nomorSurat}");
+            $nomorSurat = $surat->nomor_surat;
+            $logKet = $nomorSurat
+                ? "Surat berhasil diterbitkan dengan nomor: {$nomorSurat}"
+                : 'Surat berhasil diterbitkan (tanpa nomor surat).';
+            SuratService::logStatus($surat, 'selesai', Auth::id(), $logKet);
 
             DB::commit();
 
-            return redirect()->route('surat.show', $surat->id)->with('success', "Surat berhasil diterbitkan dengan nomor resmi: {$nomorSurat}!");
+            $msg = $nomorSurat
+                ? "Surat berhasil diterbitkan dengan nomor: {$nomorSurat}!"
+                : 'Surat berhasil diterbitkan!';
+            return redirect()->route('surat.show', $surat->id)->with('success', $msg);
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -603,13 +592,7 @@ class SuratController extends Controller
             'nomorSuratRecord',
         ])->findOrFail($id);
 
-        // Pastikan nomor surat selalu ada saat halaman cetak dibuka
-        if (empty($surat->nomor_surat)) {
-            SuratService::generateNomorSurat($surat);
-            $surat->refresh();
-        }
-
-        // Sinkronisasi nomor surat resmi ke berkas Word (.docx) jika naskah dibuat di luar sistem
+        // Sinkronisasi nomor surat ke berkas Word (.docx) jika naskah dibuat di luar sistem dan nomor sudah diisi
         if ($surat->isDibuatDiLuar() && $surat->file_surat) {
             SuratService::syncDocxNomorSurat($surat);
         }
@@ -839,13 +822,11 @@ class SuratController extends Controller
                 ]);
 
                 if ($statusTarget === 'selesai') {
-                    if (empty($surat->nomor_surat)) {
-                        $nomorSurat = SuratService::generateNomorSurat($surat);
-                        $surat->refresh();
-                    } else {
-                        $nomorSurat = $surat->nomor_surat;
-                    }
-                    SuratService::logStatus($surat, 'selesai', $user->id, "Surat berhasil diimpor dari Excel dengan nomor resmi: {$nomorSurat}");
+                    $nomorSurat = $surat->nomor_surat;
+                    $logKet = $nomorSurat
+                        ? "Surat berhasil diimpor dari Excel dengan nomor: {$nomorSurat}"
+                        : 'Surat berhasil diimpor dari Excel (tanpa nomor surat).';
+                    SuratService::logStatus($surat, 'selesai', $user->id, $logKet);
                 } else {
                     SuratService::logStatus($surat, 'draft', $user->id, 'Draft surat diimpor dari file Excel.');
                 }
