@@ -124,7 +124,7 @@
                         <th class="py-3.5 px-4 text-center">Kuantitas</th>
                         <th class="py-3.5 px-4 text-center">Kualitas</th>
                         <th class="py-3.5 px-4 text-center">Nilai CKP</th>
-                        <th class="py-3.5 px-4 text-center">Estimasi Jam</th>
+                        <th class="py-3.5 px-4 text-center">File Bukti</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -149,7 +149,17 @@
                             <td class="py-3.5 px-4 text-center font-black text-slate-800">
                                 {{ $item->kualitas > 0 ? $item->nilai_ckp : '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-semibold text-slate-700">{{ $item->estimasi_waktu }} Jam</td>
+                            <td class="py-3.5 px-4 text-center">
+                                @if(!empty($item->link_bukti))
+                                    <a href="{{ $item->link_bukti }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-bps-blue hover:bg-blue-100 text-[11px] font-bold transition">
+                                        <i class="fa-solid fa-file-arrow-down text-[10px]"></i>
+                                        <span>Lihat Bukti</span>
+                                    </a>
+                                @else
+                                    <span class="text-[11px] text-slate-400 italic">Belum ada</span>
+                                @endif
+                            </td>
                             <td class="py-3.5 px-4 text-center">
                                 <button type="button" @click="editData = {
                                     id: '{{ $item->id }}',
@@ -285,7 +295,7 @@
                         <th class="py-3.5 px-4 text-center">Kuantitas</th>
                         <th class="py-3.5 px-4 text-center">Kualitas</th>
                         <th class="py-3.5 px-4 text-center">Nilai CKP</th>
-                        <th class="py-3.5 px-4 text-center">Estimasi Jam</th>
+                        <th class="py-3.5 px-4 text-center">File Bukti</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
