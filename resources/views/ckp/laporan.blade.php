@@ -272,21 +272,21 @@
                     </div>
                 </div>
 
-                <!-- Card Kecil Catatan Pemberi Pekerjaan -->
+                <!-- Card Kecil Catatan Penilai -->
                 <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
                     <p class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
                         <i class="fa-solid fa-note-sticky text-amber-600"></i>
-                        <span>Catatan Pemberi Pekerjaan (Kepala BPS / Ketua Tim)</span>
+                        <span>Catatan Penilai (Kepala BPS / Ketua Tim)</span>
                     </p>
-                    <template x-if="(selectedPegawai?.items || []).some(i => i.keterangan)">
+                    <template x-if="(selectedPegawai?.items || []).some(i => i.catatan_penilai)">
                         <ul class="text-xs text-amber-900/90 space-y-0.5 pl-4 list-disc">
-                            <template x-for="item in (selectedPegawai?.items || []).filter(i => i.keterangan)" :key="item.id">
-                                <li><strong x-text="item.nama_kegiatan + ': '"></strong><span x-text="item.keterangan"></span></li>
+                            <template x-for="item in (selectedPegawai?.items || []).filter(i => i.catatan_penilai)" :key="item.id">
+                                <li><strong x-text="item.nama_kegiatan + ': '"></strong><span x-text="item.catatan_penilai"></span></li>
                             </template>
                         </ul>
                     </template>
-                    <template x-if="!(selectedPegawai?.items || []).some(i => i.keterangan)">
-                        <p class="text-[11px] text-amber-800/70 italic">Belum ada catatan dari pemberi pekerjaan untuk pegawai ini.</p>
+                    <template x-if="!(selectedPegawai?.items || []).some(i => i.catatan_penilai)">
+                        <p class="text-[11px] text-amber-800/70 italic">Belum ada catatan penilaian untuk pegawai ini.</p>
                     </template>
                 </div>
 

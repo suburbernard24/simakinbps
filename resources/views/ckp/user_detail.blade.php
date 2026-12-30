@@ -54,21 +54,21 @@
     </div>
 
     @php
-        $catatanPemberiList = collect($ckp ?? [])->merge($ckp_tambahan ?? [])->filter(fn($i) => !empty($i->keterangan));
+        $catatanPemberiList = collect($ckp ?? [])->merge($ckp_tambahan ?? [])->filter(fn($i) => !empty($i->catatan_penilai));
     @endphp
     <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
         <p class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
             <i class="fa-solid fa-note-sticky text-amber-600"></i>
-            <span>Catatan Pemberi Pekerjaan (Kepala BPS / Ketua Tim)</span>
+            <span>Catatan Penilai (Kepala BPS / Ketua Tim)</span>
         </p>
         @if($catatanPemberiList->count() > 0)
             <ul class="text-xs text-amber-900/90 space-y-1 pl-4 list-disc">
                 @foreach($catatanPemberiList as $catItem)
-                    <li><strong>{{ $catItem->nama_kegiatan }}:</strong> {{ $catItem->keterangan }}</li>
+                    <li><strong>{{ $catItem->nama_kegiatan }}:</strong> {{ $catItem->catatan_penilai }}</li>
                 @endforeach
             </ul>
         @else
-            <p class="text-xs text-amber-800/70 italic">Belum ada catatan dari pemberi pekerjaan untuk {{ $user->name }} pada periode ini.</p>
+            <p class="text-xs text-amber-800/70 italic">Belum ada catatan penilaian untuk {{ $user->name }} pada periode ini.</p>
         @endif
     </div>
 
