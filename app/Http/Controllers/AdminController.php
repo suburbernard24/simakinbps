@@ -2392,6 +2392,36 @@ class AdminController extends Controller
     }
 
     // ── INFOGRAFIS CRUD ───────────────────────────────────────────────────────
+    private function storePublicUpload(\Illuminate\Http\UploadedFile $file, string $folder, string $prefix, ?string $oldPath = null): string
+    {
+        $this->deletePublicUpload($oldPath);
+
+        $uploadDir = public_path('uploads/' . $folder);
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'png');
+        $filename = $prefix . '_' . time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $ext;
+        $file->move($uploadDir, $filename);
+
+        return 'uploads/' . $folder . '/' . $filename;
+    }
+
+    private function deletePublicUpload(?string $path): void
+    {
+        $clean = ltrim(trim((string) ($path ?? '')), '/');
+        if ($clean === '') {
+            return;
+        }
+
+        if (file_exists(public_path($clean))) {
+            @unlink(public_path($clean));
+        } elseif (Storage::disk('public')->exists($clean)) {
+            Storage::disk('public')->delete($clean);
+        }
+    }
+
     public function infografisStore(Request $request)
     {
         $request->validate([
@@ -2408,7 +2438,7 @@ class AdminController extends Controller
 
         $imagePath = null;
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('infografis', 'public');
+            $imagePath = $this->storePublicUpload($request->file('image'), 'infografis', 'info');
         }
 
         $dataPoints = [];
@@ -2462,10 +2492,7 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            if ($info->image_path && Storage::disk('public')->exists($info->image_path)) {
-                Storage::disk('public')->delete($info->image_path);
-            }
-            $info->image_path = $request->file('image')->store('infografis', 'public');
+            $info->image_path = $this->storePublicUpload($request->file('image'), 'infografis', 'info', $info->image_path);
         }
 
         $dataPoints = [];
@@ -2503,9 +2530,7 @@ class AdminController extends Controller
     public function infografisDestroy($id)
     {
         $info = FrontendInfografis::findOrFail($id);
-        if ($info->image_path && Storage::disk('public')->exists($info->image_path)) {
-            Storage::disk('public')->delete($info->image_path);
-        }
+        $this->deletePublicUpload($info->image_path);
         $judul = $info->judul;
         $info->delete();
 
@@ -2526,7 +2551,7 @@ class AdminController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('quotes', 'public');
+            $fotoPath = $this->storePublicUpload($request->file('foto'), 'quotes', 'quote');
         }
 
         FrontendQuote::create([
@@ -2555,10 +2580,7 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            if ($q->foto && Storage::disk('public')->exists($q->foto)) {
-                Storage::disk('public')->delete($q->foto);
-            }
-            $q->foto = $request->file('foto')->store('quotes', 'public');
+            $q->foto = $this->storePublicUpload($request->file('foto'), 'quotes', 'quote', $q->foto);
         }
 
         $q->update([
@@ -2577,9 +2599,7 @@ class AdminController extends Controller
     public function quoteDestroy($id)
     {
         $q = FrontendQuote::findOrFail($id);
-        if ($q->foto && Storage::disk('public')->exists($q->foto)) {
-            Storage::disk('public')->delete($q->foto);
-        }
+        $this->deletePublicUpload($q->foto);
         $nama = $q->nama;
         $q->delete();
 

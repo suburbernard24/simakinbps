@@ -21,11 +21,30 @@ class FrontendQuote extends Model
         'is_active' => 'boolean',
     ];
 
-    public function getFotoUrlAttribute(): string
+    public function getFotoUrlAttribute(): ?string
     {
-        if ($this->foto) {
-            return asset('storage/' . $this->foto);
+        $path = trim((string) ($this->foto ?? ''));
+        if ($path === '') {
+            return null;
         }
-        return 'https://lh3.googleusercontent.com/aida-public/AB6AXuAjXZA9MLptXHc4LghoJ0kijRke5AbNhNWkkCx1xTrmprh9StVUt9Q6xOhnsMWvUhNjiGK5UxXHLEzMnmMNm6BQlVWJMmdQAhyYP_Fvo03iCpoUgxxlDCiGxWpMuQOG98pXOD1nugLcPIzPemY1fQGA_K-0F0BbNO3UKS83gx_AfzVDR8tbvD5wZTd3hEtfzEOycA4oWrh3rTW5vJRAm1IQtTnDkXZTFFIxOfNJrlLf8ikRWaLhNCqN';
+        $path = ltrim($path, '/');
+
+        if (file_exists(public_path($path))) {
+            return asset($path);
+        }
+
+        if (file_exists(public_path('uploads/' . $path))) {
+            return asset('uploads/' . $path);
+        }
+
+        if (file_exists(public_path('storage/' . $path))) {
+            return asset('storage/' . $path);
+        }
+
+        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            return asset('storage/' . $path);
+        }
+
+        return null;
     }
 }
