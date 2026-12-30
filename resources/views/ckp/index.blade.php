@@ -216,12 +216,12 @@
                             <input type="hidden" name="tahun" value="{{ $currentYear }}">
                             <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
                             <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
-                                Approve
+                                Kirim
                             </button>
                         </form>
                     @else
                         <button type="button" disabled title="{{ $ckpTReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
-                            Approve
+                            Kirim
                         </button>
                         @if(!empty($ckpTReason))
                             <span class="text-[11px] text-slate-500">{{ $ckpTReason }}</span>
@@ -250,12 +250,12 @@
                             <input type="hidden" name="tahun" value="{{ $currentYear }}">
                             <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
                             <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
-                                Approve
+                                Kirim
                             </button>
                         </form>
                     @else
                         <button type="button" disabled title="{{ $ckpRReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
-                            Approve
+                            Kirim
                         </button>
                         @if(!empty($ckpRReason))
                             <span class="text-[11px] text-slate-500">{{ $ckpRReason }}</span>
@@ -263,6 +263,11 @@
                     @endif
                 </div>
             </div>
+            <a href="{{ route('ckp.export_gabungan', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs shrink-0">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Download Excel (CKP-T &amp; CKP-R)</span>
+            </a>
         </div>
     </div>
 

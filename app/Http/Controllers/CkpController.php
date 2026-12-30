@@ -906,6 +906,23 @@ class CkpController extends Controller
         ));
     }
 
+    public function exportGabunganExcel(Request $request)
+    {
+        $tahun = (int) $request->input('tahun', Carbon::now()->year);
+        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        $pegawai = Auth::user();
+
+        $kinerja = KinerjaService::hitungKinerjaPegawai($pegawai->id, $tahun, $bulan);
+        $kepala = User::getKepala() ?? $pegawai;
+        $namaBulan = $this->getDaftarBulan()[$bulan] ?? $bulan;
+        $filename = "CKP_T_dan_R_{$pegawai->username}_{$namaBulan}_{$tahun}.xls";
+
+        return response()
+            ->view('ckp.export_excel_gabungan', compact('kinerja', 'pegawai', 'kepala', 'tahun', 'bulan', 'namaBulan'))
+            ->header('Content-Type', 'application/vnd.ms-excel; charset=utf-8')
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+    }
+
     public function show($id, Request $request)
     {
         return $this->ckp_user_detail($id, $request);
