@@ -189,20 +189,36 @@ class CkpController extends Controller
             abort(403, 'Akses Ditolak: Anda hanya dapat mengisi realisasi pekerjaan milik Anda sendiri.');
         }
 
+        $hasExistingBukti = !empty($item->link_bukti);
+
         $request->validate([
             'realisasi_kuantitas' => 'required|numeric|min:0',
             'catatan_realisasi'   => 'nullable|string|max:1000',
-            'link_bukti'          => 'nullable|string|max:500',
+            'file_bukti'          => ($hasExistingBukti ? 'nullable' : 'required') . '|file|mimes:jpg,jpeg,png,webp,pdf,rar,zip|max:3072',
+        ], [
+            'file_bukti.required' => 'Upload File Bukti wajib diisi sebelum menyimpan realisasi.',
+            'file_bukti.mimes'    => 'Format file bukti harus berupa Image (JPG/PNG/WEBP), PDF, RAR, atau ZIP.',
+            'file_bukti.max'      => 'Ukuran file bukti maksimal 3 MB.',
         ]);
 
         $realisasi = (float) $request->input('realisasi_kuantitas');
         $target = (float) $item->target_kuantitas;
         $persentase = AlokasiPekerjaan::hitungPersentaseKuantitas($realisasi, $target);
 
+        if ($request->hasFile('file_bukti')) {
+            $file = $request->file('file_bukti');
+            $filename = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', $file->getClientOriginalName());
+            $destPath = public_path('uploads/bukti_ckp');
+            if (!is_dir($destPath)) {
+                mkdir($destPath, 0755, true);
+            }
+            $file->move($destPath, $filename);
+            $item->link_bukti = asset('uploads/bukti_ckp/' . $filename);
+        }
+
         $item->realisasi_kuantitas  = $realisasi;
         $item->persentase_kuantitas = $persentase;
         $item->catatan_realisasi    = $request->catatan_realisasi;
-        $item->link_bukti           = $request->link_bukti;
         $item->tanggal_realisasi    = Carbon::now()->toDateString();
         
         // Status otomatis berdasarkan realisasi vs target
@@ -603,6 +619,11 @@ class CkpController extends Controller
             $data = KinerjaService::hitungKinerjaPegawai($peg->id, $currentYear, $currentMonth);
             $data['tim_kerja'] = $peg->getTimKerjaLabelForYear($currentYear);
             $data['asal_penugasan'] = $data['tim_kerja'];
+            $data['is_approved'] = CkpApproval::where('user_id', $peg->id)
+                ->where('tahun', $currentYear)
+                ->where('bulan', $currentMonth)
+                ->where('status', 'disetujui')
+                ->exists();
             $rekapCkp[] = $data;
         }
 
@@ -888,6 +909,36 @@ class CkpController extends Controller
             'daftarTahun',
             'daftarBulan'
         ));
+    }
+
+    public function exportGabunganExcel(Request $request)
+    {
+        $tahun = (int) $request->input('tahun', Carbon::now()->year);
+        $bulan = (int) $request->input('bulan', Carbon::now()->month);
+        $pegawai = Auth::user();
+
+        $kinerja = KinerjaService::hitungKinerjaPegawai($pegawai->id, $tahun, $bulan);
+        $kepala = User::getKepala() ?? $pegawai;
+        $namaBulan = $this->getDaftarBulan()[$bulan] ?? $bulan;
+        $filename = "CKP_T_dan_R_{$pegawai->username}_{$namaBulan}_{$tahun}.xls";
+
+        $approvalDoc = CkpApproval::where('user_id', $pegawai->id)
+            ->where('tahun', $tahun)
+            ->where('bulan', $bulan)
+            ->where('status', 'disetujui')
+            ->latest()
+            ->first();
+        $verificationUrl = $approvalDoc && $approvalDoc->verification_token
+            ? route('ckp.verify', $approvalDoc->verification_token)
+            : null;
+        $qrImageUrl = $verificationUrl
+            ? 'https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=' . urlencode($verificationUrl)
+            : null;
+
+        return response()
+            ->view('ckp.export_excel_gabungan', compact('kinerja', 'pegawai', 'kepala', 'tahun', 'bulan', 'namaBulan', 'approvalDoc', 'verificationUrl', 'qrImageUrl'))
+            ->header('Content-Type', 'application/vnd.ms-excel; charset=utf-8')
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
     }
 
     public function show($id, Request $request)

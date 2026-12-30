@@ -27,7 +27,32 @@ class CkpApprovalController extends Controller
             'jenis_dokumen' => 'required|in:CKP-T,CKP-R',
             'tahun'         => 'required|integer|min:2020|max:2100',
             'bulan'         => 'required|integer|min:1|max:12',
+            'user_id'       => 'nullable|integer|exists:users,id',
+            'action'        => 'nullable|string',
         ]);
+
+        // Jika Kepala BPS menekan Approve / Unapprove dari Rekapan CKP
+        if ($user->isKepala() && !empty($validated['user_id'])) {
+            $targetUser = User::findOrFail($validated['user_id']);
+            $tahun = (int) $validated['tahun'];
+            $bulan = (int) $validated['bulan'];
+
+            if (($validated['action'] ?? '') === 'unapprove') {
+                CkpApproval::where('user_id', $targetUser->id)
+                    ->where('tahun', $tahun)
+                    ->where('bulan', $bulan)
+                    ->update(['status' => 'perlu_perbaikan']);
+
+                return redirect()->back()->with('success', "Persetujuan CKP {$targetUser->name} berhasil dibatalkan (Unapprove).");
+            }
+
+            foreach ([CkpApproval::JENIS_CKP_T, CkpApproval::JENIS_CKP_R] as $jenis) {
+                $doc = CkpApprovalService::submit($targetUser, $jenis, $tahun, $bulan, $targetUser);
+                CkpApprovalService::approve($doc, $user);
+            }
+
+            return redirect()->back()->with('success', "CKP-T & CKP-R milik {$targetUser->name} berhasil disetujui.");
+        }
 
         CkpApprovalService::submit(
             $user,

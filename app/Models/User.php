@@ -289,9 +289,14 @@ class User extends Authenticatable
             return false;
         }
 
+        // 1. User pemberi pekerjaan berhak menilai penerima pekerjaan (kecuali dirinya sendiri)
+        if ((int) $task->created_by === (int) $this->id && (int) $assignedUser->id !== (int) $this->id) {
+            return true;
+        }
+
         // Kepala BPS berwenang menilai:
         // - Pekerjaan Tambahan seluruh pegawai
-        // - Pekerjaan Utama milik Ketua Tim
+        // - Pekerjaan Utama milik seluruh Ketua Tim
         if ($this->isKepala()) {
             if ($task->jenis_pekerjaan === 'tambahan') {
                 return true;

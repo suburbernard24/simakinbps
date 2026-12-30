@@ -264,6 +264,7 @@ Route::middleware('auth')->group(function () {
         // CKP Saya
         Route::get('/', [CkpController::class, 'index'])->name('index');
         Route::post('/edit-realisasi/{id}', [CkpController::class, 'ckp_edit'])->name('edit_realisasi');
+        Route::get('/export-excel-gabungan', [CkpController::class, 'exportGabunganExcel'])->name('export_gabungan');
 
         // Pekerjaan Tambahan
         Route::get('/tambah-tambahan', [CkpController::class, 'ckp_tambah'])->name('tambah');

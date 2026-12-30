@@ -124,7 +124,7 @@
                         <th class="py-3.5 px-4 text-center">Kuantitas</th>
                         <th class="py-3.5 px-4 text-center">Kualitas</th>
                         <th class="py-3.5 px-4 text-center">Nilai CKP</th>
-                        <th class="py-3.5 px-4 text-center">Estimasi Jam</th>
+                        <th class="py-3.5 px-4 text-center">File Bukti</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -149,7 +149,17 @@
                             <td class="py-3.5 px-4 text-center font-black text-slate-800">
                                 {{ $item->kualitas > 0 ? $item->nilai_ckp : '-' }}
                             </td>
-                            <td class="py-3.5 px-4 text-center font-semibold text-slate-700">{{ $item->estimasi_waktu }} Jam</td>
+                            <td class="py-3.5 px-4 text-center">
+                                @if(!empty($item->link_bukti))
+                                    <a href="{{ $item->link_bukti }}" target="_blank" rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-bps-blue hover:bg-blue-100 text-[11px] font-bold transition">
+                                        <i class="fa-solid fa-file-arrow-down text-[10px]"></i>
+                                        <span>Lihat Bukti</span>
+                                    </a>
+                                @else
+                                    <span class="text-[11px] text-slate-400 italic">Belum ada</span>
+                                @endif
+                            </td>
                             <td class="py-3.5 px-4 text-center">
                                 <button type="button" @click="editData = {
                                     id: '{{ $item->id }}',
@@ -158,6 +168,7 @@
                                     realisasi: '{{ $item->realisasi_kuantitas }}',
                                     satuan: '{{ $item->satuan }}',
                                     keterangan: '{{ addslashes($item->catatan_realisasi ?? '') }}',
+                                    catatan_pemberi: '{{ addslashes($item->keterangan ?? '') }}',
                                     link: '{{ addslashes($item->link_bukti ?? '') }}'
                                 }; modalEditRealisasi = true"
                                 class="px-3 py-1.5 rounded-xl bg-bps-faint text-bps-blue font-bold text-xs hover:bg-bps-blue hover:text-white transition">
@@ -183,75 +194,42 @@
             $stR = $approvalRealisasi->status ?? 'belum_diajukan';
         @endphp
         <div class="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-4">
-                <!-- CKP-T -->
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-slate-700">Dokumen CKP-T:</span>
-                    @if($stT === 'disetujui')
+            <div class="flex flex-col items-start gap-1">
+                <div class="flex flex-wrap items-center gap-3">
+                    @if($stT === 'disetujui' && $stR === 'disetujui')
                         <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
                             <i class="fa-solid fa-circle-check"></i> Disetujui
                         </span>
-                        <a href="{{ route('ckp.t.cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                            Cetak CKP-T
-                        </a>
-                    @elseif($stT === 'menunggu_persetujuan')
+                    @elseif($stT === 'menunggu_persetujuan' || $stR === 'menunggu_persetujuan')
                         <span class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
                             Menunggu Persetujuan
                         </span>
-                    @elseif($canApproveCkpT ?? false)
+                    @elseif(($canApproveCkpT ?? false) || ($canApproveCkpR ?? false))
                         <form method="POST" action="{{ route('ckp.approval.submit') }}">
                             @csrf
-                            <input type="hidden" name="jenis_dokumen" value="CKP-T">
+                            <input type="hidden" name="jenis_dokumen" value="{{ ($canApproveCkpR ?? false) ? 'CKP-R' : 'CKP-T' }}">
                             <input type="hidden" name="tahun" value="{{ $currentYear }}">
                             <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
                             <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
-                                Approve
+                                Kirim
                             </button>
                         </form>
                     @else
-                        <button type="button" disabled title="{{ $ckpTReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
-                            Approve
+                        <button type="button" disabled title="{{ $ckpTReason ?? $ckpRReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
+                            Kirim
                         </button>
                         @if(!empty($ckpTReason))
                             <span class="text-[11px] text-slate-500">{{ $ckpTReason }}</span>
                         @endif
                     @endif
                 </div>
-
-                <!-- CKP-R -->
-                <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold text-slate-700">Dokumen CKP-R:</span>
-                    @if($stR === 'disetujui')
-                        <span class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold inline-flex items-center gap-1.5">
-                            <i class="fa-solid fa-circle-check"></i> Disetujui
-                        </span>
-                        <a href="{{ route('ckp.cetak', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}" target="_blank" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                            Cetak CKP-R
-                        </a>
-                    @elseif($stR === 'menunggu_persetujuan')
-                        <span class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
-                            Menunggu Persetujuan
-                        </span>
-                    @elseif($canApproveCkpR ?? false)
-                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
-                            @csrf
-                            <input type="hidden" name="jenis_dokumen" value="CKP-R">
-                            <input type="hidden" name="tahun" value="{{ $currentYear }}">
-                            <input type="hidden" name="bulan" value="{{ $cetakBulan }}">
-                            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#1D4F91] hover:bg-[#163F75] text-white text-xs font-bold transition cursor-pointer">
-                                Approve
-                            </button>
-                        </form>
-                    @else
-                        <button type="button" disabled title="{{ $ckpRReason ?? 'Belum memenuhi syarat' }}" class="px-4 py-1.5 rounded-lg bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
-                            Approve
-                        </button>
-                        @if(!empty($ckpRReason))
-                            <span class="text-[11px] text-slate-500">{{ $ckpRReason }}</span>
-                        @endif
-                    @endif
-                </div>
+                <p class="text-[11px] text-slate-500">Kirim CKP-T &amp; CKP-R untuk disetujui pimpinan</p>
             </div>
+            <a href="{{ route('ckp.export_gabungan', ['tahun' => $currentYear, 'bulan' => $cetakBulan]) }}"
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs shrink-0">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>Download Excel (CKP-T &amp; CKP-R)</span>
+            </a>
         </div>
     </div>
 
@@ -285,7 +263,7 @@
                         <th class="py-3.5 px-4 text-center">Kuantitas</th>
                         <th class="py-3.5 px-4 text-center">Kualitas</th>
                         <th class="py-3.5 px-4 text-center">Nilai CKP</th>
-                        <th class="py-3.5 px-4 text-center">Estimasi Jam</th>
+                        <th class="py-3.5 px-4 text-center">File Bukti</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -353,41 +331,66 @@
 
     <!-- ==================== MODAL: ISI REALISASI ==================== -->
     <div x-show="modalEditRealisasi" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-5">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                <div>
-                    <h3 class="text-base font-extrabold text-slate-900">Lengkapi Realisasi Pekerjaan</h3>
-                    <p class="text-xs text-slate-500 mt-0.5" x-text="editData.nama"></p>
-                </div>
-                <button @click="modalEditRealisasi = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <h3 class="text-base font-bold text-slate-800">Entri Realisasi Monitoring</h3>
+                <button type="button" @click="modalEditRealisasi = false" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
 
-            <form method="POST" :action="'/ckp/edit-realisasi/' + editData.id" class="space-y-4">
+            <form method="POST" :action="'/ckp/edit-realisasi/' + editData.id" enctype="multipart/form-data" class="space-y-3.5">
                 @csrf
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
-                        <span class="text-[10px] font-extrabold uppercase text-slate-400">Target Kuantitas</span>
-                        <p class="text-base font-black text-slate-800" x-text="editData.target + ' ' + editData.satuan"></p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kegiatan</label>
+                    <input type="text" :value="editData.nama" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Satuan Target</label>
+                        <input type="text" :value="editData.satuan" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Realisasi Kuantitas <span class="text-rose-500">*</span></label>
-                        <input type="number" step="any" min="0" name="realisasi_kuantitas" x-model="editData.realisasi" required class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Target Kuantitas</label>
+                        <input type="text" :value="editData.target" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Catatan / Keterangan Realisasi</label>
-                    <textarea name="catatan_realisasi" rows="2" x-model="editData.keterangan" placeholder="Keterangan progres, kendala atau rincian hasil..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none"></textarea>
+                    <label class="block text-xs font-semibold text-rose-600 mb-1">Realisasi <span class="text-rose-600">*</span></label>
+                    <input type="number" step="any" min="0" name="realisasi_kuantitas" x-model="editData.realisasi" required class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Link Bukti Dukung (Opsional)</label>
-                    <input type="url" name="link_bukti" x-model="editData.link" placeholder="https://drive.google.com/..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-bps-blue outline-none">
+                    <label class="block text-xs font-semibold text-rose-600 mb-1">Keterangan [Opsional]</label>
+                    <input type="text" name="catatan_realisasi" x-model="editData.keterangan" placeholder="Keterangan progres atau rincian hasil..." class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-bps-blue outline-none">
                 </div>
 
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
-                    <button type="button" @click="modalEditRealisasi = false" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-bps-blue text-white text-xs font-bold shadow-sm">Simpan Realisasi</button>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan dari Pemberi Pekerjaan</label>
+                    <input type="text" :value="editData.catatan_pemberi || '-'" readonly class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-700 cursor-not-allowed">
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-semibold text-rose-600">Upload File Bukti [Image/PDF/Rar max. 3 MB] <span class="text-rose-600">*</span></label>
+                    <template x-if="!editData.link">
+                        <p class="text-xs text-slate-500">Belum Ada Bukti yang Diupload</p>
+                    </template>
+                    <template x-if="editData.link">
+                        <p class="text-xs text-emerald-700 font-semibold">
+                            Bukti saat ini: <a :href="editData.link" target="_blank" class="underline text-bps-blue">Lihat File Bukti</a>
+                        </p>
+                    </template>
+                    <input type="file" name="file_bukti" accept=".jpg,.jpeg,.png,.webp,.pdf,.rar,.zip" :required="!editData.link"
+                           class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border file:border-slate-300 file:text-xs file:font-semibold file:bg-slate-50 file:text-slate-700 hover:file:bg-slate-100">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                    <button type="button" @click="modalEditRealisasi = false" class="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+                        Simpan
+                    </button>
                 </div>
             </form>
         </div>

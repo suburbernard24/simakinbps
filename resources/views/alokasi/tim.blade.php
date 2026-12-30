@@ -32,7 +32,7 @@
         @if(Auth::user()->isKetuaTim() || Auth::user()->isKepala())
         <button type="button" @click="pilihMetodeModal = true"
                 class="px-5 py-2.5 bg-bps-blue hover:bg-bps-dark text-white text-xs font-bold rounded-xl shadow-md shadow-bps-blue/30 transition-all duration-200 hover:-translate-y-0.5 flex items-center gap-2 shrink-0 cursor-pointer">
-            <i class="fa-solid fa-plus"></i> Tambah Alokasi Pekerjaan
+            <i class="fa-solid fa-plus"></i> Tambah Alokasi Pekerjaan Utama
         </button>
         @endif
     </div>
