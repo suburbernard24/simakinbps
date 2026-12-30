@@ -256,16 +256,38 @@
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rincian Kegiatan CKP:</h4>
                     <div class="flex items-center gap-2" x-show="selectedPegawai?.pegawai?.id">
-                        <a :href="'{{ route('ckp.export_excel') }}?tahun={{ $currentYear }}&bulan={{ $currentMonth }}&pegawai_id=' + selectedPegawai?.pegawai?.id"
-                           class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-excel"></i> Excel
-                        </a>
-                        <a :href="'{{ route('ckp.export_pdf') }}?tahun={{ $currentYear }}&bulan={{ $currentMonth }}&pegawai_id=' + selectedPegawai?.pegawai?.id"
-                           target="_blank"
-                           class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-pdf"></i> PDF
-                        </a>
+                        @if(Auth::user()->isKepala())
+                        <form method="POST" action="{{ route('ckp.approval.submit') }}">
+                            @csrf
+                            <input type="hidden" name="user_id" :value="selectedPegawai?.pegawai?.id">
+                            <input type="hidden" name="jenis_dokumen" value="CKP-R">
+                            <input type="hidden" name="tahun" value="{{ $currentYear }}">
+                            <input type="hidden" name="bulan" value="{{ $currentMonth }}">
+                            <button type="submit"
+                                    class="px-3.5 py-1.5 rounded-xl bg-[#1D4F91] hover:bg-[#163F75] text-white text-[11px] font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-check-double"></i> Approve
+                            </button>
+                        </form>
+                        @endif
                     </div>
+                </div>
+
+                <!-- Card Kecil Catatan Pemberi Pekerjaan -->
+                <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+                    <p class="text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-note-sticky text-amber-600"></i>
+                        <span>Catatan Pemberi Pekerjaan (Kepala BPS / Ketua Tim)</span>
+                    </p>
+                    <template x-if="(selectedPegawai?.items || []).some(i => i.keterangan)">
+                        <ul class="text-xs text-amber-900/90 space-y-0.5 pl-4 list-disc">
+                            <template x-for="item in (selectedPegawai?.items || []).filter(i => i.keterangan)" :key="item.id">
+                                <li><strong x-text="item.nama_kegiatan + ': '"></strong><span x-text="item.keterangan"></span></li>
+                            </template>
+                        </ul>
+                    </template>
+                    <template x-if="!(selectedPegawai?.items || []).some(i => i.keterangan)">
+                        <p class="text-[11px] text-amber-800/70 italic">Belum ada catatan dari pemberi pekerjaan untuk pegawai ini.</p>
+                    </template>
                 </div>
 
                 <div class="overflow-x-auto border border-slate-100 rounded-2xl">
