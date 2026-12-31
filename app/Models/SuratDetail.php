@@ -13,6 +13,7 @@ class SuratDetail extends Model
     protected $fillable = [
         'surat_id',
         'jenis_st',
+        'sppd_data',
         'tanggal_kegiatan',
         'tanggal_selesai',
         'tempat_kegiatan',
@@ -31,9 +32,17 @@ class SuratDetail extends Model
 
     public static function ensureSppdColumn(): void
     {
-        if (!\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'jenis_st')) {
+        if (
+            !\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'jenis_st') ||
+            !\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'sppd_data')
+        ) {
             \Illuminate\Support\Facades\Schema::table('surat_details', function (\Illuminate\Database\Schema\Blueprint $table) {
-                $table->string('jenis_st', 30)->nullable()->after('surat_id');
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'jenis_st')) {
+                    $table->string('jenis_st', 30)->nullable()->after('surat_id');
+                }
+                if (!\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'sppd_data')) {
+                    $table->text('sppd_data')->nullable()->after('jenis_st');
+                }
             });
         }
     }
@@ -41,6 +50,7 @@ class SuratDetail extends Model
     protected function casts(): array
     {
         return [
+            'sppd_data'        => 'array',
             'tanggal_kegiatan' => 'date',
             'tanggal_selesai'  => 'date',
             'tanggal_sk'       => 'date',

@@ -243,10 +243,22 @@ class SuratController extends Controller
                 'kode_satker'      => '53131',
             ]);
 
+            $sppdData = (strtoupper($jenisSurat->kode) === 'ST' && ($request->jenis_st ?: 'dengan_sppd') === 'dengan_sppd')
+                ? [
+                    'ppk_nama'         => trim((string) $request->input('sppd_ppk_nama', 'Devi Daria')) ?: 'Devi Daria',
+                    'ppk_nip'          => trim((string) $request->input('sppd_ppk_nip', '199304232019032001')) ?: '199304232019032001',
+                    'tingkat_biaya'    => trim((string) $request->input('sppd_tingkat_biaya', 'C')) ?: 'C',
+                    'alat_angkutan'    => trim((string) $request->input('sppd_alat_angkutan', 'Kendaraan Umum')) ?: 'Kendaraan Umum',
+                    'tempat_berangkat' => trim((string) $request->input('sppd_tempat_berangkat', 'Ruteng')) ?: 'Ruteng',
+                    'akun'             => trim((string) $request->input('sppd_akun', '')) ?: null,
+                ]
+                : null;
+
             // Simpan Surat Detail
             SuratDetail::create([
                 'surat_id'         => $surat->id,
                 'jenis_st'         => strtoupper($jenisSurat->kode) === 'ST' ? ($request->jenis_st ?: 'dengan_sppd') : null,
+                'sppd_data'        => $sppdData,
                 'tanggal_kegiatan' => $request->tanggal_kegiatan,
                 'tanggal_selesai'  => $request->tanggal_selesai,
                 'tempat_kegiatan'  => $request->tempat_kegiatan,
@@ -456,8 +468,22 @@ class SuratController extends Controller
 
             // Update Detail
             if ($surat->detail) {
+                $isStUpdate = strtoupper($surat->jenisSurat?->kode ?? '') === 'ST';
+                $jenisStVal = $isStUpdate ? ($request->jenis_st ?: ($surat->detail->jenis_st ?: 'dengan_sppd')) : null;
+                $sppdDataUpdate = ($isStUpdate && $jenisStVal === 'dengan_sppd')
+                    ? [
+                        'ppk_nama'         => trim((string) $request->input('sppd_ppk_nama', 'Devi Daria')) ?: 'Devi Daria',
+                        'ppk_nip'          => trim((string) $request->input('sppd_ppk_nip', '199304232019032001')) ?: '199304232019032001',
+                        'tingkat_biaya'    => trim((string) $request->input('sppd_tingkat_biaya', 'C')) ?: 'C',
+                        'alat_angkutan'    => trim((string) $request->input('sppd_alat_angkutan', 'Kendaraan Umum')) ?: 'Kendaraan Umum',
+                        'tempat_berangkat' => trim((string) $request->input('sppd_tempat_berangkat', 'Ruteng')) ?: 'Ruteng',
+                        'akun'             => trim((string) $request->input('sppd_akun', '')) ?: null,
+                    ]
+                    : null;
+
                 $surat->detail->update([
-                    'jenis_st'         => strtoupper($surat->jenisSurat?->kode ?? '') === 'ST' ? ($request->jenis_st ?: ($surat->detail->jenis_st ?: 'dengan_sppd')) : null,
+                    'jenis_st'         => $jenisStVal,
+                    'sppd_data'        => $sppdDataUpdate,
                     'tanggal_kegiatan' => $request->tanggal_kegiatan,
                     'tanggal_selesai'  => $request->tanggal_selesai,
                     'tempat_kegiatan'  => $request->tempat_kegiatan,

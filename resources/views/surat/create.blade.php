@@ -210,23 +210,56 @@
         </div>
 
         <!-- FORM KHUSUS: JENIS SURAT TUGAS (DENGAN SPPD / TANPA SPPD) -->
-        <div x-show="jenisKode === 'ST'" x-transition class="glass-panel p-5 rounded-2xl border border-blue-200/80 bg-blue-50/30 space-y-3">
-            <label class="block text-xs font-bold text-slate-800">Jenis Surat Tugas <span class="text-red-500">*</span></label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
-                    <input type="radio" name="jenis_st" value="dengan_sppd" {{ old('jenis_st', 'dengan_sppd') === 'dengan_sppd' ? 'checked' : '' }} class="text-bps-blue focus:ring-bps-blue">
+        <div x-show="jenisKode === 'ST'" x-data="{ jenisSt: '{{ old('jenis_st', 'dengan_sppd') }}' }" x-transition class="glass-panel p-5 rounded-2xl border border-blue-200/80 bg-blue-50/30 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-800 mb-2">Jenis Surat Tugas <span class="text-red-500">*</span></label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label @click="jenisSt = 'dengan_sppd'" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
+                        <input type="radio" name="jenis_st" value="dengan_sppd" x-model="jenisSt" class="text-bps-blue focus:ring-bps-blue">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Dengan SPPD</div>
+                            <div class="text-[11px] text-slate-500">Surat Tugas disertai Surat Perintah Perjalanan Dinas (SPPD).</div>
+                        </div>
+                    </label>
+                    <label @click="jenisSt = 'tanpa_sppd'" class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
+                        <input type="radio" name="jenis_st" value="tanpa_sppd" x-model="jenisSt" class="text-bps-blue focus:ring-bps-blue">
+                        <div>
+                            <div class="text-xs font-bold text-slate-800">Tanpa SPPD</div>
+                            <div class="text-[11px] text-slate-500">Surat Tugas tanpa penerbitan SPPD (penugasan dalam kantor/lokal).</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Isian Tambahan SPPD -->
+            <div x-show="jenisSt === 'dengan_sppd'" x-transition class="bg-white p-4 rounded-xl border border-blue-100 space-y-3">
+                <div class="text-xs font-bold text-bps-blue">Isian Surat Perjalanan Dinas (SPD)</div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <div>
-                        <div class="text-xs font-bold text-slate-800">Dengan SPPD</div>
-                        <div class="text-[11px] text-slate-500">Surat Tugas disertai Surat Perintah Perjalanan Dinas (SPPD).</div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Pejabat Pembuat Komitmen (PPK)</label>
+                        <input type="text" name="sppd_ppk_nama" value="{{ old('sppd_ppk_nama', 'Devi Daria') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
                     </div>
-                </label>
-                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
-                    <input type="radio" name="jenis_st" value="tanpa_sppd" {{ old('jenis_st') === 'tanpa_sppd' ? 'checked' : '' }} class="text-bps-blue focus:ring-bps-blue">
                     <div>
-                        <div class="text-xs font-bold text-slate-800">Tanpa SPPD</div>
-                        <div class="text-[11px] text-slate-500">Surat Tugas tanpa penerbitan SPPD (penugasan dalam kantor/lokal).</div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">NIP PPK</label>
+                        <input type="text" name="sppd_ppk_nip" value="{{ old('sppd_ppk_nip', '199304232019032001') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono">
                     </div>
-                </label>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Tingkat Biaya Perjalanan Dinas</label>
+                        <input type="text" name="sppd_tingkat_biaya" value="{{ old('sppd_tingkat_biaya', 'C') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Alat Angkutan</label>
+                        <input type="text" name="sppd_alat_angkutan" value="{{ old('sppd_alat_angkutan', 'Kendaraan Umum') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Tempat Keberangkatan</label>
+                        <input type="text" name="sppd_tempat_berangkat" value="{{ old('sppd_tempat_berangkat', 'Ruteng') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Akun Pembebanan Anggaran</label>
+                        <input type="text" name="sppd_akun" value="{{ old('sppd_akun', '054.01.GG.2903.BMA.007.052.A.524111') }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-mono">
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -302,19 +302,30 @@
             <div class="content docx-content">
                 {!! $renderedContent !!}
             </div>
-        @elseif($jenisKode === 'ST' && $surat->detail?->jenis_st === 'tanpa_sppd')
+        @elseif($jenisKode === 'ST')
             @php
+                $isDenganSppd = (($surat->detail?->jenis_st ?: 'dengan_sppd') === 'dengan_sppd');
                 $pegawaiUtama = $surat->pegawais->first()?->pegawai;
                 $menimbangB = trim((string) ($surat->detail?->dasar_penetapan ?: $surat->perihal));
                 $mengingat5 = trim((string) ($surat->detail?->nomor_sk ?: 'Keputusan Kepala BPS Kabupaten Manggarai tentang Pelaksanaan Kegiatan Statistik Tahun ' . date('Y')));
-                $tglMulai = $surat->detail?->tanggal_kegiatan ? \Carbon\Carbon::parse($surat->detail->tanggal_kegiatan)->translatedFormat('d F Y') : null;
-                $tglSelesai = $surat->detail?->tanggal_selesai ? \Carbon\Carbon::parse($surat->detail->tanggal_selesai)->translatedFormat('d F Y') : null;
-                $rentangTgl = $tglMulai ? ($tglSelesai && $tglSelesai !== $tglMulai ? "{$tglMulai} s.d. {$tglSelesai}" : $tglMulai) : '';
+                $tglMulaiObj = $surat->detail?->tanggal_kegiatan ? \Carbon\Carbon::parse($surat->detail->tanggal_kegiatan) : null;
+                $tglSelesaiObj = $surat->detail?->tanggal_selesai ? \Carbon\Carbon::parse($surat->detail->tanggal_selesai) : null;
+                $tglMulai = $tglMulaiObj ? $tglMulaiObj->translatedFormat('d F Y') : '-';
+                $tglSelesai = $tglSelesaiObj ? $tglSelesaiObj->translatedFormat('d F Y') : $tglMulai;
+                $lamaHari = ($tglMulaiObj && $tglSelesaiObj) ? max(1, $tglMulaiObj->diffInDays($tglSelesaiObj) + 1) : 1;
+                $rentangTgl = $tglMulaiObj ? ($tglSelesaiObj && $tglSelesai !== $tglMulai ? "{$tglMulai} s.d. {$tglSelesai}" : $tglMulai) : '';
                 $tempatTugas = $surat->detail?->tempat_kegiatan ? " di {$surat->detail->tempat_kegiatan}" : '';
-                $untukText = trim(($surat->detail?->uraian_kegiatan ?: $surat->perihal) . $tempatTugas . ($rentangTgl ? " tanggal {$rentangTgl}" : ''));
+                $untukText = trim(($surat->detail?->uraian_kegiatan ?: $surat->perihal) . $tempatTugas . ($rentangTgl ? " pada tanggal {$rentangTgl}" : ''));
                 $daftarNamaPegawai = $surat->pegawais->isNotEmpty()
-                    ? $surat->pegawais->map(fn($sp) => $sp->pegawai?->name)->filter()->implode(', ')
+                    ? $surat->pegawais->map(fn($sp) => $sp->pegawai?->name)->filter()->implode('; ')
                     : ($surat->pemohon?->name ?? '-');
+                $sppd = $surat->detail?->sppd_data ?? [];
+                $ppkNama = $sppd['ppk_nama'] ?? 'Devi Daria';
+                $ppkNip = $sppd['ppk_nip'] ?? '199304232019032001';
+                $tingkatBiaya = $sppd['tingkat_biaya'] ?? 'C';
+                $alatAngkutan = $sppd['alat_angkutan'] ?? 'Kendaraan Umum';
+                $tempatBerangkat = $sppd['tempat_berangkat'] ?? 'Ruteng';
+                $akunAnggaran = $sppd['akun'] ?? ($surat->detail?->keterangan ?: '054.01.GG.2903.BMA.007.052.A.524111');
             @endphp
 
             <!-- HALAMAN 1: SURAT PERINTAH / SURAT TUGAS (TANPA SPPD) -->
@@ -407,7 +418,243 @@
                 @endif
             </div>
 
-            <!-- HALAMAN 2: DAFTAR KUNJUNGAN -->
+            @if($isDenganSppd)
+                <!-- HALAMAN 2: SURAT PERJALANAN DINAS (SPD) -->
+                <div style="page-break-before: always; padding-top: 4px; font-size: 10pt;">
+                    <table class="kop-table" style="margin-bottom: 6px;">
+                        <tr>
+                            <td class="kop-logo"><img src="{{ asset('images/logo_bps.png') }}" alt="Logo BPS"></td>
+                            <td class="kop-text">
+                                <h2>BADAN PUSAT STATISTIK</h2>
+                                <h3>KABUPATEN MANGGARAI</h3>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 8px;">
+                        <tr>
+                            <td style="width: 55%;"></td>
+                            <td style="width: 90px;">Lembar ke</td>
+                            <td style="width: 12px;">:</td>
+                            <td>1 (satu)</td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>Kode No</td>
+                            <td>:</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td></td>
+                            <td>Nomor</td>
+                            <td>:</td>
+                            <td>{{ $nomorDisplay }}</td>
+                        </tr>
+                    </table>
+
+                    <div style="text-align: center; font-weight: bold; text-decoration: underline; font-size: 11pt; margin-bottom: 10px;">
+                        SURAT PERJALANAN DINAS (SPD)
+                    </div>
+
+                    <table style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; width: 26px; text-align: center;">1.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; width: 44%;">Pejabat Pembuat Komitmen</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px;" colspan="2">{{ $ppkNama }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center;">2.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px;">Nama/NIP Pegawai yang melaksanakan perjalanan dinas</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px;" colspan="2">{{ $pegawaiUtama?->name ?? $daftarNamaPegawai }} / {{ $pegawaiUtama?->nip ?? '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">3.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">
+                                a. Pangkat dan Golongan<br>
+                                b. Jabatan/Instansi<br>
+                                c. Tingkat Biaya Perjalanan Dinas
+                            </td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">
+                                {{ $pegawaiUtama?->golongan ?: '-' }}<br>
+                                {{ $pegawaiUtama?->jabatan ?: '-' }} / BPS Kabupaten Manggarai<br>
+                                {{ $tingkatBiaya }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">4.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">Maksud Perjalanan Dinas</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">{{ $surat->detail?->uraian_kegiatan ?: $surat->perihal }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center;">5.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px;">Alat angkutan yang dipergunakan</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px;" colspan="2">{{ $alatAngkutan }}</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">6.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">
+                                a. Tempat keberangkatan<br>
+                                b. Tempat Tujuan
+                            </td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">
+                                a. {{ $tempatBerangkat }}<br>
+                                b. {{ $surat->detail?->tempat_kegiatan ?: '-' }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">7.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">
+                                a. Lama perjalanan dinas<br>
+                                b. Tanggal keberangkatan<br>
+                                c. Tanggal harus kembali/tiba ditempat baru *)
+                            </td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">
+                                a. {{ $lamaHari }} hari<br>
+                                b. {{ $tglMulai }}<br>
+                                c. {{ $tglSelesai }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">8.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">
+                                Pengikut: &nbsp; Nama<br>1.<br>2.<br>3.
+                            </td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top; width: 22%;">Tanggal Lahir</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">Keterangan</td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">9.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">
+                                Pembebanan Anggaran<br><br>
+                                a. Instansi<br><br>
+                                b. Akun
+                            </td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">
+                                <br><br>
+                                a. Badan Pusat Statistik Kabupaten Manggarai<br><br>
+                                b. {{ $akunAnggaran }}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 4px 6px; text-align: center; vertical-align: top;">10.</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;">Keterangan lain-lain</td>
+                            <td style="border: 1px solid #000; padding: 4px 6px; vertical-align: top;" colspan="2">
+                                Surat Tugas No: {{ $nomorDisplay }}, Tanggal {{ $tanggalFormatted }}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 9.5pt;">
+                        <tr>
+                            <td style="width: 52%; vertical-align: top;">*) coret yang tidak perlu</td>
+                            <td style="width: 48%; vertical-align: top;">
+                                <div>Dikeluarkan di : {{ $tempatBerangkat }}</div>
+                                <div>Tanggal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : {{ $tanggalFormatted }}</div>
+                                <div style="margin-top: 4px;">Pejabat Pembuat Komitmen,</div>
+                                @if($isSrikandi)
+                                    <div style="height: 55px; display: flex; align-items: center;">
+                                        <span style="font-family: monospace; font-size: 10pt; color: #1e293b;">${ttd_ppk}</span>
+                                    </div>
+                                @else
+                                    <div style="height: 55px;"></div>
+                                @endif
+                                <div style="font-weight: bold;">{{ $ppkNama }}</div>
+                                <div>NIP. {{ $ppkNip }}</div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="margin-top: 16px; text-align: center; font-size: 8.5pt; color: #334155; line-height: 1.35;">
+                        <div>Jalan Bougenville Kel. Pau Kec. Langke Rembong - Ruteng 86516</div>
+                        <div>Telp./Fax. (0385) 2420098</div>
+                        <div>Homepage: http://www.manggaraikab.bps.go.id, E-mail: bps5313@bps.go.id</div>
+                        @if($isSrikandi)
+                            <div style="margin-top: 4px;">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- HALAMAN 3: LEMBAR BELAKANG SPD -->
+                <div style="page-break-before: always; padding-top: 6px; font-size: 9.5pt;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="border: 1px solid #000; width: 50%; padding: 8px; vertical-align: top;"></td>
+                            <td style="border: 1px solid #000; width: 50%; padding: 8px; vertical-align: top;">
+                                <div>I. Berangkat dari &nbsp;&nbsp; :</div>
+                                <div>&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)</div>
+                                <div>&nbsp;&nbsp;&nbsp;Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div>&nbsp;&nbsp;&nbsp;Pada Tanggal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div style="text-align: center; margin-top: 14px;">Kepala Badan Pusat Statistik<br>Kabupaten Manggarai</div>
+                                <div style="height: 55px;"></div>
+                                <div style="text-align: center; font-weight: bold;">{{ $kepala?->name ?? 'Yosef Danu' }}</div>
+                                <div style="text-align: center;">NIP. {{ $kepala?->nip ?? '197009181993121001' }}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top; height: 120px;">
+                                <div>II. &nbsp; Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pada Tanggal &nbsp; :</div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top; height: 120px;">
+                                <div>Berangkat dari &nbsp; :</div>
+                                <div style="margin-top: 6px;">Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div style="margin-top: 6px;">Pada Tanggal &nbsp;&nbsp;&nbsp; :</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top; height: 120px;">
+                                <div>III. &nbsp;Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pada Tanggal &nbsp; :</div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top; height: 120px;">
+                                <div>Berangkat dari &nbsp; :</div>
+                                <div style="margin-top: 6px;">Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div style="margin-top: 6px;">Pada Tanggal &nbsp;&nbsp;&nbsp; :</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top;">
+                                <div>IV. &nbsp;Tiba di &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; :</div>
+                                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Tempat Kedudukan)</div>
+                                <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Pada Tanggal &nbsp; :</div>
+                                <div style="text-align: center; margin-top: 10px;">Pejabat Pembuat Komitmen</div>
+                                <div style="height: 55px;"></div>
+                                <div style="text-align: center; font-weight: bold;">{{ $ppkNama }}</div>
+                                <div style="text-align: center;">NIP. {{ $ppkNip }}</div>
+                            </td>
+                            <td style="border: 1px solid #000; padding: 8px; vertical-align: top; text-align: justify;">
+                                <div>Telah diperiksa dengan keterangan bahwa perjalanan tersebut atas perintahnya dan semata-mata untuk kepentingan jabatan dalam waktu yang sesingkat-singkatnya.</div>
+                                <div style="text-align: center; margin-top: 10px;">Pejabat Pembuat Komitmen</div>
+                                <div style="height: 55px;"></div>
+                                <div style="text-align: center; font-weight: bold;">{{ $ppkNama }}</div>
+                                <div style="text-align: center;">NIP. {{ $ppkNip }}</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="border: 1px solid #000; padding: 6px 8px;">V. &nbsp;&nbsp;&nbsp; Catatan lain-lain</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" style="border: 1px solid #000; padding: 6px 8px; text-align: justify;">
+                                <div>VI. &nbsp;&nbsp; PERHATIAN :</div>
+                                <div style="padding-left: 26px; margin-top: 2px;">
+                                    PPK yang menerbitkan SPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat/tiba, serta bendahara pengeluaran bertanggung jawab berdasarkan peraturan-peraturan Keuangan Negara apabila negara menderita rugi akibat kesalahan, kelalaian, dan kealpaannya.
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div style="margin-top: 18px; text-align: center; font-size: 8.5pt; color: #334155; line-height: 1.35;">
+                        <div>Jalan Bougenville Kel. Pau Kec. Langke Rembong - Ruteng 86516</div>
+                        <div>Telp./Fax. (0385) 2420098</div>
+                        <div>Homepage: http://www.manggaraikab.bps.go.id, E-mail: bps5313@bps.go.id</div>
+                        @if($isSrikandi)
+                            <div style="margin-top: 4px;">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            <!-- HALAMAN TERAKHIR: DAFTAR KUNJUNGAN -->
             <div style="page-break-before: always; padding-top: 6px;">
                 <table class="kop-table" style="margin-bottom: 12px;">
                     <tr>
