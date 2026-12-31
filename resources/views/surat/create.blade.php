@@ -216,10 +216,8 @@
                 <!-- Kode Klasifikasi Arsip -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kode Klasifikasi Arsip</label>
-                    <input type="text" name="kode_klasifikasi" value="{{ old('kode_klasifikasi', 'VS.330') }}"
-                           placeholder="Contoh: VS.330, KP.510, KU.100"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
-                    <p class="text-[10px] text-slate-400 mt-1">Sesuai Peraturan Kearsipan BPS</p>
+                    @include('surat.partials.kode-klasifikasi-select', ['selectedKode' => old('kode_klasifikasi', 'VS.330')])
+                    <p class="text-[10px] text-slate-400 mt-1">Sesuai Peraturan Kearsipan BPS (PS / SS / VS / KS)</p>
                 </div>
             </div>
         </div>

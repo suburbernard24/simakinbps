@@ -117,8 +117,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kode Klasifikasi</label>
-                    <input type="text" name="kode_klasifikasi" value="{{ old('kode_klasifikasi', $surat->kode_klasifikasi) }}"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono focus:ring-2 focus:ring-bps-blue">
+                    @include('surat.partials.kode-klasifikasi-select', ['selectedKode' => old('kode_klasifikasi', $surat->kode_klasifikasi ?: 'VS.330')])
                 </div>
             </div>
         </div>
