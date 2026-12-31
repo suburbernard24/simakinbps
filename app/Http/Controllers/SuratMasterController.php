@@ -128,6 +128,7 @@ class SuratMasterController extends Controller
     // =========================================================================
     public function templateIndex()
     {
+        TemplateSurat::ensureRekomendasiTemplate();
         $templates = TemplateSurat::with('jenisSurat')->withCount('surats')->latest()->get();
         $jenisSurats = JenisSurat::where('aktif', true)->get();
         return view('surat.master.template', compact('templates', 'jenisSurats'));

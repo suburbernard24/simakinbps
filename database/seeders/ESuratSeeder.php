@@ -124,8 +124,16 @@ class ESuratSeeder extends Seeder
                 'kode_template' => 'TPL-B-01',
                 'nama_template' => 'Surat Keluar Dinas Resmi',
                 'kop_surat' => 'BADAN PUSAT STATISTIK KABUPATEN MANGGARAI',
-                'isi_template' => "Nomor : {nomor_surat}\nSifat : Biasa\nLampiran : Terlampir\nHal : {perihal}\n\nYth. {tujuan}\nDi Tempat\n\nSehubungan dengan pelaksanaan program statistik terpadu di Kabupaten Manggarai, bersama ini kami sampaikan hal-hal sebagai berikut:\n\n{uraian_kegiatan}\n\nDemikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.",
-                'penutup' => "Kepala Badan Pusat Statistik Kabupaten Manggarai",
+                'isi_template' => "Sehubungan dengan pelaksanaan program statistik terpadu di Kabupaten Manggarai, bersama ini kami sampaikan hal-hal sebagai berikut:\n\n{uraian_kegiatan}\n\nDemikian surat ini kami sampaikan, atas perhatian dan kerja samanya kami ucapkan terima kasih.",
+                'penutup' => "Kepala BPS Kabupaten Manggarai",
+            ],
+            [
+                'jenis_surat_id' => $jenisModels['B']->id,
+                'kode_template' => 'TPL-B-02',
+                'nama_template' => 'Surat Keluar Rekomendasi Kegiatan Statistik Sektoral',
+                'kop_surat' => 'BADAN PUSAT STATISTIK KABUPATEN MANGGARAI',
+                'isi_template' => "Sehubungan dengan pengajuan rekomendasi kegiatan statistik sektoral berikut:\nJudul                 : {perihal}\nTahun Kegiatan        : {tanggal_kegiatan}\nPenyelenggara         : {tujuan}\n\ndan setelah memeriksa rancangan yang diajukan, maka kegiatan statistik tersebut:\nDinyatakan            : LAYAK\n                        dengan catatan evaluasi rancangan kegiatan statistik terlampir.\nIdentitas Rekomendasi : {uraian_kegiatan}\n                        Identitas rekomendasi harus dicantumkan pada kuesioner/lembar kerja.\n\nDemikian disampaikan. Atas perhatian dan kerja sama Bapak/Ibu, diucapkan terima kasih.",
+                'penutup' => "Kepala BPS Kabupaten Manggarai",
             ],
             [
                 'jenis_surat_id' => $jenisModels['BA']->id,

@@ -37,4 +37,24 @@ class TemplateSurat extends Model
     {
         return $this->hasMany(Surat::class, 'template_surat_id');
     }
+
+    public static function ensureRekomendasiTemplate(): void
+    {
+        $jenisSuratKeluar = JenisSurat::where('kode', 'B')->first();
+        if (!$jenisSuratKeluar) {
+            return;
+        }
+
+        static::firstOrCreate(
+            ['kode_template' => 'TPL-B-02'],
+            [
+                'jenis_surat_id' => $jenisSuratKeluar->id,
+                'nama_template'  => 'Surat Keluar Rekomendasi Kegiatan Statistik Sektoral',
+                'kop_surat'      => 'BADAN PUSAT STATISTIK KABUPATEN MANGGARAI',
+                'isi_template'   => "Sehubungan dengan pengajuan rekomendasi kegiatan statistik sektoral berikut:\nJudul                 : {perihal}\nTahun Kegiatan        : {tanggal_kegiatan}\nPenyelenggara         : {tujuan}\n\ndan setelah memeriksa rancangan yang diajukan, maka kegiatan statistik tersebut:\nDinyatakan            : LAYAK\n                        dengan catatan evaluasi rancangan kegiatan statistik terlampir.\nIdentitas Rekomendasi : {uraian_kegiatan}\n                        Identitas rekomendasi harus dicantumkan pada kuesioner/lembar kerja.\n\nDemikian disampaikan. Atas perhatian dan kerja sama Bapak/Ibu, diucapkan terima kasih.",
+                'penutup'        => 'Kepala BPS Kabupaten Manggarai',
+                'aktif'          => true,
+            ]
+        );
+    }
 }
