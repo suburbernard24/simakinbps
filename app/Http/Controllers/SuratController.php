@@ -183,6 +183,7 @@ class SuratController extends Controller
             return redirect()->route('surat.index')->with('error', 'Admin dan Kepala Kantor tidak perlu membuat surat.');
         }
 
+        Surat::ensureNonUniqueNomorSurat();
         SuratDetail::ensureSppdColumn();
         $request->validate([
             'sumber_surat'        => 'nullable|in:sistem,luar',
@@ -405,6 +406,7 @@ class SuratController extends Controller
             return redirect()->route('surat.show', $surat->id)->with('error', 'Surat ini tidak dapat diedit.');
         }
 
+        Surat::ensureNonUniqueNomorSurat();
         SuratDetail::ensureSppdColumn();
         $request->validate([
             'sumber_surat'        => 'nullable|in:sistem,luar',

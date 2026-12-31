@@ -12,6 +12,21 @@ class Surat extends Model
 {
     use HasFactory;
 
+    public static function ensureNonUniqueNomorSurat(): void
+    {
+        if (\Illuminate\Support\Facades\DB::getDriverName() !== 'mysql') {
+            return;
+        }
+
+        $uniqueIdx = \Illuminate\Support\Facades\DB::selectOne(
+            "SELECT INDEX_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'surats' AND INDEX_NAME = 'surats_nomor_surat_unique' AND NON_UNIQUE = 0 LIMIT 1"
+        );
+
+        if ($uniqueIdx) {
+            \Illuminate\Support\Facades\DB::statement('ALTER TABLE surats DROP INDEX surats_nomor_surat_unique, ADD INDEX surats_nomor_surat_index (nomor_surat)');
+        }
+    }
+
     protected $fillable = [
         'jenis_surat_id',
         'template_surat_id',
