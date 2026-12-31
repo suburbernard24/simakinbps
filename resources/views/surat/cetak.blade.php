@@ -302,6 +302,180 @@
             <div class="content docx-content">
                 {!! $renderedContent !!}
             </div>
+        @elseif($jenisKode === 'ST' && $surat->detail?->jenis_st === 'tanpa_sppd')
+            @php
+                $pegawaiUtama = $surat->pegawais->first()?->pegawai;
+                $menimbangB = trim((string) ($surat->detail?->dasar_penetapan ?: $surat->perihal));
+                $mengingat5 = trim((string) ($surat->detail?->nomor_sk ?: 'Keputusan Kepala BPS Kabupaten Manggarai tentang Pelaksanaan Kegiatan Statistik Tahun ' . date('Y')));
+                $tglMulai = $surat->detail?->tanggal_kegiatan ? \Carbon\Carbon::parse($surat->detail->tanggal_kegiatan)->translatedFormat('d F Y') : null;
+                $tglSelesai = $surat->detail?->tanggal_selesai ? \Carbon\Carbon::parse($surat->detail->tanggal_selesai)->translatedFormat('d F Y') : null;
+                $rentangTgl = $tglMulai ? ($tglSelesai && $tglSelesai !== $tglMulai ? "{$tglMulai} s.d. {$tglSelesai}" : $tglMulai) : '';
+                $tempatTugas = $surat->detail?->tempat_kegiatan ? " di {$surat->detail->tempat_kegiatan}" : '';
+                $untukText = trim(($surat->detail?->uraian_kegiatan ?: $surat->perihal) . $tempatTugas . ($rentangTgl ? " tanggal {$rentangTgl}" : ''));
+                $daftarNamaPegawai = $surat->pegawais->isNotEmpty()
+                    ? $surat->pegawais->map(fn($sp) => $sp->pegawai?->name)->filter()->implode(', ')
+                    : ($surat->pemohon?->name ?? '-');
+            @endphp
+
+            <!-- HALAMAN 1: SURAT PERINTAH / SURAT TUGAS (TANPA SPPD) -->
+            <div style="text-align: center; margin-bottom: 18px;">
+                <img src="{{ asset('images/logo_bps.png') }}" alt="Logo BPS" style="width: 68px; height: auto; margin: 0 auto 6px auto; display: block;">
+                <div style="font-size: 13pt; font-weight: bold; font-style: italic; letter-spacing: 0.3px;">
+                    BADAN PUSAT STATISTIK KABUPATEN MANGGARAI
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 18px; font-size: 11.5pt;">
+                <div style="font-weight: bold;">SURAT PERINTAH/SURAT TUGAS</div>
+                <div>NOMOR {{ $nomorDisplay }}</div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; font-size: 11pt; line-height: 1.45;">
+                <tr>
+                    <td style="width: 115px; vertical-align: top; padding-bottom: 8px;">Menimbang</td>
+                    <td style="width: 15px; vertical-align: top; padding-bottom: 8px;">:</td>
+                    <td style="vertical-align: top; padding-bottom: 8px; text-align: justify;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 20px; vertical-align: top;">a.</td>
+                                <td style="vertical-align: top; padding-bottom: 4px;">
+                                    bahwa dalam rangka kelancaran kegiatan Badan Pusat Statistik Kabupaten Manggarai, perlu menetapkan Surat Perintah/Surat Tugas Kepala Badan Pusat Statistik Kabupaten Manggarai Pada Tahun {{ \Carbon\Carbon::parse($surat->tanggal_surat ?? now())->year }};
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="vertical-align: top;">b.</td>
+                                <td style="vertical-align: top;">
+                                    dalam rangka {{ $menimbangB }} pada Badan Pusat Statistik Kabupaten Manggarai maka menetapkan {{ $menimbangB }} pada Badan Pusat Statistik Kabupaten Manggarai;
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="vertical-align: top; padding-bottom: 10px;">Mengingat</td>
+                    <td style="vertical-align: top; padding-bottom: 10px;">:</td>
+                    <td style="vertical-align: top; padding-bottom: 10px; text-align: justify;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr><td style="width: 20px; vertical-align: top;">1.</td><td style="padding-bottom: 2px;">Undang-Undang Nomor 16 Tahun 1997 tentang Statistik;</td></tr>
+                            <tr><td style="vertical-align: top;">2.</td><td style="padding-bottom: 2px;">Peraturan Pemerintah Nomor 51 Tahun 1999 tentang Penyelenggaraan Statistik;</td></tr>
+                            <tr><td style="vertical-align: top;">3.</td><td style="padding-bottom: 2px;">Peraturan Presiden Nomor 86 Tahun 2007 tentang Badan Pusat Statistik;</td></tr>
+                            <tr><td style="vertical-align: top;">4.</td><td style="padding-bottom: 2px;">Peraturan Kepala Badan Pusat Statistik Nomor 116 Tahun 2014 tentang Perubahan atas Peraturan Kepala Badan Pusat Statistik Nomor 7 Tahun 2008 tentang Organisasi dan Tata Kerja Badan Pusat Statistik;</td></tr>
+                            <tr><td style="vertical-align: top;">5.</td><td>{{ $mengingat5 }};</td></tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <div style="text-align: center; font-size: 11pt; margin: 14px 0 10px 0;">
+                Memberi Perintah
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; font-size: 11pt; line-height: 1.45;">
+                <tr>
+                    <td style="width: 115px; vertical-align: top; padding-bottom: 10px;">Kepada</td>
+                    <td style="width: 15px; vertical-align: top; padding-bottom: 10px;">:</td>
+                    <td style="vertical-align: top; padding-bottom: 10px;">{{ $daftarNamaPegawai }}</td>
+                </tr>
+                <tr>
+                    <td style="vertical-align: top;">Untuk</td>
+                    <td style="vertical-align: top;">:</td>
+                    <td style="vertical-align: top; text-align: justify;">{{ $untukText }}</td>
+                </tr>
+            </table>
+
+            <div class="signature-block" style="margin-top: 28px;">
+                <div class="signature-box">
+                    <p style="margin: 0;">Ruteng, {{ $tanggalFormatted }}</p>
+                    <p style="margin: 2px 0 0 0;">Kepala BPS Kabupaten Manggarai</p>
+                    @if($isSrikandi)
+                        <div style="height: 70px; display: flex; align-items: center; justify-content: center;">
+                            <span style="font-family: monospace; font-size: 11pt; color: #1e293b;">${ttd_pengirim}</span>
+                        </div>
+                    @else
+                        <div style="height: 75px;"></div>
+                    @endif
+                    <p style="margin: 0; font-weight: bold;">{{ strtoupper($kepala?->name ?? 'YOSEF DANU') }}</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 34px; text-align: center; font-size: 8.5pt; color: #334155; line-height: 1.35;">
+                <div>Jalan Bougenville Kel. Pau Kec. Langke Rembong - Ruteng 86516</div>
+                <div>Telp./Fax. (0385) 2420098</div>
+                <div>Homepage: http://www.manggaraikab.bps.go.id, E-mail: bps5313@bps.go.id</div>
+                @if($isSrikandi)
+                    <div style="margin-top: 4px;">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</div>
+                @endif
+            </div>
+
+            <!-- HALAMAN 2: DAFTAR KUNJUNGAN -->
+            <div style="page-break-before: always; padding-top: 6px;">
+                <table class="kop-table" style="margin-bottom: 12px;">
+                    <tr>
+                        <td class="kop-logo"><img src="{{ asset('images/logo_bps.png') }}" alt="Logo BPS"></td>
+                        <td class="kop-text">
+                            <h2>BADAN PUSAT STATISTIK</h2>
+                            <h3>KABUPATEN MANGGARAI</h3>
+                        </td>
+                    </tr>
+                </table>
+
+                <div style="text-align: center; font-weight: bold; font-size: 11.5pt; margin-bottom: 10px;">
+                    DAFTAR KUNJUNGAN
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-bottom: 10px;">
+                    <tr><td style="width: 165px;">Kabupaten</td><td style="width: 12px;">:</td><td>Manggarai</td></tr>
+                    <tr><td>Nomor Surat Tugas</td><td>:</td><td>{{ $nomorDisplay }}</td></tr>
+                    <tr><td>Nama</td><td>:</td><td>{{ $daftarNamaPegawai }}</td></tr>
+                    <tr><td>Jabatan</td><td>:</td><td>{{ $pegawaiUtama?->jabatan ?: ($surat->pemohon?->jabatan ?: '-') }}</td></tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 10pt;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid #000; padding: 6px; width: 36px; text-align: center;">No</th>
+                            <th style="border: 1px solid #000; padding: 6px; text-align: center;">Nama Instansi/Responden</th>
+                            <th style="border: 1px solid #000; padding: 6px; width: 130px; text-align: center;">Tanggal/Bulan/<br>Tahun Kunjungan</th>
+                            <th style="border: 1px solid #000; padding: 6px; width: 120px; text-align: center;">Tanda Tangan/Cap</th>
+                            <th style="border: 1px solid #000; padding: 6px; width: 110px; text-align: center;">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for($rowNum = 1; $rowNum <= 15; $rowNum++)
+                            <tr>
+                                <td style="border: 1px solid #000; height: 28px; text-align: center;"></td>
+                                <td style="border: 1px solid #000;"></td>
+                                <td style="border: 1px solid #000;"></td>
+                                <td style="border: 1px solid #000;"></td>
+                                <td style="border: 1px solid #000;"></td>
+                            </tr>
+                        @endfor
+                    </tbody>
+                </table>
+
+                <div class="signature-block" style="margin-top: 22px;">
+                    <div class="signature-box">
+                        <p style="margin: 0;">Kepala BPS Kabupaten Manggarai</p>
+                        @if($isSrikandi)
+                            <div style="height: 68px; display: flex; align-items: center; justify-content: center;">
+                                <span style="font-family: monospace; font-size: 11pt; color: #1e293b;">${ttd_pengirim}</span>
+                            </div>
+                        @else
+                            <div style="height: 70px;"></div>
+                        @endif
+                        <p style="margin: 0; font-weight: bold;">{{ strtoupper($kepala?->name ?? 'YOSEF DANU') }}</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; text-align: center; font-size: 8.5pt; color: #334155; line-height: 1.35;">
+                    <div>Jalan Bougenville Kel. Pau Kec. Langke Rembong - Ruteng 86516</div>
+                    <div>Telp./Fax. (0385) 2420098</div>
+                    <div>Homepage: http://www.manggaraikab.bps.go.id, E-mail: bps5313@bps.go.id</div>
+                    @if($isSrikandi)
+                        <div style="margin-top: 4px;">Dokumen ini telah ditandatangani secara elektronik menggunakan sertifikat elektronik yang diterbitkan oleh Balai Besar Sertifikasi Elektronik (BSrE), Badan Siber dan Sandi Negara (BSSN).</div>
+                    @endif
+                </div>
+            </div>
         @else
             <!-- Kop Surat Resmi BPS -->
             <table class="kop-table">

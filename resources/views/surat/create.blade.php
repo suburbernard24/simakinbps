@@ -330,6 +330,22 @@
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue">
                 </div>
             </div>
+
+            <!-- Menimbang & Mengingat (Khusus Surat Tugas) -->
+            <div x-show="jenisKode === 'ST'" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Menimbang (Poin b — Nama Kegiatan)</label>
+                    <textarea name="dasar_penetapan" rows="2" :disabled="jenisKode !== 'ST'"
+                              placeholder="Contoh: Melaksanakan Kegiatan Updating Ubinan Palawija Survei Pertanian Tanaman Pangan Subround 1 Tahun 2027"
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue">{{ old('dasar_penetapan') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Mengingat (Poin 5 — Keputusan Kepala BPS)</label>
+                    <textarea name="nomor_sk" rows="2" :disabled="jenisKode !== 'ST'"
+                              placeholder="Contoh: Keputusan Kepala BPS Kabupaten Manggarai Nomor 213 Tahun 2026 Tentang Kegiatan Pemutakhiran Survei..."
+                              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue">{{ old('nomor_sk') }}</textarea>
+                </div>
+            </div>
         </div>
 
         <!-- FORM KHUSUS: SURAT KELUAR & PENERIMA (PRD 13) -->
