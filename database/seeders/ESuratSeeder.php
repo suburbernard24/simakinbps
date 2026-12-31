@@ -47,8 +47,29 @@ class ESuratSeeder extends Seeder
         User::where('role', 'ketua_tim')->update(['unit_kerja_id' => $sosial?->id]);
         User::where('role', 'pegawai')->update(['unit_kerja_id' => $ipds?->id]);
 
-        // 2. Seed Jenis Surat
+        // 2. Seed Jenis Surat (5 Jenis Resmi)
         $jenisSurats = [
+            [
+                'kode' => 'B',
+                'nama' => 'Surat Keluar',
+                'format_nomor' => 'B-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
+                'kode_klasifikasi_default' => 'OT.130',
+                'deskripsi' => 'Surat dinas resmi eksternal kepada instansi/lembaga lain',
+            ],
+            [
+                'kode' => 'SK',
+                'nama' => 'SK',
+                'format_nomor' => '{nomor_urut}/{kode_satker}/SK/{tahun}',
+                'kode_klasifikasi_default' => 'KP.510',
+                'deskripsi' => 'Surat Keputusan penetapan pimpinan tentang tim kerja atau penunjukan pejabat',
+            ],
+            [
+                'kode' => 'SP',
+                'nama' => 'Surat Pernyataan',
+                'format_nomor' => 'SP-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
+                'kode_klasifikasi_default' => 'KP.630',
+                'deskripsi' => 'Surat pernyataan resmi kedinasan pegawai atau pimpinan',
+            ],
             [
                 'kode' => 'ST',
                 'nama' => 'Surat Tugas',
@@ -57,39 +78,11 @@ class ESuratSeeder extends Seeder
                 'deskripsi' => 'Surat penugasan resmi pegawai untuk dinas lapangan, rapat, atau pelatihan',
             ],
             [
-                'kode' => 'SK',
-                'nama' => 'Surat Keputusan (SK)',
-                'format_nomor' => '{nomor_urut}/{kode_satker}/SK/{tahun}',
-                'kode_klasifikasi_default' => 'KP.510',
-                'deskripsi' => 'Surat penetapan pimpinan tentang tim kerja, penunjukan pejabat, atau program',
-            ],
-            [
-                'kode' => 'B',
-                'nama' => 'Surat Keluar',
-                'format_nomor' => 'B-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
-                'kode_klasifikasi_default' => 'PR.100',
-                'deskripsi' => 'Surat dinas resmi eksternal kepada instansi/lembaga lain',
-            ],
-            [
-                'kode' => 'BA',
-                'nama' => 'Berita Acara',
-                'format_nomor' => 'BA-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
-                'kode_klasifikasi_default' => 'KU.100',
-                'deskripsi' => 'Dokumen resmi pembuktian suatu peristiwa, pemeriksaan, atau serah terima pekerjaan',
-            ],
-            [
-                'kode' => 'UND',
-                'nama' => 'Undangan',
-                'format_nomor' => 'B-{nomor_urut}/{kode_satker}/UND/{tahun}',
-                'kode_klasifikasi_default' => 'PR.100',
-                'deskripsi' => 'Surat undangan pertemuan resmi, rapat koordinasi, atau sosialisasi',
-            ],
-            [
-                'kode' => 'ND',
-                'nama' => 'Nota Dinas',
-                'format_nomor' => 'ND-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
-                'kode_klasifikasi_default' => 'OT.000',
-                'deskripsi' => 'Surat komunikasi kedinasan internal antar unit kerja/fungsi di lingkungan BPS',
+                'kode' => 'SPJ',
+                'nama' => 'SPJ',
+                'format_nomor' => 'SPJ-{nomor_urut}/{kode_satker}/{kode_klasifikasi}/{tahun}',
+                'kode_klasifikasi_default' => 'KU.310',
+                'deskripsi' => 'Surat Pertanggungjawaban pelaksanaan kegiatan dan anggaran',
             ],
         ];
 
@@ -136,12 +129,20 @@ class ESuratSeeder extends Seeder
                 'penutup' => "Kepala BPS Kabupaten Manggarai",
             ],
             [
-                'jenis_surat_id' => $jenisModels['BA']->id,
-                'kode_template' => 'TPL-BA-01',
-                'nama_template' => 'Berita Acara Pemeriksaan & Serah Terima',
+                'jenis_surat_id' => $jenisModels['SP']->id,
+                'kode_template' => 'TPL-SP-01',
+                'nama_template' => 'Surat Pernyataan Kedinasan',
                 'kop_surat' => 'BADAN PUSAT STATISTIK KABUPATEN MANGGARAI',
-                'isi_template' => "Pada hari ini, tanggal {tanggal_kegiatan}, bertempat di {tempat}, kami yang bertanda tangan di bawah ini:\n1. Pihak Pertama\n2. Pihak Kedua\n\nTelah melaksanakan pemeriksaan dan serah terima dokumen/pekerjaan dengan uraian sebagai berikut:\n{uraian_kegiatan}\n\nDemikian Berita Acara ini dibuat dalam rangkap yang cukup untuk dipergunakan sebagaimana mestinya.",
-                'penutup' => "Pihak Pertama & Pihak Kedua",
+                'isi_template' => "Yang bertanda tangan di bawah ini:\nNama    : {nama}\nNIP     : {nip}\nJabatan : {jabatan}\n\nDengan ini menyatakan dengan sesungguhnya bahwa:\n{uraian_kegiatan}\n\nDemikian Surat Pernyataan ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya.",
+                'penutup' => "Ruteng, {tanggal_surat}\nYang Membuat Pernyataan,",
+            ],
+            [
+                'jenis_surat_id' => $jenisModels['SPJ']->id,
+                'kode_template' => 'TPL-SPJ-01',
+                'nama_template' => 'Surat Pertanggungjawaban (SPJ)',
+                'kop_surat' => 'BADAN PUSAT STATISTIK KABUPATEN MANGGARAI',
+                'isi_template' => "Sehubungan dengan pelaksanaan kegiatan:\n{perihal}\n\nDengan ini disampaikan berkas Surat Pertanggungjawaban (SPJ) sebagai berikut:\n{uraian_kegiatan}\n\nDemikian disampaikan untuk proses verifikasi dan penyelesaian administrasi keuangan.",
+                'penutup' => "Ruteng, {tanggal_surat}\nPembuat Daftar / Pelaksana,",
             ],
         ];
 

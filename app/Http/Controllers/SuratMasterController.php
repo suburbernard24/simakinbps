@@ -73,7 +73,13 @@ class SuratMasterController extends Controller
     // =========================================================================
     public function jenisSuratIndex()
     {
-        $jenisSurats = JenisSurat::withCount('templates', 'surats')->orderBy('nama')->get();
+        JenisSurat::syncFiveTypes();
+        $orderMap = ['B' => 1, 'SK' => 2, 'SP' => 3, 'ST' => 4, 'SPJ' => 5];
+        $jenisSurats = JenisSurat::withCount('templates', 'surats')
+            ->where('aktif', true)
+            ->get()
+            ->sortBy(fn($j) => $orderMap[$j->kode] ?? 99)
+            ->values();
         return view('surat.master.jenis_surat', compact('jenisSurats'));
     }
 
@@ -128,6 +134,7 @@ class SuratMasterController extends Controller
     // =========================================================================
     public function templateIndex()
     {
+        JenisSurat::syncFiveTypes();
         TemplateSurat::ensureRekomendasiTemplate();
         $templates = TemplateSurat::with('jenisSurat')->withCount('surats')->latest()->get();
         $jenisSurats = JenisSurat::where('aktif', true)->get();

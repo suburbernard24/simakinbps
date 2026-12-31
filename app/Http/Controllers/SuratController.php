@@ -162,6 +162,7 @@ class SuratController extends Controller
             return redirect()->route('surat.index')->with('error', 'Admin dan Kepala Kantor tidak perlu membuat surat.');
         }
 
+        JenisSurat::syncFiveTypes();
         TemplateSurat::ensureRekomendasiTemplate();
         $selectedJenisId = $request->query('jenis_id');
         $jenisSurats = JenisSurat::where('aktif', true)->get();
