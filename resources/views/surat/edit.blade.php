@@ -104,18 +104,6 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Template Dokumen</label>
-                    <select name="template_surat_id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-bps-blue">
-                        <option value="">-- Template Standar --</option>
-                        @foreach($templates as $tpl)
-                        <option value="{{ $tpl->id }}" {{ old('template_surat_id', $surat->template_surat_id) == $tpl->id ? 'selected' : '' }}>
-                            {{ $tpl->nama_template }}
-                        </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kode Klasifikasi</label>
                     @include('surat.partials.kode-klasifikasi-select', ['selectedKode' => old('kode_klasifikasi', $surat->kode_klasifikasi ?: 'VS.330')])
                 </div>
