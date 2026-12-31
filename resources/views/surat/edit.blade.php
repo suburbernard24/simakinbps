@@ -122,6 +122,28 @@
             </div>
         </div>
 
+        <!-- Jenis Surat Tugas (Dengan SPPD / Tanpa SPPD) -->
+        <div x-show="jenisKode === 'ST'" class="glass-panel p-5 rounded-2xl border border-blue-200/80 bg-blue-50/30 space-y-3">
+            <label class="block text-xs font-bold text-slate-800">Jenis Surat Tugas <span class="text-red-500">*</span></label>
+            @php $currentJenisSt = old('jenis_st', $surat->detail?->jenis_st ?: 'dengan_sppd'); @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
+                    <input type="radio" name="jenis_st" value="dengan_sppd" {{ $currentJenisSt === 'dengan_sppd' ? 'checked' : '' }} class="text-bps-blue focus:ring-bps-blue">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Dengan SPPD</div>
+                        <div class="text-[11px] text-slate-500">Surat Tugas disertai Surat Perintah Perjalanan Dinas (SPPD).</div>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-white cursor-pointer hover:border-bps-blue transition">
+                    <input type="radio" name="jenis_st" value="tanpa_sppd" {{ $currentJenisSt === 'tanpa_sppd' ? 'checked' : '' }} class="text-bps-blue focus:ring-bps-blue">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Tanpa SPPD</div>
+                        <div class="text-[11px] text-slate-500">Surat Tugas tanpa penerbitan SPPD.</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
         <!-- Daftar Pegawai (Surat Tugas / SK) -->
         <div x-show="jenisKode === 'ST' || jenisKode === 'SK'" class="glass-panel p-6 rounded-2xl border border-slate-200/80 bg-white space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">

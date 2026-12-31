@@ -12,6 +12,7 @@ class SuratDetail extends Model
 
     protected $fillable = [
         'surat_id',
+        'jenis_st',
         'tanggal_kegiatan',
         'tanggal_selesai',
         'tempat_kegiatan',
@@ -27,6 +28,15 @@ class SuratDetail extends Model
         'jabatan_pihak_kedua',
         'keterangan',
     ];
+
+    public static function ensureSppdColumn(): void
+    {
+        if (!\Illuminate\Support\Facades\Schema::hasColumn('surat_details', 'jenis_st')) {
+            \Illuminate\Support\Facades\Schema::table('surat_details', function (\Illuminate\Database\Schema\Blueprint $table) {
+                $table->string('jenis_st', 30)->nullable()->after('surat_id');
+            });
+        }
+    }
 
     protected function casts(): array
     {

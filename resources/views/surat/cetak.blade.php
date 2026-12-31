@@ -368,7 +368,12 @@
             @else
                 <!-- Judul Dokumen (ST / SK) -->
                 <div class="doc-title">
-                    <h1>{{ $surat->jenisSurat->nama }}</h1>
+                    <h1>
+                        {{ $surat->jenisSurat->nama }}
+                        @if($jenisKode === 'ST' && $surat->detail?->jenis_st)
+                            ({{ $surat->detail->jenis_st === 'dengan_sppd' ? 'Dengan SPPD' : 'Tanpa SPPD' }})
+                        @endif
+                    </h1>
                     <p>NOMOR: {{ $nomorDisplay }}</p>
                 </div>
             @endif

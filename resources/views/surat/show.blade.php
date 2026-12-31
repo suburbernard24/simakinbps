@@ -15,6 +15,11 @@
             <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-xl font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-2">
                     <span>{{ $surat->jenisSurat->nama }}</span>
+                    @if(strtoupper($surat->jenisSurat?->kode ?? '') === 'ST' && $surat->detail?->jenis_st)
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg {{ $surat->detail->jenis_st === 'dengan_sppd' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-slate-100 text-slate-600 border border-slate-200' }}">
+                            {{ $surat->detail->jenis_st === 'dengan_sppd' ? 'Dengan SPPD' : 'Tanpa SPPD' }}
+                        </span>
+                    @endif
                     @if($surat->nomor_surat)
                         <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
                             {{ $surat->nomor_surat }}

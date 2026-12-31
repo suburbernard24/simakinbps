@@ -183,8 +183,10 @@ class SuratController extends Controller
             return redirect()->route('surat.index')->with('error', 'Admin dan Kepala Kantor tidak perlu membuat surat.');
         }
 
+        SuratDetail::ensureSppdColumn();
         $request->validate([
             'sumber_surat'        => 'nullable|in:sistem,luar',
+            'jenis_st'            => 'nullable|in:dengan_sppd,tanpa_sppd',
             'jenis_surat_id'      => 'required|exists:jenis_surats,id',
             'perihal'             => 'required|string|max:255',
             'tanggal_surat'       => 'required|date',
@@ -243,6 +245,7 @@ class SuratController extends Controller
             // Simpan Surat Detail
             SuratDetail::create([
                 'surat_id'         => $surat->id,
+                'jenis_st'         => strtoupper($jenisSurat->kode) === 'ST' ? ($request->jenis_st ?: 'dengan_sppd') : null,
                 'tanggal_kegiatan' => $request->tanggal_kegiatan,
                 'tanggal_selesai'  => $request->tanggal_selesai,
                 'tempat_kegiatan'  => $request->tempat_kegiatan,
@@ -402,8 +405,10 @@ class SuratController extends Controller
             return redirect()->route('surat.show', $surat->id)->with('error', 'Surat ini tidak dapat diedit.');
         }
 
+        SuratDetail::ensureSppdColumn();
         $request->validate([
             'sumber_surat'        => 'nullable|in:sistem,luar',
+            'jenis_st'            => 'nullable|in:dengan_sppd,tanpa_sppd',
             'perihal'             => 'required|string|max:255',
             'tanggal_surat'       => 'required|date',
             'unit_kerja_id'       => 'nullable|exists:unit_kerjas,id',
@@ -450,6 +455,7 @@ class SuratController extends Controller
             // Update Detail
             if ($surat->detail) {
                 $surat->detail->update([
+                    'jenis_st'         => strtoupper($surat->jenisSurat?->kode ?? '') === 'ST' ? ($request->jenis_st ?: ($surat->detail->jenis_st ?: 'dengan_sppd')) : null,
                     'tanggal_kegiatan' => $request->tanggal_kegiatan,
                     'tanggal_selesai'  => $request->tanggal_selesai,
                     'tempat_kegiatan'  => $request->tempat_kegiatan,
