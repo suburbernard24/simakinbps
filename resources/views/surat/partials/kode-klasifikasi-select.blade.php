@@ -128,19 +128,88 @@
             $allKnownCodes[$code] = true;
         }
     }
+    $flatOptions = [];
+    if (!empty($selectedKode) && !isset($allKnownCodes[$selectedKode])) {
+        $flatOptions[] = [
+            'code'  => $selectedKode,
+            'desc'  => 'Kode Sebelumnya',
+            'group' => 'Lainnya',
+        ];
+    }
+    foreach ($klasifikasiGroups as $groupLabel => $items) {
+        foreach ($items as $code => $desc) {
+            $flatOptions[] = [
+                'code'  => $code,
+                'desc'  => $desc,
+                'group' => $groupLabel,
+            ];
+        }
+    }
 @endphp
 
-<select name="kode_klasifikasi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-mono bg-white focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
-    @if(!empty($selectedKode) && !isset($allKnownCodes[$selectedKode]))
-        <option value="{{ $selectedKode }}" selected>{{ $selectedKode }} (Kode Sebelumnya)</option>
-    @endif
-    @foreach($klasifikasiGroups as $groupLabel => $items)
-        <optgroup label="{{ $groupLabel }}">
-            @foreach($items as $code => $desc)
-                <option value="{{ $code }}" {{ $selectedKode === $code ? 'selected' : '' }}>
-                    {{ $code }} — {{ $desc }}
-                </option>
-            @endforeach
-        </optgroup>
-    @endforeach
-</select>
+<div class="relative" x-data="{
+    open: false,
+    search: '',
+    selected: @js($selectedKode),
+    options: @js($flatOptions),
+    get selectedLabel() {
+        const found = this.options.find(o => o.code === this.selected);
+        return found ? `${found.code} — ${found.desc}` : (this.selected || '-- Pilih Kode Klasifikasi --');
+    },
+    get filteredGroups() {
+        const q = this.search.trim().toLowerCase();
+        const groups = {};
+        for (const opt of this.options) {
+            if (!q || opt.code.toLowerCase().includes(q) || opt.desc.toLowerCase().includes(q) || opt.group.toLowerCase().includes(q)) {
+                if (!groups[opt.group]) groups[opt.group] = [];
+                groups[opt.group].push(opt);
+            }
+        }
+        return groups;
+    },
+    pick(code) {
+        this.selected = code;
+        this.open = false;
+        this.search = '';
+    }
+}" @click.outside="open = false" @keydown.escape.window="open = false">
+    <input type="hidden" name="kode_klasifikasi" :value="selected">
+
+    <button type="button" @click="open = !open; if (open) $nextTick(() => $refs.kodeSearch.focus())"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-left text-xs font-mono text-slate-800 flex items-center justify-between gap-2 focus:outline-none focus:ring-2 focus:ring-bps-blue focus:border-bps-blue">
+        <span class="truncate" x-text="selectedLabel"></span>
+        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0 transition-transform" :class="open ? 'rotate-180' : ''"></i>
+    </button>
+
+    <div x-show="open" x-cloak x-transition
+        class="absolute left-0 right-0 z-50 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden">
+        <div class="p-2 border-b border-slate-100 bg-slate-50">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" x-ref="kodeSearch" x-model="search"
+                    placeholder="Cari kode atau uraian (misal: VS.330, Sensus, Tabulasi)..."
+                    class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white focus:outline-none focus:border-bps-blue focus:ring-1 focus:ring-bps-blue">
+            </div>
+        </div>
+
+        <div class="max-h-64 overflow-y-auto divide-y divide-slate-100">
+            <template x-for="(items, groupName) in filteredGroups" :key="groupName">
+                <div>
+                    <div class="px-3 py-1.5 bg-slate-100/80 text-[10px] font-extrabold text-slate-600 uppercase tracking-wider sticky top-0" x-text="groupName"></div>
+                    <template x-for="item in items" :key="item.code">
+                        <button type="button" @click="pick(item.code)"
+                            class="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex items-start gap-2 transition-colors"
+                            :class="selected === item.code ? 'bg-blue-50 text-bps-blue font-bold' : 'text-slate-700'">
+                            <span class="font-mono font-bold shrink-0" x-text="item.code"></span>
+                            <span class="text-slate-600" x-text="'— ' + item.desc"></span>
+                        </button>
+                    </template>
+                </div>
+            </template>
+
+            <div x-show="Object.keys(filteredGroups).length === 0" class="p-4 text-center text-xs text-slate-400">
+                Tidak ada kode klasifikasi yang cocok.
+            </div>
+        </div>
+    </div>
+</div>
